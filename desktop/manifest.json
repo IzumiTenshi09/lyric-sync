@@ -1,0 +1,16 @@
+{
+  "name": "Matrix Lyrics Sync — Desktop",
+  "short_name": "MatrixDesktop",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#020503",
+  "theme_color": "#00ff66",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3844/3844724.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

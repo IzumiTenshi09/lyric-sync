@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Matrix Lyrics Sync — Desktop</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#00ff66" />
+  <style>
+    :root {
+      --primary: #00ff66;
+      --bg: #020503;
+      --panel: rgba(4, 14, 8, 0.9);
+      --border: rgba(0, 255, 102, 0.34);
+      --edge-glow: 18px;
+      --ambient-opacity: 0.25;
+      --album-opacity: 0.22;
+      --album-blur: 14px;
+      --progress-pct: 0%;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--primary);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    /* Edge Modes: top | perimeter | progress | off */
+    #topEdgeLine {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: var(--primary);
+      box-shadow: 0 0 var(--edge-glow) var(--primary), 0 0 calc(var(--edge-glow) * 2) var(--primary);
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+      transition: background 0.25s ease, box-shadow 0.08s ease;
+    }
+
+    #progressEdgeBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 4px;
+      width: var(--progress-pct);
+      background: var(--primary);
+      box-shadow: 0 0 var(--edge-glow) var(--primary);
+      z-index: 25;
+      pointer-events: none;
+      display: none;
+      transition: width 0.2s linear, background 0.25s ease, box-shadow 0.08s ease;
+    }
+
+    #perimeterFrame {
+      position: fixed;
+      inset: 0;
+      border: 2px solid var(--primary);
+      box-shadow: inset 0 0 var(--edge-glow) var(--primary), 0 0 var(--edge-glow) var(--primary);
+      z-index: 24;
+      pointer-events: none;
+      display: none;
+      transition: border-color 0.25s ease, box-shadow 0.08s ease;
+    }
+
+    /* Album Art Background Layer */
+    #albumArtBg {
+      position: fixed;
+      inset: -24px;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      opacity: 0;
+      filter: blur(var(--album-blur)) saturate(1.25) brightness(0.65);
+      z-index: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease, filter 0.3s ease;
+    }
+    #albumArtBg.active {
+      opacity: var(--album-opacity);
+    }
+
+    /* Ambient Lighting Layer */
+    #ambientLayer {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 35%, transparent), transparent 65%),
+        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 45%),
+        radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 45%);
+      opacity: var(--ambient-opacity);
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity 0.08s ease, background 0.3s ease;
+    }
+
+    /* Optional CRT Scanlines */
+    #crtOverlay {
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.26) 3px,
+        rgba(0, 0, 0, 0.26) 4px
+      );
+      z-index: 15;
+      pointer-events: none;
+      display: none;
+    }
+    #crtOverlay.active {
+      display: block;
+    }
+
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      pointer-events: auto;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--panel);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover, .btn.active {
+      background: var(--primary);
+      color: #000;
+      font-weight: bold;
+      box-shadow: 0 0 14px var(--primary);
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .preset-btn {
+      justify-content: center;
+      font-size: 11px;
+      padding: 8px 10px;
+    }
+    .preset-btn.wide {
+      grid-column: 1 / -1;
+    }
+
+    .track-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      backdrop-filter: blur(8px);
+      max-width: 360px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Drawer Panels */
+    .drawer {
+      position: fixed;
+      top: 60px;
+      right: 14px;
+      width: min(400px, calc(100vw - 28px));
+      max-height: calc(100vh - 125px);
+      overflow-y: auto;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      z-index: 30;
+      backdrop-filter: blur(14px);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+    }
+    .drawer.open {
+      display: flex;
+    }
+    .drawer h3 {
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+    }
+    .section-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      opacity: 0.75;
+      margin-top: 2px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      gap: 8px;
+    }
+    .field input[type="text"], .field select {
+      background: rgba(0, 0, 0, 0.65);
+      border: 1px solid var(--border);
+      color: var(--primary);
+      padding: 8px;
+      border-radius: 5px;
+      font-size: 12px;
+      outline: none;
+    }
+    .field input[type="color"] {
+      width: 44px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .field input[type="range"] {
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .toggle-btn {
+      background: rgba(0, 0, 0, 0.6);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .toggle-btn.on {
+      background: var(--primary);
+      color: #000;
+      font-weight: bold;
+    }
+
+    /* Bottom Bar */
+    .hud-bottom {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .status-msg {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 11px;
+      pointer-events: auto;
+    }
+
+    body.hud-hidden .hud-top,
+    body.hud-hidden .hud-bottom {
+      opacity: 0;
+      pointer-events: none;
+    }
+    body.hud-hidden .drawer.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body>
+  <div id="topEdgeLine"></div>
+  <div id="progressEdgeBar"></div>
+  <div id="perimeterFrame"></div>
+  <div id="albumArtBg"></div>
+  <div id="ambientLayer"></div>
+  <div id="crtOverlay"></div>
+  <canvas id="canvas"></canvas>
+
+  <!-- Top Controls -->
+  <div class="hud-top">
+    <div class="hud-group">
+      <div class="track-pill" id="trackInfo">⚡ Ready — Connect Spotify or Load MP3</div>
+    </div>
+    <div class="hud-group">
+      <button class="btn" id="btnSpotifyPanel">🟢 Spotify Live</button>
+      <label class="btn">
+        🎵 Load MP3
+        <input type="file" id="audioInput" accept="audio/*" hidden />
+      </label>
+      <button class="btn" id="btnDemo">▶ Demo Beat</button>
+      <button class="btn" id="btnCustomize">⚙ Customize</button>
+    </div>
+  </div>
+
+  <!-- Spotify Panel -->
+  <div class="drawer" id="spotifyDrawer">
+    <h3>Spotify Real-Time Sync</h3>
+    <div class="field">
+      <label>Client ID</label>
+      <input type="text" id="clientIdInput" value="7d0fb6543b3545fca663fb8cbb4339be" />
+    </div>
+    <div class="field">
+      <label>Your Redirect URI (Add this to Spotify Dashboard)</label>
+      <input type="text" id="redirectUriBox" readonly />
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn" id="btnCopyUri" style="flex:1; justify-content:center;">Copy URI</button>
+      <button class="btn active" id="btnConnectSpotify" style="flex:1; justify-content:center;">Connect Spotify</button>
+    </div>
+    <button class="btn" id="btnDisconnectSpotify" style="display:none; justify-content:center;">Disconnect</button>
+  </div>
+
+  <!-- Customize Panel -->
+  <div class="drawer" id="customDrawer">
+    <h3>Visualizer Studio</h3>
+
+    <div class="section-label">Quick Vibe Presets</div>
+    <div class="preset-grid">
+      <button class="btn preset-btn" id="btnPresetMatrix">🟢 Matrix Default</button>
+      <button class="btn preset-btn" id="btnPresetChill">🌙 Night Chill</button>
+      <button class="btn preset-btn" id="btnPresetSharingan">🔴 Sharingan Pulse</button>
+      <button class="btn preset-btn" id="btnPresetSynth">🩵 Cyber Synth</button>
+      <button class="btn preset-btn wide" id="btnPresetGolden">🟡 Golden Acoustic</button>
+    </div>
+
+    <div class="section-label">Tempo & Beat Glow Sync</div>
+    <div class="field-row">
+      <span>Beat-Synced Glow</span>
+      <button class="toggle-btn on" id="btnToggleBeatGlow">ON</button>
+    </div>
+    <div class="field">
+      <label>Tempo (BPM for Spotify/Demo): <span id="lblBpm">120 BPM</span></label>
+      <input type="range" id="bpmRange" min="60" max="185" step="1" value="120" />
+    </div>
+    <div class="field-row">
+      <button class="btn" id="btnTapTempo" style="flex:1; justify-content:center;">🥁 Tap Tempo</button>
+    </div>
+    <div class="field">
+      <label>Glow Pulse Depth: <span id="lblPulse">1.2x</span></label>
+      <input type="range" id="pulseRange" min="0" max="2.5" step="0.1" value="1.2" />
+    </div>
+    <div class="field">
+      <label>Glow Decay (Dull Speed): <span id="lblDecay">0.88</span></label>
+      <input type="range" id="decayRange" min="0.75" max="0.96" step="0.01" value="0.88" />
+    </div>
+
+    <div class="section-label">Theme & Kinetic Motion</div>
+    <div class="field">
+      <label>Color Theme</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <select id="themeSelect" style="flex:1;">
+          <option value="#00ff66">Matrix Neon Green</option>
+          <option value="#00e5ff">Cyberpunk Electric Cyan</option>
+          <option value="#ff1e42">Crimson Sharingan Red</option>
+          <option value="#b84dff">Amethyst Violet</option>
+          <option value="#ffae00">Solar Amber Gold</option>
+        </select>
+        <input type="color" id="customColorPicker" value="#00ff66" title="Custom Color" />
+      </div>
+    </div>
+    <div class="field-row">
+      <span>Auto Match Album Color</span>
+      <button class="toggle-btn" id="btnToggleAutoColor">OFF</button>
+    </div>
+    <div class="field">
+      <label>Line Transition Effect</label>
+      <select id="transitionSelect">
+        <option value="scatter">Glitch Scatter Burst</option>
+        <option value="decrypt">Matrix Decrypt Reveal</option>
+        <option value="smooth">Smooth Morph</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Code Glyph Style</label>
+      <select id="glyphSelect">
+        <option value="code">Dev Code ({}[]&lt;&gt;/*01)</option>
+        <option value="matrix">Matrix Katakana (ﾊﾐﾋｰｳｼﾅ)</option>
+        <option value="binary">Pure Binary (01)</option>
+        <option value="dots">Minimal Dots (·•*+)</option>
+        <option value="blocks">Cyber Blocks (█▓▒░)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Lyric Text Scale: <span id="lblScale">1.0x</span></label>
+      <input type="range" id="scaleRange" min="0.6" max="1.6" step="0.1" value="1.0" />
+    </div>
+    <div class="field">
+      <label>Code Rain Speed: <span id="lblSpeed">1.0x</span></label>
+      <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="1.0" />
+    </div>
+    <div class="field">
+      <label>Base Neon Glow: <span id="lblGlow">10</span></label>
+      <input type="range" id="glowRange" min="0" max="26" step="2" value="10" />
+    </div>
+
+    <div class="section-label">Border & Edge Style</div>
+    <div class="field">
+      <label>Edge / Frame Mode</label>
+      <select id="edgeModeSelect">
+        <option value="top">Top Edge Glowing Line</option>
+        <option value="perimeter">Full Screen Perimeter Frame</option>
+        <option value="progress">Song Progress Top Bar</option>
+        <option value="off">Off</option>
+      </select>
+    </div>
+
+    <div class="section-label">Album Art & Ambient</div>
+    <div class="field-row">
+      <span>Show Album Art BG</span>
+      <button class="toggle-btn on" id="btnToggleAlbum">ON</button>
+    </div>
+    <div class="field">
+      <label>Album Art Opacity: <span id="lblAlbumOpacity">22%</span></label>
+      <input type="range" id="albumOpacityRange" min="0.05" max="0.65" step="0.01" value="0.22" />
+    </div>
+    <div class="field">
+      <label>Album Art Blur: <span id="lblAlbumBlur">14px</span></label>
+      <input type="range" id="albumBlurRange" min="0" max="36" step="2" value="14" />
+    </div>
+    <div class="field-row">
+      <span>Ambient Lighting</span>
+      <button class="toggle-btn on" id="btnToggleAmbient">ON</button>
+    </div>
+    <div class="field">
+      <label>Ambient Intensity: <span id="lblAmbient">25%</span></label>
+      <input type="range" id="ambientRange" min="0" max="0.8" step="0.05" value="0.25" />
+    </div>
+
+    <div class="section-label">Screen FX & HUD</div>
+    <div class="field-row">
+      <span>CRT Scanlines</span>
+      <button class="toggle-btn" id="btnToggleCrt">OFF</button>
+    </div>
+    <div class="field-row">
+      <span>Auto-Hide HUD</span>
+      <button class="toggle-btn" id="btnToggleAutoHide">OFF</button>
+    </div>
+  </div>
+
+  <!-- Bottom Controls -->
+  <div class="hud-bottom">
+    <div class="status-msg" id="statusBar">Status: Idle</div>
+    <div class="hud-group">
+      <button class="btn" id="btnSyncMinus">Sync -0.1s</button>
+      <span class="status-msg" id="lblOffset">0.0s</span>
+      <button class="btn" id="btnSyncPlus">Sync +0.1s</button>
+    </div>
+  </div>
+
+  <audio id="localAudio" crossorigin="anonymous"></audio>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const audioEl = document.getElementById('localAudio');
+    const albumBgEl = document.getElementById('albumArtBg');
+    const topEdgeLineEl = document.getElementById('topEdgeLine');
+    const progressEdgeBarEl = document.getElementById('progressEdgeBar');
+    const perimeterFrameEl = document.getElementById('perimeterFrame');
+    const crtEl = document.getElementById('crtOverlay');
+
+    // Visual & Sync State
+    let primaryColor = '#00ff66';
+    let autoAlbumColor = false;
+    let edgeMode = 'top';
+    let transitionMode = 'scatter';
+    let glyphMode = 'code';
+    let textScale = 1.0;
+    let rainSpeed = 1.0;
+    let baseGlow = 10;
+    let syncOffset = 0;
+
+    // Tempo & Beat Glow State
+    let beatGlowEnabled = true;
+    let bpm = 120;
+    let pulseStrength = 1.2;
+    let glowDecay = 0.88;
+    let glowEnergy = 0;
+    let prevBassAvg = 0;
+    let lastBeatStep = -1;
+    let tapTimes = [];
+
+    // Web Audio Analyser for Local MP3
+    let audioCtx = null;
+    let analyser = null;
+    let freqData = null;
+
+    let albumEnabled = true;
+    let currentAlbumUrl = '';
+    let ambientEnabled = true;
+    let ambientIntensity = 0.25;
+    let crtEnabled = false;
+    let autoHideHud = false;
+    let hudHideTimer = null;
+
+    let lyrics = [];
+    let currentLine = 'MATRIX LYRICS SYNC';
+    let nextLine = '';
+    let targetPoints = [];
+    let particles = [];
+    let drops = [];
+    let columns = 0;
+    const fontSize = 14;
+    let decryptProgress = 1;
+
+    // Spotify & Playback Progress State
+    const REDIRECT_URI = window.location.origin + window.location.pathname;
+    document.getElementById('redirectUriBox').value = REDIRECT_URI;
+    let spotifyToken = localStorage.getItem('sp_access_token') || '';
+    let spotifyPollInterval = null;
+    let lastTrackId = '';
+    let spProgressMs = 0;
+    let spDurationMs = 1;
+    let spLastFetchTime = 0;
+    let spIsPlaying = false;
+    let mode = 'idle';
+
+    const GLYPHS = {
+      code: '{}[]()<>;:/*+-=01$&%#@',
+      matrix: 'ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789',
+      binary: '01',
+      dots: '·•*+.:°',
+      blocks: '█▓▒░▪▫'
+    };
+
+    function setStatus(msg) {
+      document.getElementById('statusBar').textContent = 'Status: ' + msg;
+    }
+
+    function applyTheme(color, syncSelect = true) {
+      primaryColor = color;
+      document.documentElement.style.setProperty('--primary', primaryColor);
+      if (/^#[0-9a-fA-F]{6}$/.test(color)) {
+        document.getElementById('customColorPicker').value = color;
+        if (syncSelect) {
+          const sel = document.getElementById('themeSelect');
+          const match = Array.from(sel.options).find(o => o.value.toLowerCase() === color.toLowerCase());
+          if (match) sel.value = match.value;
+        }
+      }
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', primaryColor);
+    }
+
+    function applyEdgeMode() {
+      topEdgeLineEl.style.display = edgeMode === 'top' ? 'block' : 'none';
+      progressEdgeBarEl.style.display = edgeMode === 'progress' ? 'block' : 'none';
+      perimeterFrameEl.style.display = edgeMode === 'perimeter' ? 'block' : 'none';
+    }
+
+    function extractDominantColorFromImage(url) {
+      if (!url) return;
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 24;
+          c.height = 24;
+          const x = c.getContext('2d');
+          x.drawImage(img, 0, 0, 24, 24);
+          const data = x.getImageData(0, 0, 24, 24).data;
+          let r = 0, g = 0, b = 0, count = 0;
+          for (let i = 0; i < data.length; i += 4) {
+            const pr = data[i], pg = data[i + 1], pb = data[i + 2];
+            const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
+            if (lum > 45 && lum < 235) {
+              r += pr; g += pg; b += pb; count++;
+            }
+          }
+          if (count > 0) {
+            r = Math.min(255, Math.round((r / count) * 1.25));
+            g = Math.min(255, Math.round((g / count) * 1.25));
+            b = Math.min(255, Math.round((b / count) * 1.25));
+            const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+            if (autoAlbumColor) {
+              applyTheme(hex, false);
+              setStatus(`Theme matched to album art (${hex})`);
+            }
+          }
+        } catch (_) {}
+      };
+      img.src = url;
+    }
+
+    function applyAlbumArt() {
+      if (albumEnabled && currentAlbumUrl) {
+        albumBgEl.style.backgroundImage = `url("${currentAlbumUrl}")`;
+        albumBgEl.classList.add('active');
+        if (autoAlbumColor) extractDominantColorFromImage(currentAlbumUrl);
+      } else {
+        albumBgEl.classList.remove('active');
+      }
+    }
+
+    function setupAudioAnalyser() {
+      if (audioCtx) {
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      const source = audioCtx.createMediaElementSource(audioEl);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      freqData = new Uint8Array(analyser.frequencyBinCount);
+      source.connect(analyser);
+      analyser.connect(audioCtx.destination);
+    }
+
+    function updateBeatEnergy(now) {
+      if (!beatGlowEnabled) {
+        glowEnergy = 0;
+        return;
+      }
+
+      const isLocalPlaying = mode === 'local' && !audioEl.paused;
+      const isSpotifyPlaying = mode === 'spotify' && spIsPlaying;
+      const isDemoPlaying = mode === 'demo';
+
+      if (!isLocalPlaying && !isSpotifyPlaying && !isDemoPlaying) {
+        glowEnergy *= glowDecay;
+        return;
+      }
+
+      if (isLocalPlaying && analyser && freqData) {
+        analyser.getByteFrequencyData(freqData);
+        let bassSum = 0;
+        const bassBins = 12;
+        for (let i = 0; i < bassBins; i++) bassSum += freqData[i];
+        const bassAvg = bassSum / (bassBins * 255);
+
+        const transient = bassAvg - prevBassAvg;
+        prevBassAvg = bassAvg;
+
+        if (transient > 0.045 || bassAvg > 0.52) {
+          glowEnergy = Math.min(1.6, Math.max(glowEnergy, bassAvg * 1.35 + transient * 3.0));
+        } else {
+          glowEnergy *= glowDecay;
+        }
+        return;
+      }
+
+      const beatMs = 60000 / bpm;
+      const elapsedMs = isSpotifyPlaying
+        ? (spProgressMs + (performance.now() - spLastFetchTime) + syncOffset * 1000)
+        : now;
+      const currentBeatIndex = Math.floor(Math.max(0, elapsedMs) / beatMs);
+
+      if (currentBeatIndex !== lastBeatStep) {
+        lastBeatStep = currentBeatIndex;
+        const isDownbeat = currentBeatIndex % 4 === 0;
+        glowEnergy = isDownbeat ? 1.25 : 0.92;
+      } else {
+        glowEnergy *= glowDecay;
+      }
+    }
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = Array(columns).fill(1).map(() => Math.random() * -50);
+      buildTextTargets(currentLine, true);
+    }
+    window.addEventListener('resize', resize);
+
+    function buildTextTargets(text, instant = false) {
+      const off = document.createElement('canvas');
+      const octx = off.getContext('2d');
+      off.width = canvas.width;
+      off.height = canvas.height;
+
+      const cleanText = (text || '♪').trim();
+      const maxWidth = off.width * 0.84;
+      const size = Math.min(72, Math.floor(off.width / 12)) * textScale;
+      octx.font = `bold ${size}px Consolas, monospace`;
+
+      const words = cleanText.split(' ');
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        const test = line ? line + ' ' + w : w;
+        if (octx.measureText(test).width > maxWidth && line) {
+          lines.push(line);
+          line = w;
+        } else {
+          line = test;
+        }
+      }
+      if (line) lines.push(line);
+
+      octx.fillStyle = '#fff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      const lineHeight = size * 1.25;
+      const startY = off.height / 2 - ((lines.length - 1) * lineHeight) / 2;
+
+      lines.forEach((l, i) => {
+        octx.fillText(l, off.width / 2, startY + i * lineHeight);
+      });
+
+      const img = octx.getImageData(0, 0, off.width, off.height).data;
+      const step = canvas.width < 600 ? 5 : 6;
+      const pts = [];
+      for (let y = 0; y < off.height; y += step) {
+        for (let x = 0; x < off.width; x += step) {
+          if (img[(y * off.width + x) * 4 + 3] > 128) {
+            pts.push({ x, y });
+          }
+        }
+      }
+      targetPoints = pts;
+
+      if (!instant && transitionMode === 'decrypt') {
+        decryptProgress = 0.15;
+      } else {
+        decryptProgress = 1;
+      }
+
+      while (particles.length < targetPoints.length) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * -canvas.height,
+          vx: 0,
+          vy: 0,
+          char: randomGlyph()
+        });
+      }
+      if (particles.length > targetPoints.length) {
+        particles.length = targetPoints.length;
+      }
+
+      if (!instant && transitionMode === 'scatter') {
+        for (let i = 0; i < particles.length; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 9;
+          particles[i].x += Math.cos(angle) * speed * 3;
+          particles[i].y += Math.sin(angle) * speed * 3;
+        }
+      }
+    }
+
+    function randomGlyph() {
+      const set = GLYPHS[glyphMode] || GLYPHS.code;
+      return set[Math.floor(Math.random() * set.length)];
+    }
+
+    function parseLRC(lrcText) {
+      const result = [];
+      const regex = /\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)/;
+      for (const rawLine of lrcText.split('\n')) {
+        const m = rawLine.match(regex);
+        if (m) {
+          const min = parseInt(m[1], 10);
+          const sec = parseFloat(m[2]);
+          const text = m[3].trim();
+          if (text) result.push({ time: min * 60 + sec, text });
+        }
+      }
+      return result.sort((a, b) => a.time - b.time);
+    }
+
+    async function fetchSyncedLyrics(trackName, artistName, durationSec = 0) {
+      setStatus(`Searching lyrics for "${trackName}"...`);
+      lyrics = [];
+      try {
+        const q = encodeURIComponent(`${trackName} ${artistName}`.trim());
+        const res = await fetch(`https://lrclib.net/api/search?q=${q}`);
+        const list = await res.json();
+        if (Array.isArray(list) && list.length > 0) {
+          const match = list.find(item => item.syncedLyrics) || list[0];
+          if (match.syncedLyrics) {
+            lyrics = parseLRC(match.syncedLyrics);
+            setStatus(`Synced ${lyrics.length} lines for "${trackName}"`);
+            return;
+          } else if (match.plainLyrics) {
+            const plain = match.plainLyrics.split('\n').filter(Boolean);
+            const step = durationSec > 0 ? durationSec / plain.length : 4;
+            lyrics = plain.map((t, i) => ({ time: i * step, text: t }));
+            setStatus(`Loaded estimated timing for "${trackName}"`);
+            return;
+          }
+        }
+        setStatus(`No LRC found — Kinetic Title Mode active`);
+        lyrics = [{ time: 0, text: `${trackName} - ${artistName}` }];
+      } catch (err) {
+        setStatus(`Lyrics lookup offline — Kinetic Title Mode`);
+        lyrics = [{ time: 0, text: `${trackName}` }];
+      }
+    }
+
+    function syncLyricByTime(sec) {
+      const t = sec + syncOffset;
+      if (!lyrics.length) return;
+      let activeIdx = 0;
+      for (let i = 0; i < lyrics.length; i++) {
+        if (t >= lyrics[i].time) activeIdx = i;
+        else break;
+      }
+      const line = lyrics[activeIdx]?.text || '♪';
+      nextLine = lyrics[activeIdx + 1]?.text || '';
+      if (line !== currentLine) {
+        currentLine = line;
+        buildTextTargets(currentLine, false);
+      }
+    }
+
+    // ---------------- SPOTIFY PKCE AUTH ----------------
+    function generateRandomString(len) {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const arr = new Uint8Array(len);
+      crypto.getRandomValues(arr);
+      return Array.from(arr, x => chars[x % chars.length]).join('');
+    }
+
+    async function sha256(plain) {
+      const encoder = new TextEncoder();
+      return crypto.subtle.digest('SHA-256', encoder.encode(plain));
+    }
+
+    function base64encode(input) {
+      return btoa(String.fromCharCode(...new Uint8Array(input)))
+        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
+    }
+
+    async function startSpotifyLogin() {
+      const clientId = document.getElementById('clientIdInput').value.trim();
+      if (!clientId) return alert('Enter Client ID first!');
+      localStorage.setItem('sp_client_id', clientId);
+
+      const verifier = generateRandomString(64);
+      localStorage.setItem('sp_verifier', verifier);
+      const challenge = base64encode(await sha256(verifier));
+
+      const params = new URLSearchParams({
+        response_type: 'code',
+        client_id: clientId,
+        scope: 'user-read-currently-playing user-read-playback-state',
+        code_challenge_method: 'S256',
+        code_challenge: challenge,
+        redirect_uri: REDIRECT_URI
+      });
+      window.location.href = 'https://accounts.spotify.com/authorize?' + params.toString();
+    }
+
+    async function handleSpotifyCallback() {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get('code');
+      if (!code) return;
+
+      const clientId = localStorage.getItem('sp_client_id');
+      const verifier = localStorage.getItem('sp_verifier');
+      setStatus('Completing Spotify login...');
+
+      try {
+        const res = await fetch('https://accounts.spotify.com/api/token', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams({
+            client_id: clientId,
+            grant_type: 'authorization_code',
+            code,
+            redirect_uri: REDIRECT_URI,
+            code_verifier: verifier
+          })
+        });
+        const data = await res.json();
+        if (data.access_token) {
+          spotifyToken = data.access_token;
+          localStorage.setItem('sp_access_token', spotifyToken);
+          window.history.replaceState({}, document.title, REDIRECT_URI);
+          startSpotifyPolling();
+        } else {
+          setStatus('Spotify Auth Error: ' + (data.error_description || data.error));
+        }
+      } catch (_) {
+        setStatus('Spotify Auth network error');
+      }
+    }
+
+    async function pollSpotifyPlayback() {
+      if (!spotifyToken) return;
+      try {
+        const res = await fetch('https://api.spotify.com/v1/me/player/currently-playing', {
+          headers: { Authorization: 'Bearer ' + spotifyToken }
+        });
+        if (res.status === 401) {
+          spotifyToken = '';
+          localStorage.removeItem('sp_access_token');
+          if (spotifyPollInterval) clearInterval(spotifyPollInterval);
+          setStatus('Spotify token expired — Click Connect Spotify again');
+          return;
+        }
+        if (res.status === 204) {
+          setStatus('Spotify connected — Play any song in Spotify app');
+          return;
+        }
+        const data = await res.json();
+        if (data && data.item) {
+          const nowPerf = performance.now();
+          const estimatedCurrentMs = spIsPlaying
+            ? spProgressMs + (nowPerf - spLastFetchTime)
+            : spProgressMs;
+          const incomingMs = data.progress_ms || 0;
+          const driftMs = Math.abs(incomingMs - estimatedCurrentMs);
+
+          mode = 'spotify';
+          spIsPlaying = Boolean(data.is_playing);
+          if (data.item.id !== lastTrackId || driftMs > 350 || !spIsPlaying) {
+            spProgressMs = incomingMs;
+          } else {
+            spProgressMs = estimatedCurrentMs + (incomingMs - estimatedCurrentMs) * 0.4;
+          }
+          spDurationMs = Math.max(1, data.item.duration_ms || 1);
+          spLastFetchTime = nowPerf;
+
+          const title = data.item.name;
+          const artist = data.item.artists.map(a => a.name).join(', ');
+          const artUrl = data.item.album?.images?.[0]?.url || '';
+          if (artUrl && artUrl !== currentAlbumUrl) {
+            currentAlbumUrl = artUrl;
+            applyAlbumArt();
+          }
+
+          document.getElementById('trackInfo').textContent = `🟢 ${title} — ${artist}`;
+
+          if (data.item.id !== lastTrackId) {
+            lastTrackId = data.item.id;
+            currentLine = title;
+            buildTextTargets(currentLine, false);
+            await fetchSyncedLyrics(title, artist, spDurationMs / 1000);
+          }
+        }
+      } catch (e) {
+        setStatus('Network check failed while polling Spotify');
+      }
+    }
+
+    function startSpotifyPolling() {
+      mode = 'spotify';
+      document.getElementById('btnDisconnectSpotify').style.display = 'inline-flex';
+      setStatus('Spotify Live Connected!');
+      if (spotifyPollInterval) clearInterval(spotifyPollInterval);
+      pollSpotifyPlayback();
+      spotifyPollInterval = setInterval(pollSpotifyPlayback, 1200);
+    }
+
+    // ---------------- LOCAL AUDIO & DEMO ----------------
+    document.getElementById('audioInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      mode = 'local';
+      setupAudioAnalyser();
+      audioEl.src = URL.createObjectURL(file);
+      await audioEl.play();
+
+      const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/\(.*?\)|\[.*?\]/g, '').trim();
+      document.getElementById('trackInfo').textContent = `🎵 ${cleanName}`;
+      currentLine = cleanName;
+      buildTextTargets(currentLine, false);
+      await fetchSyncedLyrics(cleanName, '');
+    });
+
+    let demoInterval = null;
+    document.getElementById('btnDemo').addEventListener('click', () => {
+      mode = 'demo';
+      const demoLines = [
+        'SYSTEM ONLINE // TEMPO SYNC',
+        'GLOW RISES ON EVERY BEAT',
+        'DULLS SMOOTHLY BETWEEN KICKS',
+        'MATRIX KINETIC ENGINE',
+        'READY FOR YOUR MUSIC'
+      ];
+      let idx = 0;
+      document.getElementById('trackInfo').textContent = `⚡ Demo Beat (${bpm} BPM)`;
+      setStatus(`Demo Mode Running @ ${bpm} BPM`);
+      clearInterval(demoInterval);
+      currentLine = demoLines[0];
+      buildTextTargets(currentLine, false);
+      demoInterval = setInterval(() => {
+        if (mode !== 'demo') return clearInterval(demoInterval);
+        idx = (idx + 1) % demoLines.length;
+        currentLine = demoLines[idx];
+        nextLine = demoLines[(idx + 1) % demoLines.length];
+        buildTextTargets(currentLine, false);
+      }, 2600);
+    });
+
+    // ---------------- RENDER LOOP ----------------
+    function animate(now = 0) {
+      requestAnimationFrame(animate);
+
+      updateBeatEnergy(now);
+      const effectiveGlow = glowEnergy * pulseStrength;
+
+      if (decryptProgress < 1) {
+        decryptProgress = Math.min(1, decryptProgress + 0.08);
+      }
+
+      let pct = 0;
+      if (mode === 'spotify') {
+        const curMs = spIsPlaying ? spProgressMs + (performance.now() - spLastFetchTime) : spProgressMs;
+        pct = Math.min(100, Math.max(0, (curMs / spDurationMs) * 100));
+      } else if (mode === 'local' && audioEl.duration > 0) {
+        pct = Math.min(100, Math.max(0, (audioEl.currentTime / audioEl.duration) * 100));
+      }
+      document.documentElement.style.setProperty('--progress-pct', pct.toFixed(1) + '%');
+
+      const glowSize = Math.round(8 + effectiveGlow * 28);
+      document.documentElement.style.setProperty('--edge-glow', glowSize + 'px');
+
+      if (ambientEnabled) {
+        const ambVal = Math.min(0.95, ambientIntensity * (0.35 + effectiveGlow * 0.95));
+        document.documentElement.style.setProperty('--ambient-opacity', ambVal.toFixed(2));
+      } else {
+        document.documentElement.style.setProperty('--ambient-opacity', '0');
+      }
+
+      if (mode === 'spotify' && spIsPlaying) {
+        const elapsed = performance.now() - spLastFetchTime;
+        syncLyricByTime((spProgressMs + elapsed) / 1000);
+      } else if (mode === 'local' && !audioEl.paused) {
+        syncLyricByTime(audioEl.currentTime);
+      }
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = 'source-over';
+
+      ctx.fillStyle = primaryColor;
+      ctx.globalAlpha = Math.min(0.55, 0.22 + effectiveGlow * 0.14);
+      ctx.font = `${fontSize}px Consolas, monospace`;
+      for (let i = 0; i < drops.length; i++) {
+        const ch = randomGlyph();
+        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+          drops[i] = 0;
+        }
+        drops[i] += 0.65 * rainSpeed * (1 + effectiveGlow * 0.25);
+      }
+
+      const brightnessAlpha = Math.min(1, 0.45 + effectiveGlow * 0.55);
+      ctx.globalAlpha = brightnessAlpha;
+      ctx.shadowColor = primaryColor;
+      ctx.shadowBlur = Math.max(0, baseGlow * (0.25 + effectiveGlow * 1.85));
+      ctx.font = `bold 11px Consolas, monospace`;
+
+      const totalPts = targetPoints.length;
+      const unlockedPts = Math.floor(totalPts * decryptProgress);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        const t = targetPoints[i];
+        if (!t) continue;
+
+        const jitter = effectiveGlow * 1.3;
+        const tx = t.x + (Math.random() - 0.5) * jitter;
+        const ty = t.y + (Math.random() - 0.5) * jitter;
+
+        const lerpRate = transitionMode === 'smooth' ? 0.22 : 0.30;
+        p.x += (tx - p.x) * lerpRate;
+        p.y += (ty - p.y) * lerpRate;
+
+        if (i > unlockedPts && Math.random() < 0.55) {
+          p.char = randomGlyph();
+        } else if (Math.random() < 0.08) {
+          p.char = randomGlyph();
+        }
+
+        ctx.fillText(p.char, p.x, p.y);
+      }
+      ctx.shadowBlur = 0;
+
+      if (nextLine) {
+        ctx.globalAlpha = 0.48;
+        ctx.font = '13px Consolas, monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('// NEXT: ' + nextLine, canvas.width / 2, canvas.height - 65);
+        ctx.textAlign = 'left';
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // ---------------- AUTO-HIDE HUD ----------------
+    function resetHudAutoHide() {
+      if (!autoHideHud) {
+        document.body.classList.remove('hud-hidden');
+        return;
+      }
+      document.body.classList.remove('hud-hidden');
+      clearTimeout(hudHideTimer);
+      hudHideTimer = setTimeout(() => {
+        document.body.classList.add('hud-hidden');
+      }, 3500);
+    }
+
+    ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(evt => {
+      window.addEventListener(evt, resetHudAutoHide, { passive: true });
+    });
+
+    // ---------------- PRESET HELPER ----------------
+    function applyVibePreset(cfg) {
+      autoAlbumColor = false;
+      btnToggleAutoColor.textContent = 'OFF';
+      btnToggleAutoColor.classList.remove('on');
+
+      applyTheme(cfg.color, true);
+
+      rainSpeed = cfg.speed;
+      document.getElementById('speedRange').value = cfg.speed;
+      document.getElementById('lblSpeed').textContent = cfg.speed.toFixed(1) + 'x';
+
+      baseGlow = cfg.glow;
+      document.getElementById('glowRange').value = cfg.glow;
+      document.getElementById('lblGlow').textContent = cfg.glow;
+
+      pulseStrength = cfg.pulse;
+      document.getElementById('pulseRange').value = cfg.pulse;
+      document.getElementById('lblPulse').textContent = cfg.pulse.toFixed(1) + 'x';
+
+      transitionMode = cfg.transition;
+      document.getElementById('transitionSelect').value = cfg.transition;
+
+      edgeMode = cfg.edge;
+      document.getElementById('edgeModeSelect').value = cfg.edge;
+      applyEdgeMode();
+
+      ambientIntensity = cfg.ambient;
+      document.getElementById('ambientRange').value = cfg.ambient;
+      document.getElementById('lblAmbient').textContent = Math.round(cfg.ambient * 100) + '%';
+
+      crtEnabled = cfg.crt;
+      btnToggleCrt.textContent = crtEnabled ? 'ON' : 'OFF';
+      btnToggleCrt.classList.toggle('on', crtEnabled);
+      crtEl.classList.toggle('active', crtEnabled);
+
+      setStatus(`Applied ${cfg.label} preset`);
+    }
+
+    // ---------------- UI EVENTS ----------------
+    document.getElementById('btnSpotifyPanel').onclick = () => {
+      document.getElementById('spotifyDrawer').classList.toggle('open');
+      document.getElementById('customDrawer').classList.remove('open');
+    };
+    document.getElementById('btnCustomize').onclick = () => {
+      document.getElementById('customDrawer').classList.toggle('open');
+      document.getElementById('spotifyDrawer').classList.remove('open');
+    };
+    document.getElementById('btnCopyUri').onclick = () => {
+      navigator.clipboard.writeText(REDIRECT_URI);
+      setStatus('Redirect URI copied to clipboard!');
+    };
+    document.getElementById('btnConnectSpotify').onclick = startSpotifyLogin;
+    document.getElementById('btnDisconnectSpotify').onclick = () => {
+      localStorage.removeItem('sp_access_token');
+      spotifyToken = '';
+      if (spotifyPollInterval) clearInterval(spotifyPollInterval);
+      location.reload();
+    };
+
+    // Presets
+    document.getElementById('btnPresetMatrix').onclick = () => applyVibePreset({
+      label: 'Matrix Default',
+      color: '#00ff66',
+      speed: 1.0,
+      glow: 10,
+      pulse: 1.2,
+      transition: 'scatter',
+      edge: 'top',
+      ambient: 0.25,
+      crt: false
+    });
+
+    document.getElementById('btnPresetChill').onclick = () => applyVibePreset({
+      label: 'Night Chill',
+      color: '#b84dff',
+      speed: 0.5,
+      glow: 6,
+      pulse: 0.7,
+      transition: 'smooth',
+      edge: 'top',
+      ambient: 0.30,
+      crt: false
+    });
+
+    document.getElementById('btnPresetSharingan').onclick = () => applyVibePreset({
+      label: 'Sharingan Pulse',
+      color: '#ff1e42',
+      speed: 1.8,
+      glow: 16,
+      pulse: 1.8,
+      transition: 'scatter',
+      edge: 'perimeter',
+      ambient: 0.38,
+      crt: true
+    });
+
+    document.getElementById('btnPresetSynth').onclick = () => applyVibePreset({
+      label: 'Cyber Synth',
+      color: '#00e5ff',
+      speed: 1.4,
+      glow: 14,
+      pulse: 1.5,
+      transition: 'decrypt',
+      edge: 'progress',
+      ambient: 0.42,
+      crt: false
+    });
+
+    document.getElementById('btnPresetGolden').onclick = () => applyVibePreset({
+      label: 'Golden Acoustic',
+      color: '#ffae00',
+      speed: 0.7,
+      glow: 8,
+      pulse: 0.9,
+      transition: 'smooth',
+      edge: 'top',
+      ambient: 0.28,
+      crt: false
+    });
+
+    // Tempo & Beat Glow Controls
+    const btnToggleBeatGlow = document.getElementById('btnToggleBeatGlow');
+    btnToggleBeatGlow.onclick = () => {
+      beatGlowEnabled = !beatGlowEnabled;
+      btnToggleBeatGlow.textContent = beatGlowEnabled ? 'ON' : 'OFF';
+      btnToggleBeatGlow.classList.toggle('on', beatGlowEnabled);
+    };
+    document.getElementById('bpmRange').oninput = (e) => {
+      bpm = parseInt(e.target.value, 10);
+      document.getElementById('lblBpm').textContent = bpm + ' BPM';
+      if (mode === 'demo') {
+        document.getElementById('trackInfo').textContent = `⚡ Demo Beat (${bpm} BPM)`;
+      }
+    };
+    document.getElementById('btnTapTempo').onclick = () => {
+      const now = performance.now();
+      if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2200) {
+        tapTimes = [];
+      }
+      tapTimes.push(now);
+      glowEnergy = 1.25;
+      if (tapTimes.length >= 2) {
+        const intervals = [];
+        for (let i = 1; i < tapTimes.length; i++) {
+          intervals.push(tapTimes[i] - tapTimes[i - 1]);
+        }
+        const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+        const detectedBpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
+        bpm = detectedBpm;
+        document.getElementById('bpmRange').value = bpm;
+        document.getElementById('lblBpm').textContent = bpm + ' BPM';
+        setStatus(`Tempo locked at ${bpm} BPM`);
+      } else {
+        setStatus('Tap again to measure BPM...');
+      }
+    };
+    document.getElementById('pulseRange').oninput = (e) => {
+      pulseStrength = parseFloat(e.target.value);
+      document.getElementById('lblPulse').textContent = pulseStrength.toFixed(1) + 'x';
+    };
+    document.getElementById('decayRange').oninput = (e) => {
+      glowDecay = parseFloat(e.target.value);
+      document.getElementById('lblDecay').textContent = glowDecay.toFixed(2);
+    };
+
+    // Theme & Typography Controls
+    document.getElementById('themeSelect').onchange = (e) => applyTheme(e.target.value, false);
+    document.getElementById('customColorPicker').oninput = (e) => applyTheme(e.target.value, true);
+    const btnToggleAutoColor = document.getElementById('btnToggleAutoColor');
+    btnToggleAutoColor.onclick = () => {
+      autoAlbumColor = !autoAlbumColor;
+      btnToggleAutoColor.textContent = autoAlbumColor ? 'ON' : 'OFF';
+      btnToggleAutoColor.classList.toggle('on', autoAlbumColor);
+      if (autoAlbumColor && currentAlbumUrl) extractDominantColorFromImage(currentAlbumUrl);
+    };
+    document.getElementById('transitionSelect').onchange = (e) => transitionMode = e.target.value;
+    document.getElementById('glyphSelect').onchange = (e) => glyphMode = e.target.value;
+    document.getElementById('scaleRange').oninput = (e) => {
+      textScale = parseFloat(e.target.value);
+      document.getElementById('lblScale').textContent = textScale.toFixed(1) + 'x';
+      buildTextTargets(currentLine, true);
+    };
+    document.getElementById('speedRange').oninput = (e) => {
+      rainSpeed = parseFloat(e.target.value);
+      document.getElementById('lblSpeed').textContent = rainSpeed.toFixed(1) + 'x';
+    };
+    document.getElementById('glowRange').oninput = (e) => {
+      baseGlow = parseInt(e.target.value, 10);
+      document.getElementById('lblGlow').textContent = baseGlow;
+    };
+
+    // Edge Mode
+    document.getElementById('edgeModeSelect').onchange = (e) => {
+      edgeMode = e.target.value;
+      applyEdgeMode();
+    };
+
+    // Album Art & Ambient Controls
+    const btnToggleAlbum = document.getElementById('btnToggleAlbum');
+    btnToggleAlbum.onclick = () => {
+      albumEnabled = !albumEnabled;
+      btnToggleAlbum.textContent = albumEnabled ? 'ON' : 'OFF';
+      btnToggleAlbum.classList.toggle('on', albumEnabled);
+      applyAlbumArt();
+    };
+    document.getElementById('albumOpacityRange').oninput = (e) => {
+      const val = parseFloat(e.target.value);
+      document.documentElement.style.setProperty('--album-opacity', val);
+      document.getElementById('lblAlbumOpacity').textContent = Math.round(val * 100) + '%';
+    };
+    document.getElementById('albumBlurRange').oninput = (e) => {
+      const val = parseInt(e.target.value, 10);
+      document.documentElement.style.setProperty('--album-blur', val + 'px');
+      document.getElementById('lblAlbumBlur').textContent = val + 'px';
+    };
+    const btnToggleAmbient = document.getElementById('btnToggleAmbient');
+    btnToggleAmbient.onclick = () => {
+      ambientEnabled = !ambientEnabled;
+      btnToggleAmbient.textContent = ambientEnabled ? 'ON' : 'OFF';
+      btnToggleAmbient.classList.toggle('on', ambientEnabled);
+    };
+    document.getElementById('ambientRange').oninput = (e) => {
+      ambientIntensity = parseFloat(e.target.value);
+      document.getElementById('lblAmbient').textContent = Math.round(ambientIntensity * 100) + '%';
+    };
+
+    // CRT & Auto-Hide Controls
+    const btnToggleCrt = document.getElementById('btnToggleCrt');
+    btnToggleCrt.onclick = () => {
+      crtEnabled = !crtEnabled;
+      btnToggleCrt.textContent = crtEnabled ? 'ON' : 'OFF';
+      btnToggleCrt.classList.toggle('on', crtEnabled);
+      crtEl.classList.toggle('active', crtEnabled);
+    };
+    const btnToggleAutoHide = document.getElementById('btnToggleAutoHide');
+    btnToggleAutoHide.onclick = () => {
+      autoHideHud = !autoHideHud;
+      btnToggleAutoHide.textContent = autoHideHud ? 'ON' : 'OFF';
+      btnToggleAutoHide.classList.toggle('on', autoHideHud);
+      resetHudAutoHide();
+    };
+
+    // Sync Offset (±0.1s fine step)
+    document.getElementById('btnSyncMinus').onclick = () => {
+      syncOffset = +(syncOffset - 0.1).toFixed(1);
+      document.getElementById('lblOffset').textContent = (syncOffset > 0 ? '+' : '') + syncOffset.toFixed(1) + 's';
+    };
+    document.getElementById('btnSyncPlus').onclick = () => {
+      syncOffset = +(syncOffset + 0.1).toFixed(1);
+      document.getElementById('lblOffset').textContent = (syncOffset > 0 ? '+' : '') + syncOffset.toFixed(1) + 's';
+    };
+
+    // Init
+    applyTheme(primaryColor, true);
+    applyEdgeMode();
+    resize();
+    animate(0);
+    handleSpotifyCallback().then(() => {
+      if (spotifyToken) startSpotifyPolling();
+    });
+  </script>
+</body>
+</html>

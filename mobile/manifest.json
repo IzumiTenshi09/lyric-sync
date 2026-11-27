@@ -1,0 +1,17 @@
+{
+  "name": "Matrix Lyrics Sync — Mobile",
+  "short_name": "MatrixMobile",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020503",
+  "theme_color": "#00ff66",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/3844/3844724.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
