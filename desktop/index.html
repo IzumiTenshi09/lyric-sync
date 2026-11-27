@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Matrix Lyrics Sync — Desktop</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#00ff66" />
@@ -14,8 +14,8 @@
       --border: rgba(0, 255, 102, 0.34);
       --edge-glow: 18px;
       --ambient-opacity: 0.25;
-      --album-opacity: 0.22;
-      --album-blur: 14px;
+      --album-opacity: 0.34;
+      --album-blur: 10px;
       --progress-pct: 0%;
     }
 
@@ -78,15 +78,15 @@
     /* Album Art Background Layer */
     #albumArtBg {
       position: fixed;
-      inset: -24px;
+      inset: -18px;
       background-position: center;
       background-size: cover;
       background-repeat: no-repeat;
       opacity: 0;
-      filter: blur(var(--album-blur)) saturate(1.25) brightness(0.65);
-      z-index: 0;
+      filter: blur(var(--album-blur)) saturate(1.35) brightness(0.78);
+      z-index: 1;
       pointer-events: none;
-      transition: opacity 0.5s ease, filter 0.3s ease;
+      transition: opacity 0.45s ease, filter 0.3s ease;
     }
     #albumArtBg.active {
       opacity: var(--album-opacity);
@@ -97,11 +97,11 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 35%, transparent), transparent 65%),
-        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 45%),
-        radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 45%);
+        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 32%, transparent), transparent 65%),
+        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 45%),
+        radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 45%);
       opacity: var(--ambient-opacity);
-      z-index: 1;
+      z-index: 2;
       pointer-events: none;
       transition: opacity 0.08s ease, background 0.3s ease;
     }
@@ -125,25 +125,37 @@
       display: block;
     }
 
-    canvas {
+    canvas#canvas {
       display: block;
       position: fixed;
       inset: 0;
-      z-index: 2;
+      z-index: 3;
+      background: transparent;
+    }
+
+    /* Realistic Waterdrop & Ripple Overlay Canvas (Auto-synced to --primary) */
+    canvas#raindropCanvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 12;
+      pointer-events: none;
     }
 
     /* Top HUD */
     .hud-top {
       position: fixed;
       top: 14px;
-      left: 14px;
-      right: 14px;
+      left: 16px;
+      right: 16px;
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       pointer-events: none;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
@@ -159,7 +171,7 @@
       background: var(--panel);
       color: var(--primary);
       border: 1px solid var(--border);
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
@@ -193,23 +205,24 @@
     .track-pill {
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 7px 14px;
+      padding: 7px 15px;
       border-radius: 20px;
       font-size: 12px;
       backdrop-filter: blur(8px);
-      max-width: 360px;
+      max-width: 440px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    /* Drawer Panels */
+    /* Drawer Panels (PC Right Docked) */
     .drawer {
       position: fixed;
-      top: 60px;
-      right: 14px;
-      width: min(400px, calc(100vw - 28px));
-      max-height: calc(100vh - 125px);
+      top: 62px;
+      right: 16px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      max-height: calc(100vh - 118px);
       overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
@@ -276,29 +289,31 @@
       background: rgba(0, 0, 0, 0.6);
       color: var(--primary);
       border: 1px solid var(--border);
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 5px;
       font-size: 11px;
       cursor: pointer;
+      transition: 0.2s;
     }
     .toggle-btn.on {
       background: var(--primary);
       color: #000;
       font-weight: bold;
+      box-shadow: 0 0 10px var(--primary);
     }
 
     /* Bottom Bar */
     .hud-bottom {
       position: fixed;
       bottom: 14px;
-      left: 14px;
-      right: 14px;
+      left: 16px;
+      right: 16px;
       z-index: 20;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       pointer-events: none;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
@@ -330,6 +345,7 @@
   <div id="ambientLayer"></div>
   <div id="crtOverlay"></div>
   <canvas id="canvas"></canvas>
+  <canvas id="raindropCanvas"></canvas>
 
   <!-- Top Controls -->
   <div class="hud-top">
@@ -376,6 +392,16 @@
       <button class="btn preset-btn" id="btnPresetSharingan">🔴 Sharingan Pulse</button>
       <button class="btn preset-btn" id="btnPresetSynth">🩵 Cyber Synth</button>
       <button class="btn preset-btn wide" id="btnPresetGolden">🟡 Golden Acoustic</button>
+    </div>
+
+    <div class="section-label">Realistic Water Drops (Auto Theme Sync)</div>
+    <div class="field-row">
+      <span>Water Drops</span>
+      <button class="toggle-btn" id="btnToggleDrops">OFF</button>
+    </div>
+    <div class="field-row">
+      <span>Burst Mode</span>
+      <button class="toggle-btn" id="btnToggleBurst">OFF</button>
     </div>
 
     <div class="section-label">Tempo & Beat Glow Sync</div>
@@ -465,12 +491,12 @@
       <button class="toggle-btn on" id="btnToggleAlbum">ON</button>
     </div>
     <div class="field">
-      <label>Album Art Opacity: <span id="lblAlbumOpacity">22%</span></label>
-      <input type="range" id="albumOpacityRange" min="0.05" max="0.65" step="0.01" value="0.22" />
+      <label>Album Art Opacity: <span id="lblAlbumOpacity">34%</span></label>
+      <input type="range" id="albumOpacityRange" min="0.05" max="0.75" step="0.01" value="0.34" />
     </div>
     <div class="field">
-      <label>Album Art Blur: <span id="lblAlbumBlur">14px</span></label>
-      <input type="range" id="albumBlurRange" min="0" max="36" step="2" value="14" />
+      <label>Album Art Blur: <span id="lblAlbumBlur">10px</span></label>
+      <input type="range" id="albumBlurRange" min="0" max="36" step="2" value="10" />
     </div>
     <div class="field-row">
       <span>Ambient Lighting</span>
@@ -496,6 +522,8 @@
   <div class="hud-bottom">
     <div class="status-msg" id="statusBar">Status: Idle</div>
     <div class="hud-group">
+      <button class="toggle-btn" id="btnQuickDrops">💧 Drops: OFF</button>
+      <button class="toggle-btn" id="btnQuickBurst">🌧️ Burst: OFF</button>
       <button class="btn" id="btnSyncMinus">Sync -0.1s</button>
       <span class="status-msg" id="lblOffset">0.0s</span>
       <button class="btn" id="btnSyncPlus">Sync +0.1s</button>
@@ -507,6 +535,8 @@
   <script>
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
+    const dropCanvas = document.getElementById('raindropCanvas');
+    const dctx = dropCanvas.getContext('2d');
     const audioEl = document.getElementById('localAudio');
     const albumBgEl = document.getElementById('albumArtBg');
     const topEdgeLineEl = document.getElementById('topEdgeLine');
@@ -524,6 +554,17 @@
     let rainSpeed = 1.0;
     let baseGlow = 10;
     let syncOffset = 0;
+
+    // Realistic Waterdrop & Burst State (Synced automatically to --primary)
+    let dropsEnabled = false;
+    let burstEnabled = false;
+    let waterDrops = [];
+    let waterRipples = [];
+    let waterSplashes = [];
+    let lastDropSpawn = 0;
+    let lastBurstWave = 0;
+    let syncedDropRgb = { r: 0, g: 255, b: 102 };
+    let syncedHighlightRgb = { r: 220, g: 255, b: 235 };
 
     // Tempo & Beat Glow State
     let beatGlowEnabled = true;
@@ -578,6 +619,36 @@
       blocks: '█▓▒░▪▫'
     };
 
+    function parseCssColorToRgb(colorStr) {
+      const probe = document.createElement('span');
+      probe.style.color = colorStr;
+      probe.style.display = 'none';
+      document.body.appendChild(probe);
+      const computed = getComputedStyle(probe).color;
+      document.body.removeChild(probe);
+
+      const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+      if (m) {
+        return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
+      }
+      return { r: 0, g: 255, b: 102 };
+    }
+
+    function syncWaterDropPaletteFromTheme() {
+      const rootPrimary = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || primaryColor;
+      const base = parseCssColorToRgb(rootPrimary);
+      const r = Math.min(255, Math.round(base.r * 0.72 + 70));
+      const g = Math.min(255, Math.round(base.g * 0.72 + 70));
+      const b = Math.min(255, Math.round(base.b * 0.72 + 70));
+
+      syncedDropRgb = { r, g, b };
+      syncedHighlightRgb = {
+        r: Math.min(255, Math.round(r * 0.45 + 140)),
+        g: Math.min(255, Math.round(g * 0.45 + 140)),
+        b: Math.min(255, Math.round(b * 0.45 + 140))
+      };
+    }
+
     function setStatus(msg) {
       document.getElementById('statusBar').textContent = 'Status: ' + msg;
     }
@@ -595,6 +666,181 @@
       }
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', primaryColor);
+      syncWaterDropPaletteFromTheme();
+    }
+
+    function setDropsState(enabled) {
+      dropsEnabled = Boolean(enabled);
+      const panelBtn = document.getElementById('btnToggleDrops');
+      const quickBtn = document.getElementById('btnQuickDrops');
+      panelBtn.classList.toggle('on', dropsEnabled);
+      panelBtn.textContent = dropsEnabled ? 'ON' : 'OFF';
+      quickBtn.classList.toggle('on', dropsEnabled);
+      quickBtn.textContent = dropsEnabled ? '💧 Drops: ON' : '💧 Drops: OFF';
+    }
+
+    function triggerBurstWave(count = 16) {
+      for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+          if (!burstEnabled && !dropsEnabled) return;
+          spawnWaterDrop(
+            Math.random() * dropCanvas.width,
+            -25,
+            dropCanvas.height * (0.18 + Math.random() * 0.72)
+          );
+        }, i * 38);
+      }
+    }
+
+    function setBurstState(enabled) {
+      burstEnabled = Boolean(enabled);
+      const panelBtn = document.getElementById('btnToggleBurst');
+      const quickBtn = document.getElementById('btnQuickBurst');
+      panelBtn.classList.toggle('on', burstEnabled);
+      panelBtn.textContent = burstEnabled ? 'ON' : 'OFF';
+      quickBtn.classList.toggle('on', burstEnabled);
+      quickBtn.textContent = burstEnabled ? '🌧️ Burst: ON' : '🌧️ Burst: OFF';
+
+      if (burstEnabled) {
+        triggerBurstWave(18);
+      }
+    }
+
+    function spawnWaterDrop(x = Math.random() * dropCanvas.width, y = -25, targetY = null) {
+      if (waterDrops.length > 90) return;
+      waterDrops.push({
+        x,
+        y,
+        targetY: targetY ?? (dropCanvas.height * (0.18 + Math.random() * 0.72)),
+        vy: 5.5 + Math.random() * 4.2,
+        gravity: 0.24 + Math.random() * 0.14,
+        length: 14 + Math.random() * 14,
+        thickness: 1.3 + Math.random() * 1.1,
+        alpha: 0.52 + Math.random() * 0.33
+      });
+    }
+
+    function spawnWaterRipple(x, y, scale = 1) {
+      if (waterRipples.length > 75) return;
+      const maxRadius = (34 + Math.random() * 22) * scale;
+      waterRipples.push({
+        x,
+        y,
+        radius: 2,
+        maxRadius,
+        alpha: 0.78
+      });
+    }
+
+    function spawnWaterSplashes(x, y, count = 3) {
+      if (waterSplashes.length > 100) return;
+      for (let i = 0; i < count; i++) {
+        const angle = -Math.PI * (0.15 + Math.random() * 0.7);
+        const speed = 1.3 + Math.random() * 2.4;
+        waterSplashes.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          gravity: 0.16,
+          radius: 1.2 + Math.random() * 1.1,
+          alpha: 0.8
+        });
+      }
+    }
+
+    function updateAndDrawWaterDrops(now) {
+      syncWaterDropPaletteFromTheme();
+      dctx.clearRect(0, 0, dropCanvas.width, dropCanvas.height);
+
+      if (dropsEnabled && now - lastDropSpawn > 195) {
+        spawnWaterDrop();
+        lastDropSpawn = now;
+      }
+
+      if (burstEnabled && now - lastBurstWave > 2300) {
+        triggerBurstWave(12);
+        lastBurstWave = now;
+      }
+
+      const { r, g, b } = syncedDropRgb;
+      const { r: hr, g: hg, b: hb } = syncedHighlightRgb;
+
+      for (let i = waterDrops.length - 1; i >= 0; i--) {
+        const d = waterDrops[i];
+        d.vy += d.gravity;
+        d.y += d.vy;
+
+        const tailY = Math.max(0, d.y - d.length);
+        const grad = dctx.createLinearGradient(d.x, tailY, d.x, d.y);
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
+        grad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${d.alpha * 0.7})`);
+        grad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, ${d.alpha})`);
+
+        dctx.strokeStyle = grad;
+        dctx.lineWidth = d.thickness;
+        dctx.lineCap = 'round';
+        dctx.beginPath();
+        dctx.moveTo(d.x, tailY);
+        dctx.lineTo(d.x, d.y);
+        dctx.stroke();
+
+        dctx.fillStyle = `rgba(${hr}, ${hg}, ${hb}, ${d.alpha})`;
+        dctx.beginPath();
+        dctx.arc(d.x, d.y, d.thickness * 0.85, 0, Math.PI * 2);
+        dctx.fill();
+
+        if (d.y >= d.targetY) {
+          spawnWaterRipple(d.x, d.targetY, 1);
+          spawnWaterSplashes(d.x, d.targetY, 3);
+          waterDrops.splice(i, 1);
+        }
+      }
+
+      for (let i = waterRipples.length - 1; i >= 0; i--) {
+        const rip = waterRipples[i];
+        rip.radius += 1.25;
+        rip.alpha *= 0.955;
+
+        const rx = rip.radius * 1.45;
+        const ry = rip.radius * 0.52;
+
+        dctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${rip.alpha * 0.85})`;
+        dctx.lineWidth = 1.4;
+        dctx.beginPath();
+        dctx.ellipse(rip.x, rip.y, rx, ry, 0, 0, Math.PI * 2);
+        dctx.stroke();
+
+        const innerRadius = rip.radius * 0.55;
+        if (innerRadius > 1.5) {
+          dctx.strokeStyle = `rgba(${hr}, ${hg}, ${hb}, ${rip.alpha * 0.5})`;
+          dctx.lineWidth = 1;
+          dctx.beginPath();
+          dctx.ellipse(rip.x, rip.y, innerRadius * 1.45, innerRadius * 0.52, 0, 0, Math.PI * 2);
+          dctx.stroke();
+        }
+
+        if (rip.alpha < 0.03 || rip.radius >= rip.maxRadius) {
+          waterRipples.splice(i, 1);
+        }
+      }
+
+      for (let i = waterSplashes.length - 1; i >= 0; i--) {
+        const s = waterSplashes[i];
+        s.vy += s.gravity;
+        s.x += s.vx;
+        s.y += s.vy;
+        s.alpha *= 0.93;
+
+        dctx.fillStyle = `rgba(${hr}, ${hg}, ${hb}, ${s.alpha})`;
+        dctx.beginPath();
+        dctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+        dctx.fill();
+
+        if (s.alpha < 0.04) {
+          waterSplashes.splice(i, 1);
+        }
+      }
     }
 
     function applyEdgeMode() {
@@ -604,7 +850,7 @@
     }
 
     function extractDominantColorFromImage(url) {
-      if (!url) return;
+      if (!url || !autoAlbumColor) return;
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
@@ -714,6 +960,8 @@
     function resize() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      dropCanvas.width = window.innerWidth;
+      dropCanvas.height = window.innerHeight;
       columns = Math.floor(canvas.width / fontSize);
       drops = Array(columns).fill(1).map(() => Math.random() * -50);
       buildTextTargets(currentLine, true);
@@ -727,7 +975,7 @@
       off.height = canvas.height;
 
       const cleanText = (text || '♪').trim();
-      const maxWidth = off.width * 0.84;
+      const maxWidth = off.width * 0.82;
       const size = Math.min(72, Math.floor(off.width / 12)) * textScale;
       octx.font = `bold ${size}px Consolas, monospace`;
 
@@ -756,7 +1004,7 @@
       });
 
       const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = canvas.width < 600 ? 5 : 6;
+      const step = 6;
       const pts = [];
       for (let y = 0; y < off.height; y += step) {
         for (let x = 0; x < off.width; x += step) {
@@ -839,7 +1087,7 @@
         }
         setStatus(`No LRC found — Kinetic Title Mode active`);
         lyrics = [{ time: 0, text: `${trackName} - ${artistName}` }];
-      } catch (err) {
+      } catch (_) {
         setStatus(`Lyrics lookup offline — Kinetic Title Mode`);
         lyrics = [{ time: 0, text: `${trackName}` }];
       }
@@ -962,460 +1210,448 @@
 
           mode = 'spotify';
           spIsPlaying = Boolean(data.is_playing);
-          if (data.item.id !== lastTrackId || driftMs > 350 || !spIsPlaying) {
+          spDurationMs = data.item.duration_ms || 1;
+          if (driftMs > 350 || data.item.id !== lastTrackId) {
             spProgressMs = incomingMs;
-          } else {
-            spProgressMs = estimatedCurrentMs + (incomingMs - estimatedCurrentMs) * 0.4;
+            spLastFetchTime = nowPerf;
           }
-          spDurationMs = Math.max(1, data.item.duration_ms || 1);
-          spLastFetchTime = nowPerf;
 
-          const title = data.item.name;
-          const artist = data.item.artists.map(a => a.name).join(', ');
-          const artUrl = data.item.album?.images?.[0]?.url || '';
-          if (artUrl && artUrl !== currentAlbumUrl) {
-            currentAlbumUrl = artUrl;
+          const trackName = data.item.name;
+          const artistName = (data.item.artists || []).map(a => a.name).join(', ');
+          const albumUrl = data.item.album?.images?.[0]?.url || '';
+          if (albumUrl !== currentAlbumUrl) {
+            currentAlbumUrl = albumUrl;
             applyAlbumArt();
+          } else if (autoAlbumColor && currentAlbumUrl) {
+            extractDominantColorFromImage(currentAlbumUrl);
           }
 
-          document.getElementById('trackInfo').textContent = `🟢 ${title} — ${artist}`;
-
+          document.getElementById('trackInfo').textContent = `🟢 ${trackName} — ${artistName}`;
           if (data.item.id !== lastTrackId) {
             lastTrackId = data.item.id;
-            currentLine = title;
-            buildTextTargets(currentLine, false);
-            await fetchSyncedLyrics(title, artist, spDurationMs / 1000);
+            await fetchSyncedLyrics(trackName, artistName, Math.floor(spDurationMs / 1000));
           }
         }
-      } catch (e) {
-        setStatus('Network check failed while polling Spotify');
+      } catch (_) {
+        setStatus('Spotify poll error — retrying...');
       }
     }
 
     function startSpotifyPolling() {
-      mode = 'spotify';
-      document.getElementById('btnDisconnectSpotify').style.display = 'inline-flex';
-      setStatus('Spotify Live Connected!');
       if (spotifyPollInterval) clearInterval(spotifyPollInterval);
+      document.getElementById('btnDisconnectSpotify').style.display = 'inline-flex';
       pollSpotifyPlayback();
-      spotifyPollInterval = setInterval(pollSpotifyPlayback, 1200);
+      spotifyPollInterval = setInterval(pollSpotifyPlayback, 1500);
     }
 
-    // ---------------- LOCAL AUDIO & DEMO ----------------
-    document.getElementById('audioInput').addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      mode = 'local';
-      setupAudioAnalyser();
-      audioEl.src = URL.createObjectURL(file);
-      await audioEl.play();
+    // ---------------- DEMO BEAT MODE ----------------
+    const DEMO_LYRICS = [
+      { time: 0, text: 'SYSTEM ONLINE — MATRIX SYNC' },
+      { time: 3, text: 'CODE RAINS DOWN IN THE NIGHT' },
+      { time: 6, text: 'EVERY BEAT IGNITES THE LIGHT' },
+      { time: 9, text: 'CONNECT SPOTIFY OR LOAD MP3' },
+      { time: 12, text: 'FLOW WITH THE RHYTHM' }
+    ];
+    let demoStart = 0;
 
-      const cleanName = file.name.replace(/\.[^/.]+$/, '').replace(/\(.*?\)|\[.*?\]/g, '').trim();
-      document.getElementById('trackInfo').textContent = `🎵 ${cleanName}`;
-      currentLine = cleanName;
-      buildTextTargets(currentLine, false);
-      await fetchSyncedLyrics(cleanName, '');
-    });
-
-    let demoInterval = null;
-    document.getElementById('btnDemo').addEventListener('click', () => {
+    function startDemo() {
       mode = 'demo';
-      const demoLines = [
-        'SYSTEM ONLINE // TEMPO SYNC',
-        'GLOW RISES ON EVERY BEAT',
-        'DULLS SMOOTHLY BETWEEN KICKS',
-        'MATRIX KINETIC ENGINE',
-        'READY FOR YOUR MUSIC'
-      ];
-      let idx = 0;
-      document.getElementById('trackInfo').textContent = `⚡ Demo Beat (${bpm} BPM)`;
-      setStatus(`Demo Mode Running @ ${bpm} BPM`);
-      clearInterval(demoInterval);
-      currentLine = demoLines[0];
+      demoStart = performance.now();
+      lyrics = DEMO_LYRICS;
+      currentLine = DEMO_LYRICS[0].text;
       buildTextTargets(currentLine, false);
-      demoInterval = setInterval(() => {
-        if (mode !== 'demo') return clearInterval(demoInterval);
-        idx = (idx + 1) % demoLines.length;
-        currentLine = demoLines[idx];
-        nextLine = demoLines[(idx + 1) % demoLines.length];
-        buildTextTargets(currentLine, false);
-      }, 2600);
-    });
+      document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
+      setStatus(`Demo Mode Running @ ${bpm} BPM`);
+    }
 
-    // ---------------- RENDER LOOP ----------------
-    function animate(now = 0) {
-      requestAnimationFrame(animate);
-
+    // ---------------- MAIN RENDER LOOP ----------------
+    function animate(now) {
       updateBeatEnergy(now);
-      const effectiveGlow = glowEnergy * pulseStrength;
 
-      if (decryptProgress < 1) {
-        decryptProgress = Math.min(1, decryptProgress + 0.08);
-      }
+      const dynamicGlow = baseGlow + glowEnergy * 18 * pulseStrength;
+      const glowPx = Math.max(0, Math.round(dynamicGlow));
 
-      let pct = 0;
-      if (mode === 'spotify') {
-        const curMs = spIsPlaying ? spProgressMs + (performance.now() - spLastFetchTime) : spProgressMs;
-        pct = Math.min(100, Math.max(0, (curMs / spDurationMs) * 100));
-      } else if (mode === 'local' && audioEl.duration > 0) {
-        pct = Math.min(100, Math.max(0, (audioEl.currentTime / audioEl.duration) * 100));
-      }
-      document.documentElement.style.setProperty('--progress-pct', pct.toFixed(1) + '%');
-
-      const glowSize = Math.round(8 + effectiveGlow * 28);
-      document.documentElement.style.setProperty('--edge-glow', glowSize + 'px');
+      topEdgeLineEl.style.setProperty('--edge-glow', `${glowPx}px`);
+      progressEdgeBarEl.style.setProperty('--edge-glow', `${glowPx}px`);
+      perimeterFrameEl.style.setProperty('--edge-glow', `${glowPx}px`);
 
       if (ambientEnabled) {
-        const ambVal = Math.min(0.95, ambientIntensity * (0.35 + effectiveGlow * 0.95));
-        document.documentElement.style.setProperty('--ambient-opacity', ambVal.toFixed(2));
+        const amb = Math.min(0.95, ambientIntensity + glowEnergy * 0.22 * pulseStrength);
+        document.documentElement.style.setProperty('--ambient-opacity', amb.toFixed(3));
       } else {
         document.documentElement.style.setProperty('--ambient-opacity', '0');
       }
 
-      if (mode === 'spotify' && spIsPlaying) {
-        const elapsed = performance.now() - spLastFetchTime;
-        syncLyricByTime((spProgressMs + elapsed) / 1000);
-      } else if (mode === 'local' && !audioEl.paused) {
+      if (mode === 'local' && !audioEl.paused) {
         syncLyricByTime(audioEl.currentTime);
+        if (audioEl.duration > 0) {
+          const pct = Math.min(100, Math.max(0, (audioEl.currentTime / audioEl.duration) * 100));
+          document.documentElement.style.setProperty('--progress-pct', `${pct.toFixed(2)}%`);
+        }
+      } else if (mode === 'spotify') {
+        const elapsedMs = spIsPlaying
+          ? spProgressMs + (now - spLastFetchTime)
+          : spProgressMs;
+        syncLyricByTime(elapsedMs / 1000);
+        const pct = Math.min(100, Math.max(0, (elapsedMs / spDurationMs) * 100));
+        document.documentElement.style.setProperty('--progress-pct', `${pct.toFixed(2)}%`);
+      } else if (mode === 'demo') {
+        const elapsed = ((now - demoStart) / 1000) % 15;
+        syncLyricByTime(elapsed);
+        document.documentElement.style.setProperty('--progress-pct', `${((elapsed / 15) * 100).toFixed(2)}%`);
       }
 
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.fillStyle = 'rgba(0, 0, 0, 0.24)';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = albumEnabled && currentAlbumUrl
+        ? 'rgba(2, 5, 3, 0.22)'
+        : 'rgba(2, 5, 3, 0.42)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.globalCompositeOperation = 'source-over';
 
-      ctx.fillStyle = primaryColor;
-      ctx.globalAlpha = Math.min(0.55, 0.22 + effectiveGlow * 0.14);
       ctx.font = `${fontSize}px Consolas, monospace`;
-      for (let i = 0; i < drops.length; i++) {
-        const ch = randomGlyph();
-        ctx.fillText(ch, i * fontSize, drops[i] * fontSize);
-        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      for (let i = 0; i < columns; i++) {
+        const text = randomGlyph();
+        const x = i * fontSize;
+        const y = drops[i] * fontSize;
+        ctx.fillStyle = primaryColor;
+        ctx.globalAlpha = 0.22 + glowEnergy * 0.12;
+        ctx.fillText(text, x, y);
+        ctx.globalAlpha = 1;
+
+        if (y > canvas.height && Math.random() > 0.975) {
           drops[i] = 0;
         }
-        drops[i] += 0.65 * rainSpeed * (1 + effectiveGlow * 0.25);
+        drops[i] += 0.65 * rainSpeed;
       }
 
-      const brightnessAlpha = Math.min(1, 0.45 + effectiveGlow * 0.55);
-      ctx.globalAlpha = brightnessAlpha;
+      if (decryptProgress < 1) {
+        decryptProgress = Math.min(1, decryptProgress + 0.045);
+      }
+
+      const revealCount = Math.floor(targetPoints.length * decryptProgress);
+      ctx.shadowBlur = glowPx;
       ctx.shadowColor = primaryColor;
-      ctx.shadowBlur = Math.max(0, baseGlow * (0.25 + effectiveGlow * 1.85));
-      ctx.font = `bold 11px Consolas, monospace`;
 
-      const totalPts = targetPoints.length;
-      const unlockedPts = Math.floor(totalPts * decryptProgress);
-
-      for (let i = 0; i < particles.length; i++) {
+      for (let i = 0; i < targetPoints.length; i++) {
         const p = particles[i];
         const t = targetPoints[i];
-        if (!t) continue;
+        p.x += (t.x - p.x) * 0.16;
+        p.y += (t.y - p.y) * 0.16;
 
-        const jitter = effectiveGlow * 1.3;
-        const tx = t.x + (Math.random() - 0.5) * jitter;
-        const ty = t.y + (Math.random() - 0.5) * jitter;
-
-        const lerpRate = transitionMode === 'smooth' ? 0.22 : 0.30;
-        p.x += (tx - p.x) * lerpRate;
-        p.y += (ty - p.y) * lerpRate;
-
-        if (i > unlockedPts && Math.random() < 0.55) {
-          p.char = randomGlyph();
-        } else if (Math.random() < 0.08) {
+        if (Math.random() < 0.08) {
           p.char = randomGlyph();
         }
 
-        ctx.fillText(p.char, p.x, p.y);
+        if (transitionMode === 'decrypt' && i > revealCount) {
+          ctx.fillStyle = primaryColor;
+          ctx.globalAlpha = 0.35;
+          ctx.fillText(randomGlyph(), p.x, p.y);
+          ctx.globalAlpha = 1;
+        } else {
+          ctx.fillStyle = '#eafff2';
+          ctx.fillText(p.char, p.x, p.y);
+        }
       }
+
       ctx.shadowBlur = 0;
 
       if (nextLine) {
-        ctx.globalAlpha = 0.48;
         ctx.font = '13px Consolas, monospace';
+        ctx.fillStyle = primaryColor;
+        ctx.globalAlpha = 0.65;
         ctx.textAlign = 'center';
-        ctx.fillText('// NEXT: ' + nextLine, canvas.width / 2, canvas.height - 65);
-        ctx.textAlign = 'left';
+        const nextY = Math.min(canvas.height - 62, canvas.height * 0.82);
+        ctx.fillText(`NEXT: ${nextLine}`, canvas.width / 2, nextY);
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
-    }
 
-    // ---------------- AUTO-HIDE HUD ----------------
-    function resetHudAutoHide() {
-      if (!autoHideHud) {
-        document.body.classList.remove('hud-hidden');
-        return;
-      }
-      document.body.classList.remove('hud-hidden');
-      clearTimeout(hudHideTimer);
-      hudHideTimer = setTimeout(() => {
-        document.body.classList.add('hud-hidden');
-      }, 3500);
-    }
+      updateAndDrawWaterDrops(now);
 
-    ['mousemove', 'mousedown', 'touchstart', 'keydown'].forEach(evt => {
-      window.addEventListener(evt, resetHudAutoHide, { passive: true });
-    });
-
-    // ---------------- PRESET HELPER ----------------
-    function applyVibePreset(cfg) {
-      autoAlbumColor = false;
-      btnToggleAutoColor.textContent = 'OFF';
-      btnToggleAutoColor.classList.remove('on');
-
-      applyTheme(cfg.color, true);
-
-      rainSpeed = cfg.speed;
-      document.getElementById('speedRange').value = cfg.speed;
-      document.getElementById('lblSpeed').textContent = cfg.speed.toFixed(1) + 'x';
-
-      baseGlow = cfg.glow;
-      document.getElementById('glowRange').value = cfg.glow;
-      document.getElementById('lblGlow').textContent = cfg.glow;
-
-      pulseStrength = cfg.pulse;
-      document.getElementById('pulseRange').value = cfg.pulse;
-      document.getElementById('lblPulse').textContent = cfg.pulse.toFixed(1) + 'x';
-
-      transitionMode = cfg.transition;
-      document.getElementById('transitionSelect').value = cfg.transition;
-
-      edgeMode = cfg.edge;
-      document.getElementById('edgeModeSelect').value = cfg.edge;
-      applyEdgeMode();
-
-      ambientIntensity = cfg.ambient;
-      document.getElementById('ambientRange').value = cfg.ambient;
-      document.getElementById('lblAmbient').textContent = Math.round(cfg.ambient * 100) + '%';
-
-      crtEnabled = cfg.crt;
-      btnToggleCrt.textContent = crtEnabled ? 'ON' : 'OFF';
-      btnToggleCrt.classList.toggle('on', crtEnabled);
-      crtEl.classList.toggle('active', crtEnabled);
-
-      setStatus(`Applied ${cfg.label} preset`);
+      requestAnimationFrame(animate);
     }
 
     // ---------------- UI EVENTS ----------------
-    document.getElementById('btnSpotifyPanel').onclick = () => {
+    document.getElementById('btnSpotifyPanel').addEventListener('click', () => {
       document.getElementById('spotifyDrawer').classList.toggle('open');
       document.getElementById('customDrawer').classList.remove('open');
-    };
-    document.getElementById('btnCustomize').onclick = () => {
+    });
+
+    document.getElementById('btnCustomize').addEventListener('click', () => {
       document.getElementById('customDrawer').classList.toggle('open');
       document.getElementById('spotifyDrawer').classList.remove('open');
-    };
-    document.getElementById('btnCopyUri').onclick = () => {
-      navigator.clipboard.writeText(REDIRECT_URI);
-      setStatus('Redirect URI copied to clipboard!');
-    };
-    document.getElementById('btnConnectSpotify').onclick = startSpotifyLogin;
-    document.getElementById('btnDisconnectSpotify').onclick = () => {
-      localStorage.removeItem('sp_access_token');
+    });
+
+    document.getElementById('btnCopyUri').addEventListener('click', () => {
+      navigator.clipboard?.writeText(REDIRECT_URI);
+      setStatus('Redirect URI copied to clipboard');
+    });
+
+    document.getElementById('btnConnectSpotify').addEventListener('click', startSpotifyLogin);
+
+    document.getElementById('btnDisconnectSpotify').addEventListener('click', () => {
       spotifyToken = '';
+      localStorage.removeItem('sp_access_token');
       if (spotifyPollInterval) clearInterval(spotifyPollInterval);
-      location.reload();
-    };
+      document.getElementById('btnDisconnectSpotify').style.display = 'none';
+      setStatus('Disconnected from Spotify');
+    });
+
+    document.getElementById('audioInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      setupAudioAnalyser();
+      mode = 'local';
+      const url = URL.createObjectURL(file);
+      audioEl.src = url;
+      audioEl.play();
+      const cleanName = file.name.replace(/\.[^/.]+$/, '');
+      document.getElementById('trackInfo').textContent = `🎵 ${cleanName}`;
+      await fetchSyncedLyrics(cleanName, '');
+    });
+
+    document.getElementById('btnDemo').addEventListener('click', startDemo);
+
+    // Water Drop & Burst Toggles (Both in Customize & Quick Bottom Bar)
+    document.getElementById('btnToggleDrops').addEventListener('click', () => {
+      setDropsState(!dropsEnabled);
+      setStatus(`Water Drops ${dropsEnabled ? 'ON' : 'OFF'}`);
+    });
+    document.getElementById('btnQuickDrops').addEventListener('click', () => {
+      setDropsState(!dropsEnabled);
+      setStatus(`Water Drops ${dropsEnabled ? 'ON' : 'OFF'}`);
+    });
+
+    document.getElementById('btnToggleBurst').addEventListener('click', () => {
+      setBurstState(!burstEnabled);
+      setStatus(`Burst Mode ${burstEnabled ? 'ON' : 'OFF'}`);
+    });
+    document.getElementById('btnQuickBurst').addEventListener('click', () => {
+      setBurstState(!burstEnabled);
+      setStatus(`Burst Mode ${burstEnabled ? 'ON' : 'OFF'}`);
+    });
 
     // Presets
-    document.getElementById('btnPresetMatrix').onclick = () => applyVibePreset({
-      label: 'Matrix Default',
-      color: '#00ff66',
-      speed: 1.0,
-      glow: 10,
-      pulse: 1.2,
-      transition: 'scatter',
-      edge: 'top',
-      ambient: 0.25,
-      crt: false
-    });
+    function applyPreset(name) {
+      if (name === 'matrix') {
+        applyTheme('#00ff66');
+        rainSpeed = 1.0;
+        pulseStrength = 1.2;
+        transitionMode = 'scatter';
+        glyphMode = 'code';
+        edgeMode = 'top';
+      } else if (name === 'chill') {
+        applyTheme('#38bdf8');
+        rainSpeed = 0.55;
+        pulseStrength = 0.75;
+        transitionMode = 'smooth';
+        glyphMode = 'dots';
+        edgeMode = 'top';
+      } else if (name === 'sharingan') {
+        applyTheme('#ff1e42');
+        rainSpeed = 1.45;
+        pulseStrength = 1.75;
+        transitionMode = 'decrypt';
+        glyphMode = 'matrix';
+        edgeMode = 'perimeter';
+      } else if (name === 'synth') {
+        applyTheme('#b84dff');
+        rainSpeed = 1.3;
+        pulseStrength = 1.5;
+        transitionMode = 'decrypt';
+        glyphMode = 'blocks';
+        edgeMode = 'progress';
+      } else if (name === 'golden') {
+        applyTheme('#ffae00');
+        rainSpeed = 0.7;
+        pulseStrength = 0.9;
+        transitionMode = 'smooth';
+        glyphMode = 'code';
+        edgeMode = 'top';
+      }
 
-    document.getElementById('btnPresetChill').onclick = () => applyVibePreset({
-      label: 'Night Chill',
-      color: '#b84dff',
-      speed: 0.5,
-      glow: 6,
-      pulse: 0.7,
-      transition: 'smooth',
-      edge: 'top',
-      ambient: 0.30,
-      crt: false
-    });
+      document.getElementById('speedRange').value = rainSpeed;
+      document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
+      document.getElementById('pulseRange').value = pulseStrength;
+      document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
+      document.getElementById('transitionSelect').value = transitionMode;
+      document.getElementById('glyphSelect').value = glyphMode;
+      document.getElementById('edgeModeSelect').value = edgeMode;
+      applyEdgeMode();
+      buildTextTargets(currentLine, false);
+      setStatus(`Preset applied: ${name}`);
+    }
 
-    document.getElementById('btnPresetSharingan').onclick = () => applyVibePreset({
-      label: 'Sharingan Pulse',
-      color: '#ff1e42',
-      speed: 1.8,
-      glow: 16,
-      pulse: 1.8,
-      transition: 'scatter',
-      edge: 'perimeter',
-      ambient: 0.38,
-      crt: true
-    });
+    document.getElementById('btnPresetMatrix').addEventListener('click', () => applyPreset('matrix'));
+    document.getElementById('btnPresetChill').addEventListener('click', () => applyPreset('chill'));
+    document.getElementById('btnPresetSharingan').addEventListener('click', () => applyPreset('sharingan'));
+    document.getElementById('btnPresetSynth').addEventListener('click', () => applyPreset('synth'));
+    document.getElementById('btnPresetGolden').addEventListener('click', () => applyPreset('golden'));
 
-    document.getElementById('btnPresetSynth').onclick = () => applyVibePreset({
-      label: 'Cyber Synth',
-      color: '#00e5ff',
-      speed: 1.4,
-      glow: 14,
-      pulse: 1.5,
-      transition: 'decrypt',
-      edge: 'progress',
-      ambient: 0.42,
-      crt: false
-    });
-
-    document.getElementById('btnPresetGolden').onclick = () => applyVibePreset({
-      label: 'Golden Acoustic',
-      color: '#ffae00',
-      speed: 0.7,
-      glow: 8,
-      pulse: 0.9,
-      transition: 'smooth',
-      edge: 'top',
-      ambient: 0.28,
-      crt: false
-    });
-
-    // Tempo & Beat Glow Controls
-    const btnToggleBeatGlow = document.getElementById('btnToggleBeatGlow');
-    btnToggleBeatGlow.onclick = () => {
+    // Beat & Tempo Controls
+    document.getElementById('btnToggleBeatGlow').addEventListener('click', (e) => {
       beatGlowEnabled = !beatGlowEnabled;
-      btnToggleBeatGlow.textContent = beatGlowEnabled ? 'ON' : 'OFF';
-      btnToggleBeatGlow.classList.toggle('on', beatGlowEnabled);
-    };
-    document.getElementById('bpmRange').oninput = (e) => {
+      e.target.classList.toggle('on', beatGlowEnabled);
+      e.target.textContent = beatGlowEnabled ? 'ON' : 'OFF';
+    });
+
+    document.getElementById('bpmRange').addEventListener('input', (e) => {
       bpm = parseInt(e.target.value, 10);
-      document.getElementById('lblBpm').textContent = bpm + ' BPM';
+      document.getElementById('lblBpm').textContent = `${bpm} BPM`;
       if (mode === 'demo') {
-        document.getElementById('trackInfo').textContent = `⚡ Demo Beat (${bpm} BPM)`;
+        document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
       }
-    };
-    document.getElementById('btnTapTempo').onclick = () => {
-      const now = performance.now();
-      if (tapTimes.length && now - tapTimes[tapTimes.length - 1] > 2200) {
-        tapTimes = [];
-      }
-      tapTimes.push(now);
-      glowEnergy = 1.25;
+    });
+
+    document.getElementById('btnTapTempo').addEventListener('click', () => {
+      const t = performance.now();
+      tapTimes = tapTimes.filter(x => t - x < 2500);
+      tapTimes.push(t);
       if (tapTimes.length >= 2) {
         const intervals = [];
-        for (let i = 1; i < tapTimes.length; i++) {
-          intervals.push(tapTimes[i] - tapTimes[i - 1]);
-        }
+        for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
         const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-        const detectedBpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
-        bpm = detectedBpm;
+        const calcBpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
+        bpm = calcBpm;
         document.getElementById('bpmRange').value = bpm;
-        document.getElementById('lblBpm').textContent = bpm + ' BPM';
-        setStatus(`Tempo locked at ${bpm} BPM`);
-      } else {
-        setStatus('Tap again to measure BPM...');
+        document.getElementById('lblBpm').textContent = `${bpm} BPM`;
+        setStatus(`Tap Tempo set to ${bpm} BPM`);
       }
-    };
-    document.getElementById('pulseRange').oninput = (e) => {
+    });
+
+    document.getElementById('pulseRange').addEventListener('input', (e) => {
       pulseStrength = parseFloat(e.target.value);
-      document.getElementById('lblPulse').textContent = pulseStrength.toFixed(1) + 'x';
-    };
-    document.getElementById('decayRange').oninput = (e) => {
+      document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
+    });
+
+    document.getElementById('decayRange').addEventListener('input', (e) => {
       glowDecay = parseFloat(e.target.value);
       document.getElementById('lblDecay').textContent = glowDecay.toFixed(2);
-    };
+    });
 
-    // Theme & Typography Controls
-    document.getElementById('themeSelect').onchange = (e) => applyTheme(e.target.value, false);
-    document.getElementById('customColorPicker').oninput = (e) => applyTheme(e.target.value, true);
-    const btnToggleAutoColor = document.getElementById('btnToggleAutoColor');
-    btnToggleAutoColor.onclick = () => {
+    // Theme & Visual Controls
+    document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value, false));
+    document.getElementById('customColorPicker').addEventListener('input', (e) => applyTheme(e.target.value, true));
+
+    document.getElementById('btnToggleAutoColor').addEventListener('click', (e) => {
       autoAlbumColor = !autoAlbumColor;
-      btnToggleAutoColor.textContent = autoAlbumColor ? 'ON' : 'OFF';
-      btnToggleAutoColor.classList.toggle('on', autoAlbumColor);
+      e.target.classList.toggle('on', autoAlbumColor);
+      e.target.textContent = autoAlbumColor ? 'ON' : 'OFF';
       if (autoAlbumColor && currentAlbumUrl) extractDominantColorFromImage(currentAlbumUrl);
-    };
-    document.getElementById('transitionSelect').onchange = (e) => transitionMode = e.target.value;
-    document.getElementById('glyphSelect').onchange = (e) => glyphMode = e.target.value;
-    document.getElementById('scaleRange').oninput = (e) => {
-      textScale = parseFloat(e.target.value);
-      document.getElementById('lblScale').textContent = textScale.toFixed(1) + 'x';
-      buildTextTargets(currentLine, true);
-    };
-    document.getElementById('speedRange').oninput = (e) => {
-      rainSpeed = parseFloat(e.target.value);
-      document.getElementById('lblSpeed').textContent = rainSpeed.toFixed(1) + 'x';
-    };
-    document.getElementById('glowRange').oninput = (e) => {
-      baseGlow = parseInt(e.target.value, 10);
-      document.getElementById('lblGlow').textContent = baseGlow;
-    };
+    });
 
-    // Edge Mode
-    document.getElementById('edgeModeSelect').onchange = (e) => {
+    document.getElementById('transitionSelect').addEventListener('change', (e) => {
+      transitionMode = e.target.value;
+      buildTextTargets(currentLine, false);
+    });
+
+    document.getElementById('glyphSelect').addEventListener('change', (e) => {
+      glyphMode = e.target.value;
+    });
+
+    document.getElementById('scaleRange').addEventListener('input', (e) => {
+      textScale = parseFloat(e.target.value);
+      document.getElementById('lblScale').textContent = `${textScale.toFixed(1)}x`;
+      buildTextTargets(currentLine, true);
+    });
+
+    document.getElementById('speedRange').addEventListener('input', (e) => {
+      rainSpeed = parseFloat(e.target.value);
+      document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
+    });
+
+    document.getElementById('glowRange').addEventListener('input', (e) => {
+      baseGlow = parseInt(e.target.value, 10);
+      document.getElementById('lblGlow').textContent = `${baseGlow}`;
+    });
+
+    document.getElementById('edgeModeSelect').addEventListener('change', (e) => {
       edgeMode = e.target.value;
       applyEdgeMode();
-    };
+    });
 
-    // Album Art & Ambient Controls
-    const btnToggleAlbum = document.getElementById('btnToggleAlbum');
-    btnToggleAlbum.onclick = () => {
+    document.getElementById('btnToggleAlbum').addEventListener('click', (e) => {
       albumEnabled = !albumEnabled;
-      btnToggleAlbum.textContent = albumEnabled ? 'ON' : 'OFF';
-      btnToggleAlbum.classList.toggle('on', albumEnabled);
+      e.target.classList.toggle('on', albumEnabled);
+      e.target.textContent = albumEnabled ? 'ON' : 'OFF';
       applyAlbumArt();
-    };
-    document.getElementById('albumOpacityRange').oninput = (e) => {
+    });
+
+    document.getElementById('albumOpacityRange').addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
       document.documentElement.style.setProperty('--album-opacity', val);
-      document.getElementById('lblAlbumOpacity').textContent = Math.round(val * 100) + '%';
-    };
-    document.getElementById('albumBlurRange').oninput = (e) => {
+      document.getElementById('lblAlbumOpacity').textContent = `${Math.round(val * 100)}%`;
+    });
+
+    document.getElementById('albumBlurRange').addEventListener('input', (e) => {
       const val = parseInt(e.target.value, 10);
-      document.documentElement.style.setProperty('--album-blur', val + 'px');
-      document.getElementById('lblAlbumBlur').textContent = val + 'px';
-    };
-    const btnToggleAmbient = document.getElementById('btnToggleAmbient');
-    btnToggleAmbient.onclick = () => {
+      document.documentElement.style.setProperty('--album-blur', `${val}px`);
+      document.getElementById('lblAlbumBlur').textContent = `${val}px`;
+    });
+
+    document.getElementById('btnToggleAmbient').addEventListener('click', (e) => {
       ambientEnabled = !ambientEnabled;
-      btnToggleAmbient.textContent = ambientEnabled ? 'ON' : 'OFF';
-      btnToggleAmbient.classList.toggle('on', ambientEnabled);
-    };
-    document.getElementById('ambientRange').oninput = (e) => {
+      e.target.classList.toggle('on', ambientEnabled);
+      e.target.textContent = ambientEnabled ? 'ON' : 'OFF';
+    });
+
+    document.getElementById('ambientRange').addEventListener('input', (e) => {
       ambientIntensity = parseFloat(e.target.value);
-      document.getElementById('lblAmbient').textContent = Math.round(ambientIntensity * 100) + '%';
-    };
+      document.getElementById('lblAmbient').textContent = `${Math.round(ambientIntensity * 100)}%`;
+    });
 
-    // CRT & Auto-Hide Controls
-    const btnToggleCrt = document.getElementById('btnToggleCrt');
-    btnToggleCrt.onclick = () => {
+    document.getElementById('btnToggleCrt').addEventListener('click', (e) => {
       crtEnabled = !crtEnabled;
-      btnToggleCrt.textContent = crtEnabled ? 'ON' : 'OFF';
-      btnToggleCrt.classList.toggle('on', crtEnabled);
+      e.target.classList.toggle('on', crtEnabled);
+      e.target.textContent = crtEnabled ? 'ON' : 'OFF';
       crtEl.classList.toggle('active', crtEnabled);
-    };
-    const btnToggleAutoHide = document.getElementById('btnToggleAutoHide');
-    btnToggleAutoHide.onclick = () => {
-      autoHideHud = !autoHideHud;
-      btnToggleAutoHide.textContent = autoHideHud ? 'ON' : 'OFF';
-      btnToggleAutoHide.classList.toggle('on', autoHideHud);
-      resetHudAutoHide();
-    };
+    });
 
-    // Sync Offset (±0.1s fine step)
-    document.getElementById('btnSyncMinus').onclick = () => {
-      syncOffset = +(syncOffset - 0.1).toFixed(1);
-      document.getElementById('lblOffset').textContent = (syncOffset > 0 ? '+' : '') + syncOffset.toFixed(1) + 's';
-    };
-    document.getElementById('btnSyncPlus').onclick = () => {
-      syncOffset = +(syncOffset + 0.1).toFixed(1);
-      document.getElementById('lblOffset').textContent = (syncOffset > 0 ? '+' : '') + syncOffset.toFixed(1) + 's';
-    };
+    document.getElementById('btnToggleAutoHide').addEventListener('click', (e) => {
+      autoHideHud = !autoHideHud;
+      e.target.classList.toggle('on', autoHideHud);
+      e.target.textContent = autoHideHud ? 'ON' : 'OFF';
+      if (!autoHideHud) {
+        document.body.classList.remove('hud-hidden');
+        clearTimeout(hudHideTimer);
+      } else {
+        resetHudHideTimer();
+      }
+    });
+
+    function resetHudHideTimer() {
+      if (!autoHideHud) return;
+      document.body.classList.remove('hud-hidden');
+      clearTimeout(hudHideTimer);
+      hudHideTimer = setTimeout(() => {
+        if (!document.querySelector('.drawer.open')) {
+          document.body.classList.add('hud-hidden');
+        }
+      }, 4000);
+    }
+
+    ['pointerdown', 'pointermove', 'keydown'].forEach(ev => {
+      window.addEventListener(ev, resetHudHideTimer, { passive: true });
+    });
+
+    document.getElementById('btnSyncMinus').addEventListener('click', () => {
+      syncOffset = Number((syncOffset - 0.1).toFixed(1));
+      document.getElementById('lblOffset').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset.toFixed(1)}s`;
+    });
+
+    document.getElementById('btnSyncPlus').addEventListener('click', () => {
+      syncOffset = Number((syncOffset + 0.1).toFixed(1));
+      document.getElementById('lblOffset').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset.toFixed(1)}s`;
+    });
 
     // Init
+    if (localStorage.getItem('sp_client_id')) {
+      document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
+    }
     applyTheme(primaryColor, true);
     applyEdgeMode();
     resize();
-    animate(0);
-    handleSpotifyCallback().then(() => {
-      if (spotifyToken) startSpotifyPolling();
-    });
+    handleSpotifyCallback();
+    if (spotifyToken) startSpotifyPolling();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
