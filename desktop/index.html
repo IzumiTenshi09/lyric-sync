@@ -812,6 +812,7 @@
   <audio id="localAudio" crossorigin="anonymous"></audio>
 
   <script>
+    
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
     const dropCanvas = document.getElementById('raindropCanvas');
@@ -892,13 +893,17 @@
     let syncedDropRgb = { r: 0, g: 255, b: 102 };
     let syncedHighlightRgb = { r: 220, g: 255, b: 235 };
 
-    // Tempo & Beat Glow State
+    // Tempo, Auto Beat Detector & Beat Glow State
     let beatGlowEnabled = true;
+    let autoBeatEnabled = true;
     let bpm = 120;
     let pulseStrength = 1.2;
     let glowDecay = 0.88;
     let glowEnergy = 0;
     let prevBassAvg = 0;
+    let lastBeatPeakTime = 0;
+    let beatIntervals = [];
+    let lastAutoBpmUiUpdate = 0;
     let lastBeatStep = -1;
     let tapTimes = [];
 
@@ -979,6 +984,77 @@
 
     function setStatus(msg) {
       document.getElementById('statusBar').textContent = 'Status: ' + msg;
+    }
+
+    function updateBpmDisplay(isAuto = false) {
+      const lbl = document.getElementById('lblBpm');
+      const slider = document.getElementById('bpmRange');
+      if (slider) slider.value = bpm;
+      if (lbl) lbl.textContent = `${bpm} BPM${isAuto && autoBeatEnabled ? ' (Auto)' : ''}`;
+    }
+
+    function estimateTempoFromSeed(seedStr) {
+      if (!seedStr || !autoBeatEnabled) return;
+      let hash = 0;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+        hash |= 0;
+      }
+      const normalized = Math.abs(hash) % 66; // 84 to 149 BPM range
+      bpm = 84 + normalized;
+      lastBeatStep = -1;
+      updateBpmDisplay(true);
+    }
+
+    function recordDetectedBeatInterval(nowMs) {
+      if (!autoBeatEnabled) return;
+      if (lastBeatPeakTime > 0) {
+        const dt = nowMs - lastBeatPeakTime;
+        // Valid beat range ~ 185 BPM (324ms) to ~ 60 BPM (1000ms)
+        if (dt >= 324 && dt <= 1000) {
+          beatIntervals.push(dt);
+          if (beatIntervals.length > 10) beatIntervals.shift();
+
+          if (beatIntervals.length >= 3) {
+            const avgInterval = beatIntervals.reduce((a, b) => a + b, 0) / beatIntervals.length;
+            const detected = Math.min(185, Math.max(60, Math.round(60000 / avgInterval)));
+            // Smoothly blend so BPM doesn't jump wildly
+            bpm = Math.round(bpm * 0.55 + detected * 0.45);
+            if (nowMs - lastAutoBpmUiUpdate > 350) {
+              lastAutoBpmUiUpdate = nowMs;
+              updateBpmDisplay(true);
+            }
+          }
+        }
+      }
+      lastBeatPeakTime = nowMs;
+    }
+
+    function ensureAutoBeatControlUi() {
+      const customDrawer = document.getElementById('customDrawer');
+      const bpmRange = document.getElementById('bpmRange');
+      if (!customDrawer || !bpmRange || document.getElementById('btnToggleAutoBeat')) return;
+
+      const bpmField = bpmRange.closest('.field');
+      if (!bpmField) return;
+
+      const row = document.createElement('div');
+      row.className = 'field-row';
+      row.innerHTML = `
+        <span>🤖 Auto Beat & BPM Detect</span>
+        <button class="toggle-btn ${autoBeatEnabled ? 'on' : ''}" id="btnToggleAutoBeat">${autoBeatEnabled ? 'ON' : 'OFF'}</button>
+      `;
+      bpmField.parentNode.insertBefore(row, bpmField);
+
+      document.getElementById('btnToggleAutoBeat').addEventListener('click', (e) => {
+        autoBeatEnabled = !autoBeatEnabled;
+        beatIntervals = [];
+        lastBeatPeakTime = 0;
+        e.target.classList.toggle('on', autoBeatEnabled);
+        e.target.textContent = autoBeatEnabled ? 'ON' : 'OFF';
+        updateBpmDisplay(autoBeatEnabled);
+        setStatus(`Auto Beat Detection ${autoBeatEnabled ? 'ON' : 'OFF (Manual BPM)'}`);
+      });
     }
 
     function applyTheme(color, syncSelect = true) {
@@ -1587,17 +1663,25 @@
       if (isLocalPlaying && analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
         let bassSum = 0;
-        const bassBins = 12;
+        let lowMidSum = 0;
+        const bassBins = 10;
         for (let i = 0; i < bassBins; i++) bassSum += freqData[i];
+        for (let i = bassBins; i < 24; i++) lowMidSum += freqData[i];
+
         const bassAvg = bassSum / (bassBins * 255);
+        const lowMidAvg = lowMidSum / (14 * 255);
+        const combinedEnergy = bassAvg * 0.75 + lowMidAvg * 0.25;
 
         const transient = bassAvg - prevBassAvg;
         prevBassAvg = bassAvg;
 
-        if (transient > 0.045 || bassAvg > 0.52) {
-          glowEnergy = Math.min(1.6, Math.max(glowEnergy, bassAvg * 1.35 + transient * 3.0));
+        if (transient > 0.042 || bassAvg > 0.5) {
+          glowEnergy = Math.min(1.65, Math.max(glowEnergy, bassAvg * 1.38 + transient * 3.1));
+          if (autoBeatEnabled && transient > 0.05) {
+            recordDetectedBeatInterval(now);
+          }
         } else {
-          glowEnergy *= glowDecay;
+          glowEnergy = Math.max(glowEnergy * glowDecay, combinedEnergy * 0.45);
         }
       } else {
         const beatMs = 60000 / bpm;
@@ -1609,7 +1693,8 @@
         if (currentBeatIndex !== lastBeatStep) {
           lastBeatStep = currentBeatIndex;
           const isDownbeat = currentBeatIndex % 4 === 0;
-          glowEnergy = isDownbeat ? 1.25 : 0.92;
+          const rhythmSwings = autoBeatEnabled && (currentBeatIndex % 2 === 1);
+          glowEnergy = isDownbeat ? 1.28 : (rhythmSwings ? 0.98 : 0.86);
         } else {
           glowEnergy *= glowDecay;
         }
@@ -1927,6 +2012,9 @@
           document.getElementById('trackInfo').textContent = `🟢 ${trackName} — ${artistName}`;
           if (data.item.id !== lastTrackId) {
             lastTrackId = data.item.id;
+            beatIntervals = [];
+            lastBeatPeakTime = 0;
+            estimateTempoFromSeed(`${trackName} ${artistName} ${data.item.id}`);
             await fetchSyncedLyrics(trackName, artistName, Math.floor(spDurationMs / 1000));
           }
         }
@@ -1957,6 +2045,9 @@
       demoStart = performance.now();
       lyrics = DEMO_LYRICS;
       currentLine = DEMO_LYRICS[0].text;
+      beatIntervals = [];
+      lastBeatPeakTime = 0;
+      estimateTempoFromSeed('DEMO_BEAT_V2');
       buildTextTargets(currentLine, false);
       document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
       setStatus(`Demo Mode Running @ ${bpm} BPM`);
@@ -1986,6 +2077,7 @@
         karaokeEnabled,
         ghostEchoEnabled,
         parallaxEnabled,
+        autoBeatEnabled,
         virahaMode,
         chillNightMode
       };
@@ -2015,6 +2107,7 @@
       karaokeEnabled = Boolean(s.karaokeEnabled);
       ghostEchoEnabled = Boolean(s.ghostEchoEnabled);
       parallaxEnabled = s.parallaxEnabled !== undefined ? Boolean(s.parallaxEnabled) : true;
+      autoBeatEnabled = s.autoBeatEnabled !== undefined ? Boolean(s.autoBeatEnabled) : true;
       virahaMode = Boolean(s.virahaMode);
       chillNightMode = Boolean(s.chillNightMode);
 
@@ -2028,6 +2121,7 @@
       setToggleUi('btnToggleKaraoke', karaokeEnabled);
       setToggleUi('btnToggleGhostEcho', ghostEchoEnabled);
       setToggleUi('btnToggleParallax', parallaxEnabled);
+      setToggleUi('btnToggleAutoBeat', autoBeatEnabled);
       setToggleUi('btnToggleViraha', virahaMode);
       setToggleUi('btnToggleChillNight', chillNightMode);
 
@@ -2044,6 +2138,7 @@
       document.getElementById('edgeModeSelect').value = edgeMode;
       document.getElementById('albumLayoutSelect').value = albumLayout;
       document.getElementById('microAnimStyleSelect').value = microAnimStyle;
+      updateBpmDisplay(autoBeatEnabled);
 
       applyEdgeMode();
       applyAlbumArt();
@@ -2235,10 +2330,13 @@
       if (!file) return;
       setupAudioAnalyser();
       mode = 'local';
+      beatIntervals = [];
+      lastBeatPeakTime = 0;
       const url = URL.createObjectURL(file);
       audioEl.src = url;
       audioEl.play();
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
+      estimateTempoFromSeed(cleanName);
       document.getElementById('trackInfo').textContent = `🎵 ${cleanName}`;
       await fetchSyncedLyrics(cleanName, '');
     });
@@ -2430,7 +2528,9 @@
 
     document.getElementById('bpmRange').addEventListener('input', (e) => {
       bpm = parseInt(e.target.value, 10);
-      document.getElementById('lblBpm').textContent = `${bpm} BPM`;
+      autoBeatEnabled = false;
+      setToggleUi('btnToggleAutoBeat', false);
+      updateBpmDisplay(false);
       if (mode === 'demo') {
         document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
       }
@@ -2446,9 +2546,10 @@
         const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
         const calcBpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
         bpm = calcBpm;
-        document.getElementById('bpmRange').value = bpm;
-        document.getElementById('lblBpm').textContent = `${bpm} BPM`;
-        setStatus(`Tap Tempo set to ${bpm} BPM`);
+        autoBeatEnabled = false;
+        setToggleUi('btnToggleAutoBeat', false);
+        updateBpmDisplay(false);
+        setStatus(`Tap Tempo set to ${bpm} BPM (Auto Beat paused)`);
       }
     });
 
@@ -2596,12 +2697,15 @@
     if (localStorage.getItem('sp_client_id')) {
       document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
     }
+    ensureAutoBeatControlUi();
+    updateBpmDisplay(autoBeatEnabled);
     applyTheme(primaryColor, true);
     applyEdgeMode();
     resize();
     handleSpotifyCallback();
     if (spotifyToken) startSpotifyPolling();
     requestAnimationFrame(animate);
+  
   </script>
 </body>
 </html>
