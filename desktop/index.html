@@ -449,6 +449,57 @@
       transform: translateX(-50%) scale(1);
     }
 
+    /* Anime / Story Mode — Scene & Vibe Stamp */
+    #sceneStamp {
+      position: fixed;
+      top: 62px;
+      left: 16px;
+      z-index: 9;
+      pointer-events: none;
+      display: none;
+      background: rgba(5, 10, 20, 0.62);
+      border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+      border-left: 3px solid var(--primary);
+      backdrop-filter: blur(8px);
+      padding: 8px 13px;
+      border-radius: 8px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    #sceneStamp.active {
+      display: block;
+    }
+    body.zen-mode #sceneStamp {
+      opacity: 0 !important;
+    }
+    #sceneStampTop {
+      font-size: 10px;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+      color: var(--primary);
+      opacity: 0.9;
+    }
+    #sceneStampSub {
+      margin-top: 2px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.4px;
+    }
+    #animeGrainOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      display: none;
+      opacity: 0.06;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.6px, transparent 0.6px);
+      background-size: 4px 4px;
+    }
+    #animeGrainOverlay.active {
+      display: block;
+    }
+
     /* Minimal Top Bar */
     .hud-top {
       position: fixed;
@@ -695,6 +746,11 @@
   <div id="perimeterFrame"></div>
   <div id="crtOverlay"></div>
   <div id="loveBanner">💖 I Love You — Romantic Aura Activated</div>
+  <div id="animeGrainOverlay"></div>
+  <div id="sceneStamp">
+    <div id="sceneStampTop">SCENE 01 // 00:00</div>
+    <div id="sceneStampSub">QUIET RAIN</div>
+  </div>
 
   <!-- TikTok / Clean Kinetic Lyrics Stage -->
   <div id="tiktokLyricStage" class="pos-center" style="display:none;">
@@ -771,6 +827,10 @@
     <div class="field-row">
       <span>🧘 Zen Mode (Hide All UI)</span>
       <button class="toggle-btn" id="btnToggleZen">OFF</button>
+    </div>
+    <div class="field-row">
+      <span>🎞️ Anime Scene &amp; Vibe Stamp</span>
+      <button class="toggle-btn" id="btnToggleSceneStamp">OFF</button>
     </div>
 
     <div class="section-tag">Lyrics Style &amp; Position (TikTok + Matrix)</div>
@@ -1048,6 +1108,10 @@
     const tiktokMainEl = document.getElementById('tiktokMainText');
     const tiktokNextEl = document.getElementById('tiktokNextText');
     const loveBannerEl = document.getElementById('loveBanner');
+    const sceneStampEl = document.getElementById('sceneStamp');
+    const sceneStampTopEl = document.getElementById('sceneStampTop');
+    const sceneStampSubEl = document.getElementById('sceneStampSub');
+    const animeGrainEl = document.getElementById('animeGrainOverlay');
     const audioEl = document.getElementById('localAudio');
     const albumBgEl = document.getElementById('albumArtBg');
     const customVideoBgEl = document.getElementById('customVideoBg');
@@ -1079,6 +1143,9 @@
     let sadMode = false;
     let chillNightMode = false;
     let zenMode = false;
+    let sceneStampEnabled = false;
+    let lastSceneIndex = -1;
+    let lastStampTextUpdate = 0;
     let mistEnabled = false;
     let beatBarsEnabled = false;
     let microAnimEnabled = false;
@@ -1088,6 +1155,15 @@
     let ghostEchoEnabled = false;
     let keywordFxEnabled = true;
     let parallaxEnabled = true;
+
+    const ANIME_SCENES = [
+      'QUIET RAIN',
+      'NEON ECHO',
+      'MIDNIGHT DRIFT',
+      'SOFT MEMORY',
+      'SOLO HORIZON',
+      'VELVET PULSE'
+    ];
 
     // Pointer & Secret Keyboard Buffer ("i love you")
     let pointerNormX = 0;
@@ -1374,6 +1450,51 @@
       setToggleUi('btnToggleMist', mistEnabled);
     }
 
+    function formatStampClock(sec) {
+      const safeSec = Math.max(0, Math.floor(sec));
+      const mins = String(Math.floor(safeSec / 60)).padStart(2, '0');
+      const rem = String(safeSec % 60).padStart(2, '0');
+      return `${mins}:${rem}`;
+    }
+
+    function updateSceneStamp(currentSec, now, force = false) {
+      if (!sceneStampEnabled) return;
+      if (!force && now - lastStampTextUpdate < 450) return;
+      lastStampTextUpdate = now;
+
+      const sceneIdx = Math.floor(Math.max(0, currentSec) / 28) % ANIME_SCENES.length;
+      if (sceneIdx !== lastSceneIndex) {
+        lastSceneIndex = sceneIdx;
+        sceneStampEl.style.transform = 'translateY(-4px)';
+        setTimeout(() => { sceneStampEl.style.transform = 'translateY(0)'; }, 180);
+      }
+
+      const sceneNum = String(sceneIdx + 1).padStart(2, '0');
+      const vibeLabel = sadMode
+        ? 'RAIN & TEARS'
+        : (chillNightMode ? 'LATE NIGHT DESK' : ANIME_SCENES[sceneIdx]);
+
+      sceneStampTopEl.textContent = `SCENE ${sceneNum} // ${formatStampClock(currentSec)}`;
+      sceneStampSubEl.textContent = vibeLabel;
+    }
+
+    function setSceneStampState(enabled) {
+      sceneStampEnabled = Boolean(enabled);
+      setToggleUi('btnToggleSceneStamp', sceneStampEnabled);
+      sceneStampEl.classList.toggle('active', sceneStampEnabled);
+      animeGrainEl.classList.toggle('active', sceneStampEnabled);
+
+      if (sceneStampEnabled) {
+        if (!sadMode && !chillNightMode && primaryColor === '#00ff66') {
+          applyTheme('#7dd3fc', false);
+        }
+        updateSceneStamp(0, performance.now(), true);
+        setStatus('🎞️ Anime Scene & Vibe Stamp ON');
+      } else {
+        setStatus('Anime Scene & Vibe Stamp OFF');
+      }
+    }
+
     function setSadMode(enabled) {
       sadMode = Boolean(enabled);
       document.body.classList.toggle('sad-mode', sadMode);
@@ -1470,7 +1591,6 @@
       loveBannerEl.classList.add('show');
       setTimeout(() => loveBannerEl.classList.remove('show'), 4200);
 
-      // Burst of floating hearts + romantic pulse rings
       for (let i = 0; i < 24; i++) {
         setTimeout(() => {
           spawnFloatingHeart(
@@ -1643,7 +1763,6 @@
       const { r: hr, g: hg, b: hb } = syncedHighlightRgb;
       const inLoveAura = now < loveAuraUntil;
 
-      // Snowflakes
       for (let i = snowflakes.length - 1; i >= 0; i--) {
         const sf = snowflakes[i];
         sf.swayPhase += sf.swaySpeed;
@@ -1658,7 +1777,6 @@
         if (sf.y > dropCanvas.height + 15) snowflakes.splice(i, 1);
       }
 
-      // Waterdrops
       for (let i = waterDrops.length - 1; i >= 0; i--) {
         const d = waterDrops[i];
         d.vy += d.gravity;
@@ -1690,7 +1808,6 @@
         }
       }
 
-      // Ripples
       for (let i = waterRipples.length - 1; i >= 0; i--) {
         const rip = waterRipples[i];
         rip.radius += 1.25;
@@ -1708,7 +1825,6 @@
         if (rip.alpha < 0.03 || rip.radius >= rip.maxRadius) waterRipples.splice(i, 1);
       }
 
-      // Splashes
       for (let i = waterSplashes.length - 1; i >= 0; i--) {
         const s = waterSplashes[i];
         s.vy += s.gravity;
@@ -1724,7 +1840,6 @@
         if (s.alpha < 0.04) waterSplashes.splice(i, 1);
       }
 
-      // Floating Hearts
       for (let i = floatingHearts.length - 1; i >= 0; i--) {
         const h = floatingHearts[i];
         h.wobble += 0.06;
@@ -1739,7 +1854,6 @@
         if (h.alpha < 0.03 || h.y < -40) floatingHearts.splice(i, 1);
       }
 
-      // Glowing Pulse Rings
       for (let i = pulseRings.length - 1; i >= 0; i--) {
         const pr = pulseRings[i];
         pr.radius += 1.65;
@@ -1759,7 +1873,6 @@
         if (pr.alpha < 0.03 || pr.radius >= pr.maxRadius) pulseRings.splice(i, 1);
       }
 
-      // Sad Teardrops
       for (let i = teardropParticles.length - 1; i >= 0; i--) {
         const td = teardropParticles[i];
         td.vy += 0.035;
@@ -1856,7 +1969,6 @@
           applyTheme(hex, false);
 
           if (isUploadedPhoto && photoAutoAdaptEnabled) {
-            // Adjust blur, opacity, rain speed & glow automatically based on photo brightness
             const autoOpacity = avgLum < 90 ? 0.52 : 0.40;
             const autoBlur = avgLum < 90 ? 6 : 9;
             rainSpeed = avgLum < 95 ? 0.65 : 1.05;
@@ -2398,7 +2510,8 @@
         parallaxEnabled,
         autoBeatEnabled,
         sadMode,
-        chillNightMode
+        chillNightMode,
+        sceneStampEnabled
       };
     }
 
@@ -2432,9 +2545,12 @@
       autoBeatEnabled = s.autoBeatEnabled !== undefined ? Boolean(s.autoBeatEnabled) : true;
       sadMode = Boolean(s.sadMode);
       chillNightMode = Boolean(s.chillNightMode);
+      sceneStampEnabled = Boolean(s.sceneStampEnabled);
 
       document.body.classList.toggle('sad-mode', sadMode);
       document.body.classList.toggle('chill-night-mode', chillNightMode);
+      sceneStampEl.classList.toggle('active', sceneStampEnabled);
+      animeGrainEl.classList.toggle('active', sceneStampEnabled);
 
       setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
       setToggleUi('btnToggleSnow', snowEnabled);
@@ -2447,6 +2563,7 @@
       setToggleUi('btnToggleAutoBeat', autoBeatEnabled);
       setToggleUi('btnToggleSad', sadMode);
       setToggleUi('btnToggleChillNight', chillNightMode);
+      setToggleUi('btnToggleSceneStamp', sceneStampEnabled);
 
       document.getElementById('speedRange').value = rainSpeed;
       document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
@@ -2468,6 +2585,7 @@
       applyEdgeMode();
       applyAlbumArt();
       buildTextTargets(currentLine, false);
+      if (sceneStampEnabled) updateSceneStamp(0, performance.now(), true);
       setStatus(`Loaded ${label}`);
     }
 
@@ -2507,6 +2625,7 @@
 
       if (mode === 'local' && !audioEl.paused) {
         syncLyricByTime(audioEl.currentTime);
+        updateSceneStamp(audioEl.currentTime, now);
         if (audioEl.duration > 0) {
           const pct = Math.min(100, Math.max(0, (audioEl.currentTime / audioEl.duration) * 100));
           document.documentElement.style.setProperty('--progress-pct', `${pct.toFixed(2)}%`);
@@ -2516,11 +2635,13 @@
           ? spProgressMs + (now - spLastFetchTime)
           : spProgressMs;
         syncLyricByTime(elapsedMs / 1000);
+        updateSceneStamp(elapsedMs / 1000, now);
         const pct = Math.min(100, Math.max(0, (elapsedMs / spDurationMs) * 100));
         document.documentElement.style.setProperty('--progress-pct', `${pct.toFixed(2)}%`);
       } else if (mode === 'demo') {
         const elapsed = ((now - demoStart) / 1000) % 15;
         syncLyricByTime(elapsed);
+        updateSceneStamp(elapsed, now);
         document.documentElement.style.setProperty('--progress-pct', `${((elapsed / 15) * 100).toFixed(2)}%`);
       }
 
@@ -2529,7 +2650,6 @@
       ctx.fillStyle = hasVisualBg ? 'rgba(2, 5, 3, 0.22)' : 'rgba(2, 5, 3, 0.42)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Ghost Lyric Memory Echo
       if (lyricsVisible && ghostEchoEnabled && ghostLine && ghostAlpha > 0.01) {
         ctx.save();
         ctx.font = 'italic 20px Consolas, monospace';
@@ -2541,7 +2661,6 @@
         ghostAlpha *= sadMode ? 0.992 : 0.982;
       }
 
-      // Background Matrix Rain
       ctx.font = `${fontSize}px Consolas, monospace`;
       for (let i = 0; i < columns; i++) {
         const text = randomGlyph();
@@ -2556,7 +2675,6 @@
         drops[i] += 0.65 * rainSpeed;
       }
 
-      // Draw Matrix Particle Lyrics only when Lyrics ON and Matrix style selected
       if (lyricsVisible && !isTikTokMode()) {
         if (decryptProgress < 1) {
           decryptProgress = Math.min(1, decryptProgress + (sadMode ? 0.025 : 0.045));
@@ -2629,6 +2747,7 @@
     document.getElementById('btnToggleSad').addEventListener('click', () => setSadMode(!sadMode));
     document.getElementById('btnToggleChillNight').addEventListener('click', () => setChillNightMode(!chillNightMode));
     document.getElementById('btnToggleZen').addEventListener('click', () => setZenMode(!zenMode));
+    document.getElementById('btnToggleSceneStamp').addEventListener('click', () => setSceneStampState(!sceneStampEnabled));
     document.getElementById('btnToggleLyrics').addEventListener('click', () => setLyricsVisibility(!lyricsVisible));
 
     document.getElementById('lyricStyleSelect').addEventListener('change', (e) => {
@@ -3017,7 +3136,6 @@
       pointerNormY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     }, { passive: true });
 
-    // Keyboard Shortcuts + Secret "i love you" Trigger
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && zenMode) setZenMode(false);
 
