@@ -2,31 +2,28 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Matrix Lyrics Sync v2.0 — Viraha & Custom Studio</title>
-  <link rel="manifest" href="./manifest.json" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#00ff66" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Matrix Lyrics Sync v3.0 — Emotional & TikTok Studio</title>
   <style>
     :root {
       --primary: #00ff66;
       --bg: #020503;
-      --panel: rgba(4, 14, 8, 0.9);
-      --border: rgba(0, 255, 102, 0.34);
-      --edge-glow: 18px;
-      --ambient-opacity: 0.25;
+      --panel-bg: rgba(4, 12, 8, 0.90);
+      --border: rgba(0, 255, 102, 0.36);
       --album-opacity: 0.34;
-      --album-blur: 10px;
+      --album-blur: 12px;
+      --ambient-opacity: 0.25;
       --progress-pct: 0%;
-      --compact-size: 168px;
     }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
       font-family: 'Consolas', 'Courier New', monospace;
     }
-
     body {
       background: var(--bg);
       color: var(--primary);
@@ -34,134 +31,77 @@
       height: 100vh;
       width: 100vw;
       user-select: none;
-      transition: background 0.45s ease, color 0.35s ease, filter 0.45s ease, transform 0.08s ease;
+      transition: background 0.5s ease, color 0.35s ease;
     }
 
-    /* Bass Drop Micro-Pulse */
-    body.bass-active {
-      transform: scale(1.008);
+    /* Realistic Sad Mode Atmosphere */
+    body.sad-mode {
+      filter: contrast(1.06) saturate(0.92);
     }
-
-    /* Sad Mood / Viraha Mode */
-    body.viraha-mode {
-      --bg: #05070d;
-      --panel: rgba(8, 12, 22, 0.88);
-      filter: contrast(1.06) saturate(0.72);
-    }
-
-    body.viraha-mode::after {
-      content: '';
+    body.sad-mode::after {
+      content: "";
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at center, transparent 36%, rgba(1, 3, 8, 0.82) 100%),
-        repeating-radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px);
-      z-index: 16;
       pointer-events: none;
+      z-index: 3;
+      background: radial-gradient(circle at center, transparent 42%, rgba(2, 8, 20, 0.72) 100%);
+      animation: sadBreath 6s ease-in-out infinite alternate;
+    }
+    @keyframes sadBreath {
+      0% { opacity: 0.75; }
+      100% { opacity: 1; }
     }
 
-    /* Chill / Lo-Fi Night Desk Mode */
     body.chill-night-mode {
-      --bg: #070503;
-      --panel: rgba(14, 10, 6, 0.88);
-      filter: brightness(0.84) sepia(0.18);
+      filter: sepia(0.18) contrast(1.02) brightness(0.95);
     }
 
-    /* Zen Focus Mode */
-    body.zen-mode .hud-top,
-    body.zen-mode .hud-bottom,
-    body.zen-mode .drawer,
-    body.zen-mode #beatBarsWrap,
-    body.zen-mode #compactArtCard,
-    body.zen-mode #karaokeBar {
-      opacity: 0 !important;
-      pointer-events: none !important;
-      transform: translateY(8px);
+    /* Bass Drop Pulse */
+    body.bass-active #canvas,
+    body.bass-active #tiktokLyricStage,
+    body.bass-active #albumArtBg,
+    body.bass-active #customVideoBg {
+      transform: scale(1.018);
     }
 
-    /* Edge Modes: top | perimeter | progress | off */
-    #topEdgeLine {
+    /* Fullscreen Album Art / Custom Image & Video Background */
+    #albumArtBg, #customVideoBg {
       position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 4px;
-      background: var(--primary);
-      box-shadow: 0 0 var(--edge-glow) var(--primary), 0 0 calc(var(--edge-glow) * 2) var(--primary);
-      z-index: 25;
-      pointer-events: none;
-      display: none;
-      transition: background 0.25s ease, box-shadow 0.08s ease;
-    }
-
-    #progressEdgeBar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 4px;
-      width: var(--progress-pct);
-      background: var(--primary);
-      box-shadow: 0 0 var(--edge-glow) var(--primary);
-      z-index: 25;
-      pointer-events: none;
-      display: none;
-      transition: width 0.2s linear, background 0.25s ease, box-shadow 0.08s ease;
-    }
-
-    #perimeterFrame {
-      position: fixed;
-      inset: 0;
-      border: 2px solid var(--primary);
-      box-shadow: inset 0 0 var(--edge-glow) var(--primary), 0 0 var(--edge-glow) var(--primary);
-      z-index: 24;
-      pointer-events: none;
-      display: none;
-      transition: border-color 0.25s ease, box-shadow 0.08s ease;
-    }
-
-    /* Album Art Full-Screen Background Layer */
-    #albumArtBg,
-    #customVideoBg {
-      position: fixed;
-      inset: -18px;
-      width: calc(100% + 36px);
-      height: calc(100% + 36px);
-      object-fit: cover;
-      background-position: center;
+      inset: -24px;
       background-size: cover;
-      background-repeat: no-repeat;
+      background-position: center;
+      object-fit: cover;
+      width: calc(100vw + 48px);
+      height: calc(100vh + 48px);
       opacity: 0;
-      filter: blur(var(--album-blur)) saturate(1.35) brightness(0.78);
-      z-index: 1;
+      filter: blur(var(--album-blur)) brightness(0.65) saturate(1.15);
+      transform: scale(1.05);
+      transition: opacity 0.8s ease, filter 0.4s ease, transform 0.14s ease-out;
+      z-index: 0;
       pointer-events: none;
-      transition: opacity 0.45s ease, filter 0.3s ease;
     }
-    #albumArtBg.active,
-    #customVideoBg.active {
+    #albumArtBg.active, #customVideoBg.active {
       opacity: var(--album-opacity);
     }
 
-    /* Side Compact Custom UI Album / Video Card */
+    /* Compact Album Art Card */
     #compactArtCard {
       position: fixed;
-      left: 24px;
-      bottom: 68px;
-      width: var(--compact-size);
-      height: var(--compact-size);
-      border-radius: 14px;
+      bottom: 56px;
+      left: 16px;
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      background: var(--panel);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.72), 0 0 16px color-mix(in srgb, var(--primary) 25%, transparent);
+      background: rgba(0, 0, 0, 0.65);
+      box-shadow: 0 0 20px color-mix(in srgb, var(--primary) 30%, transparent);
       overflow: hidden;
-      z-index: 14;
+      z-index: 11;
       display: none;
       pointer-events: none;
-      backdrop-filter: blur(10px);
-      transition: transform 0.2s ease, opacity 0.35s ease, border-color 0.3s ease;
+      transition: opacity 0.4s ease, transform 0.3s ease;
     }
-    #compactArtCard.visible {
-      display: block;
-    }
+    #compactArtCard.visible { display: block; }
     #compactArtCard img,
     #compactArtCard video {
       width: 100%;
@@ -174,82 +114,302 @@
       display: block;
     }
 
-    /* Ambient Lighting Layer */
-    #ambientLayer {
+    /* Ambient Beat Glow Layer */
+    #ambientGlow {
       position: fixed;
       inset: 0;
-      background:
-        radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--primary) 32%, transparent), transparent 65%),
-        radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 45%),
-        radial-gradient(circle at 85% 80%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 45%);
+      background: radial-gradient(
+        circle at center,
+        color-mix(in srgb, var(--primary) 26%, transparent) 0%,
+        transparent 72%
+      );
       opacity: var(--ambient-opacity);
-      z-index: 2;
       pointer-events: none;
-      transition: opacity 0.08s ease, background 0.3s ease;
+      z-index: 1;
+      transition: opacity 0.1s linear;
     }
 
-    /* Drifting Mist / Fog Layer */
+    /* Sad Mode Drifting Mist Layer */
     #mistLayer {
       position: fixed;
-      inset: -15%;
-      background:
-        radial-gradient(ellipse at 25% 55%, color-mix(in srgb, var(--primary) 11%, transparent), transparent 55%),
-        radial-gradient(ellipse at 75% 40%, rgba(180, 210, 255, 0.07), transparent 60%);
-      filter: blur(28px);
-      z-index: 4;
+      inset: 0;
+      z-index: 2;
       pointer-events: none;
-      display: none;
-      animation: mistDrift 18s ease-in-out infinite alternate;
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      background:
+        radial-gradient(ellipse at 20% 82%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 60%),
+        radial-gradient(ellipse at 80% 76%, rgba(125, 211, 252, 0.14), transparent 65%);
+      animation: driftMist 14s ease-in-out infinite alternate;
     }
-    #mistLayer.active {
-      display: block;
-    }
-    @keyframes mistDrift {
-      0% { transform: translate3d(-3%, -1%, 0) scale(1.02); }
-      100% { transform: translate3d(3%, 2%, 0) scale(1.08); }
+    #mistLayer.active { opacity: 1; }
+    @keyframes driftMist {
+      0% { transform: translateX(-3%) scale(1.02); }
+      100% { transform: translateX(3%) scale(1.06); }
     }
 
-    /* Word-by-Word Karaoke Strip */
-    #karaokeBar {
+    canvas {
+      display: block;
+      position: fixed;
+      inset: 0;
+      transition: transform 0.12s ease-out;
+    }
+    #canvas { z-index: 2; }
+    #raindropCanvas {
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* TikTok & Modern Kinetic Lyrics Stage */
+    #tiktokLyricStage {
       position: fixed;
       left: 50%;
-      top: 14%;
-      transform: translateX(-50%);
-      max-width: 84vw;
-      padding: 6px 16px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.42);
-      border: 1px solid color-mix(in srgb, var(--primary) 24%, transparent);
-      backdrop-filter: blur(6px);
-      z-index: 13;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(90vw, 1080px);
+      z-index: 5;
+      text-align: center;
       pointer-events: none;
+      transition: top 0.35s ease, bottom 0.35s ease, transform 0.25s ease, opacity 0.25s ease;
+      padding: 12px 18px;
+    }
+    #tiktokLyricStage.hidden-lyrics {
+      opacity: 0 !important;
+      visibility: hidden;
+    }
+    #tiktokLyricStage.pos-center {
+      top: 50%;
+      bottom: auto;
+      transform: translate(-50%, -50%);
+    }
+    #tiktokLyricStage.pos-bottom-lg {
+      top: auto;
+      bottom: 84px;
+      transform: translateX(-50%);
+    }
+    #tiktokLyricStage.pos-bottom-sm {
+      top: auto;
+      bottom: 58px;
+      transform: translateX(-50%);
+      max-width: min(86vw, 760px);
+    }
+
+    #tiktokMainText {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-weight: 800;
+      font-size: clamp(24px, 4.4vw, 56px);
+      line-height: 1.24;
+      letter-spacing: 0.4px;
+      color: #ffffff;
+      text-shadow: 0 0 18px var(--primary), 0 4px 18px rgba(0, 0, 0, 0.85);
+      display: inline-block;
+      transition: all 0.25s ease;
+    }
+    #tiktokLyricStage.pos-bottom-lg #tiktokMainText {
+      font-size: clamp(20px, 3.4vw, 42px);
+    }
+    #tiktokLyricStage.pos-bottom-sm #tiktokMainText {
+      font-size: clamp(14px, 1.8vw, 22px);
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(6px);
+    }
+    #tiktokNextText {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--primary);
+      opacity: 0.72;
+      letter-spacing: 0.8px;
+    }
+    #tiktokLyricStage.pos-bottom-sm #tiktokNextText {
       display: none;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 8px;
-      font-size: 13px;
-      transition: opacity 0.3s ease;
     }
-    #karaokeBar.active {
-      display: flex;
+
+    /* 10 TikTok Animation Keyframes & Styles */
+    .tk-neon #tiktokMainText {
+      color: #fff;
+      text-shadow: 0 0 8px #fff, 0 0 20px var(--primary), 0 0 42px var(--primary);
+      animation: tkPulseNeon 1.2s ease-in-out infinite alternate;
     }
-    .k-word {
-      opacity: 0.48;
-      transition: color 0.18s ease, opacity 0.18s ease, transform 0.18s ease, text-shadow 0.18s ease;
+    @keyframes tkPulseNeon {
+      from { transform: scale(0.99); }
+      to { transform: scale(1.03); }
     }
-    .k-word.passed {
+
+    .tk-karaoke .tk-word {
+      display: inline-block;
+      margin: 0 5px;
+      opacity: 0.38;
+      transform: translateY(3px) scale(0.96);
+      transition: all 0.16s ease;
+    }
+    .tk-karaoke .tk-word.passed {
       opacity: 0.85;
-      color: #eafff2;
+      color: #e2e8f0;
+      transform: translateY(0) scale(1);
     }
-    .k-word.current {
+    .tk-karaoke .tk-word.active {
       opacity: 1;
       color: var(--primary);
+      transform: translateY(-4px) scale(1.12);
+      text-shadow: 0 0 18px var(--primary);
+    }
+
+    .tk-fade-anim {
+      animation: tkFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes tkFadeUp {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .tk-wave .tk-char {
+      display: inline-block;
+      animation: tkWaveChar 1.4s ease-in-out infinite;
+    }
+    @keyframes tkWaveChar {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); color: var(--primary); }
+    }
+
+    .tk-zoom-anim {
+      animation: tkZoomIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes tkZoomIn {
+      from { opacity: 0; transform: scale(0.65); filter: blur(6px); }
+      to { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+
+    .tk-glitch #tiktokMainText {
+      animation: tkGlitch 0.35s steps(2, end);
+      text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff, 0 0 16px var(--primary);
+    }
+    @keyframes tkGlitch {
+      0% { transform: translate(0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, -1px); }
+      100% { transform: translate(0); }
+    }
+
+    .tk-blur-anim {
+      animation: tkBlurReveal 0.55s ease-out;
+    }
+    @keyframes tkBlurReveal {
+      from { opacity: 0; filter: blur(14px); letter-spacing: 5px; }
+      to { opacity: 1; filter: blur(0); letter-spacing: 0.4px; }
+    }
+
+    .tk-subtitle #tiktokMainText {
+      background: rgba(0, 0, 0, 0.72);
+      border-left: 4px solid var(--primary);
+      padding: 10px 20px;
+      border-radius: 8px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .tk-float #tiktokMainText {
+      animation: tkFloatSlow 3.2s ease-in-out infinite alternate;
+    }
+    @keyframes tkFloatSlow {
+      from { transform: translateY(-4px); }
+      to { transform: translateY(6px); }
+    }
+
+    /* Bottom Beat Visualizer Bars */
+    #beatBarsWrap {
+      position: fixed;
+      bottom: 46px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(74vw, 560px);
+      height: 68px;
+      z-index: 6;
+      pointer-events: none;
+      display: none;
+      opacity: 0.88;
+    }
+    #beatBarsWrap.active { display: block; }
+    #beatBarsCanvas {
+      position: static;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Word-by-Word Karaoke Highlight Bar */
+    #karaokeBar {
+      position: fixed;
+      bottom: 118px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      max-width: 86vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: none;
+      pointer-events: none;
+    }
+    #karaokeBar.active { display: block; }
+    .k-word {
+      opacity: 0.42;
+      transition: opacity 0.14s ease, color 0.14s ease, text-shadow 0.14s ease;
+      margin: 0 3px;
+    }
+    .k-word.passed { opacity: 0.78; }
+    .k-word.current {
+      opacity: 1;
       font-weight: bold;
-      transform: translateY(-1px) scale(1.06);
       text-shadow: 0 0 10px var(--primary);
     }
 
-    /* Optional CRT Scanlines */
+    /* Dynamic Screen Edge Glow Modes */
+    #topEdgeLine {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: var(--primary);
+      box-shadow: 0 0 var(--edge-glow, 12px) var(--primary),
+                  0 0 calc(var(--edge-glow, 12px) * 2) var(--primary);
+      z-index: 8;
+      pointer-events: none;
+    }
+    #progressEdgeBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: var(--progress-pct);
+      background: var(--primary);
+      box-shadow: 0 0 var(--edge-glow, 14px) var(--primary),
+                  0 0 calc(var(--edge-glow, 14px) * 2) var(--primary);
+      z-index: 8;
+      pointer-events: none;
+      display: none;
+      transition: width 0.2s linear;
+    }
+    #perimeterFrame {
+      position: fixed;
+      inset: 0;
+      border: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
+      box-shadow: inset 0 0 var(--edge-glow, 16px) color-mix(in srgb, var(--primary) 55%, transparent);
+      z-index: 8;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Optional Scanline CRT Overlay */
     #crtOverlay {
       position: fixed;
       inset: 0;
@@ -260,382 +420,445 @@
         rgba(0, 0, 0, 0.26) 3px,
         rgba(0, 0, 0, 0.26) 4px
       );
-      z-index: 15;
       pointer-events: none;
+      z-index: 7;
       display: none;
     }
-    #crtOverlay.active {
-      display: block;
-    }
+    #crtOverlay.active { display: block; }
 
-    canvas#canvas {
-      display: block;
+    /* Love Easter Egg Toast */
+    #loveBanner {
       position: fixed;
-      inset: 0;
-      z-index: 3;
-      background: transparent;
-    }
-
-    /* Beat Bars Visualizer Canvas */
-    #beatBarsWrap {
-      position: fixed;
+      top: 66px;
       left: 50%;
-      bottom: 58px;
-      transform: translateX(-50%);
-      width: min(560px, 84vw);
-      height: 68px;
-      z-index: 11;
-      pointer-events: none;
-      display: none;
-      opacity: 0.9;
-      transition: opacity 0.35s ease;
-    }
-    #beatBarsWrap.active {
-      display: block;
-    }
-    canvas#beatBarsCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    /* Realistic Waterdrop, Snowflakes & Micro-Animations Overlay Canvas */
-    canvas#raindropCanvas {
-      display: block;
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 12;
-      pointer-events: none;
-    }
-
-    /* Top HUD */
-    .hud-top {
-      position: fixed;
-      top: 14px;
-      left: 16px;
-      right: 16px;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+      transform: translateX(-50%) scale(0.9);
+      background: rgba(25, 4, 16, 0.85);
+      border: 1px solid #ff5c8a;
+      color: #ff9ebb;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      box-shadow: 0 0 24px rgba(255, 92, 138, 0.55);
+      z-index: 25;
+      opacity: 0;
       pointer-events: none;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    .hud-group {
+    #loveBanner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* Minimal Top Bar */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      z-index: 15;
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      pointer-events: auto;
+      justify-content: space-between;
       align-items: center;
+      gap: 10px;
+      pointer-events: none;
+      transition: opacity 0.4s ease;
     }
-
-    .btn {
-      background: var(--panel);
-      color: var(--primary);
-      border: 1px solid var(--border);
-      padding: 8px 13px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      transition: 0.2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
+    body.hud-hidden .hud-top,
+    body.hud-hidden .status-pill,
+    body.hud-hidden .quick-fx-bar {
+      opacity: 0;
+      pointer-events: none;
     }
-    .btn:hover, .btn.active {
-      background: var(--primary);
-      color: #000;
-      font-weight: bold;
-      box-shadow: 0 0 14px var(--primary);
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-    }
-    .preset-grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 6px;
-    }
-    .preset-btn {
-      justify-content: center;
-      font-size: 11px;
-      padding: 8px 10px;
-    }
-    .preset-btn.wide {
-      grid-column: 1 / -1;
+    body.zen-mode .hud-top,
+    body.zen-mode .status-pill,
+    body.zen-mode .quick-fx-bar,
+    body.zen-mode .drawer {
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
     .track-pill {
-      background: var(--panel);
+      pointer-events: auto;
+      background: var(--panel-bg);
       border: 1px solid var(--border);
-      padding: 7px 15px;
-      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      padding: 8px 14px;
+      border-radius: 999px;
       font-size: 12px;
-      backdrop-filter: blur(8px);
-      max-width: 440px;
+      max-width: 44vw;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
     }
 
-    /* Drawer Panels (PC Right Docked) */
+    .action-group {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button, .file-btn, select {
+      background: var(--panel-bg);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.2s ease;
+      backdrop-filter: blur(8px);
+    }
+    button:hover, .file-btn:hover, select:hover {
+      background: color-mix(in srgb, var(--primary) 18%, #000);
+      box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 45%, transparent);
+    }
+    button.active {
+      background: var(--primary);
+      color: #000;
+      font-weight: bold;
+    }
+    input[type="file"] { display: none; }
+
+    /* Slide-Out Drawer Panels */
     .drawer {
       position: fixed;
-      top: 62px;
-      right: 16px;
-      width: 416px;
-      max-width: calc(100vw - 32px);
-      max-height: calc(100vh - 118px);
+      top: 56px;
+      right: 14px;
+      width: 350px;
+      max-width: calc(100vw - 28px);
+      max-height: calc(100vh - 76px);
       overflow-y: auto;
-      background: var(--panel);
+      background: var(--panel-bg);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 16px;
-      z-index: 30;
-      backdrop-filter: blur(14px);
+      z-index: 20;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.78);
       display: none;
       flex-direction: column;
-      gap: 11px;
-      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85);
+      gap: 13px;
     }
-    .drawer.open {
-      display: flex;
+    .drawer.open { display: flex; }
+    .drawer::-webkit-scrollbar { width: 5px; }
+    .drawer::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 4px;
     }
+
     .drawer h3 {
       font-size: 13px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
+      letter-spacing: 0.5px;
       border-bottom: 1px solid var(--border);
       padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .section-label {
+
+    .section-tag {
       font-size: 10px;
       text-transform: uppercase;
-      letter-spacing: 1px;
-      opacity: 0.78;
-      margin-top: 4px;
-      color: var(--primary);
+      letter-spacing: 1.2px;
+      opacity: 0.72;
+      margin-top: 2px;
     }
+
     .field {
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      font-size: 11px;
+      gap: 6px;
+      font-size: 12px;
     }
     .field-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
       gap: 8px;
+      font-size: 12px;
     }
-    .field input[type="text"], .field select {
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .preset-btn {
+      font-size: 11px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    input[type="text"] {
+      width: 100%;
       background: rgba(0, 0, 0, 0.65);
       border: 1px solid var(--border);
       color: var(--primary);
-      padding: 8px;
-      border-radius: 5px;
+      padding: 8px 10px;
+      border-radius: 6px;
       font-size: 12px;
       outline: none;
     }
-    .field input[type="color"] {
-      width: 44px;
-      height: 30px;
-      border: none;
+
+    input[type="color"] {
+      width: 38px;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
       background: transparent;
       cursor: pointer;
+      padding: 0;
     }
-    .field input[type="range"] {
+
+    input[type="range"] {
+      width: 100%;
       accent-color: var(--primary);
       cursor: pointer;
     }
+
     .toggle-btn {
-      background: rgba(0, 0, 0, 0.6);
-      color: var(--primary);
-      border: 1px solid var(--border);
-      padding: 6px 11px;
-      border-radius: 5px;
-      font-size: 11px;
-      cursor: pointer;
-      transition: 0.2s;
+      min-width: 68px;
+      text-align: center;
+      font-weight: bold;
     }
     .toggle-btn.on {
       background: var(--primary);
       color: #000;
-      font-weight: bold;
-      box-shadow: 0 0 10px var(--primary);
     }
 
-    /* Bottom Bar */
-    .hud-bottom {
-      position: fixed;
-      bottom: 14px;
-      left: 16px;
-      right: 16px;
-      z-index: 20;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      pointer-events: none;
-      transition: opacity 0.35s ease, transform 0.35s ease;
-    }
-    .status-msg {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 6px;
+    .hint {
       font-size: 11px;
-      pointer-events: auto;
+      opacity: 0.8;
+      line-height: 1.45;
+      background: rgba(0, 0, 0, 0.45);
+      padding: 8px;
+      border-radius: 6px;
+      border-left: 2px solid var(--primary);
     }
 
-    body.hud-hidden .hud-top,
-    body.hud-hidden .hud-bottom {
-      opacity: 0;
-      pointer-events: none;
+    .status-pill {
+      position: fixed;
+      bottom: 12px;
+      left: 14px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      z-index: 12;
+      opacity: 0.88;
+      transition: opacity 0.4s ease;
     }
-    body.hud-hidden .drawer.open {
-      opacity: 1;
-      pointer-events: auto;
+
+    /* Quick Bottom Controls */
+    .quick-fx-bar {
+      position: fixed;
+      bottom: 12px;
+      right: 14px;
+      z-index: 12;
+      display: flex;
+      gap: 6px;
+      transition: opacity 0.4s ease;
+    }
+    .quick-fx-btn {
+      background: var(--panel-bg);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      opacity: 0.92;
+    }
+    .quick-fx-btn.on {
+      background: var(--primary);
+      color: #000;
+      font-weight: bold;
+    }
+
+    @media (max-width: 680px) {
+      .track-pill { max-width: 92vw; }
+      .hud-top { flex-direction: column; align-items: stretch; }
+      .action-group { justify-content: flex-start; }
     }
   </style>
 </head>
 <body>
+  <div id="albumArtBg"></div>
+  <video id="customVideoBg" muted loop playsinline></video>
+  <div id="ambientGlow"></div>
+  <div id="mistLayer"></div>
   <div id="topEdgeLine"></div>
   <div id="progressEdgeBar"></div>
   <div id="perimeterFrame"></div>
-  <div id="albumArtBg"></div>
-  <video id="customVideoBg" muted loop playsinline></video>
-  <div id="ambientLayer"></div>
-  <div id="mistLayer"></div>
-  <div id="karaokeBar"></div>
   <div id="crtOverlay"></div>
-  <canvas id="canvas"></canvas>
+  <div id="loveBanner">💖 I Love You — Romantic Aura Activated</div>
+
+  <!-- TikTok / Clean Kinetic Lyrics Stage -->
+  <div id="tiktokLyricStage" class="pos-center" style="display:none;">
+    <div id="tiktokMainText">MATRIX LYRICS SYNC</div>
+    <div id="tiktokNextText"></div>
+  </div>
+
+  <div id="beatBarsWrap"><canvas id="beatBarsCanvas"></canvas></div>
+  <div id="karaokeBar"></div>
 
   <div id="compactArtCard">
-    <img id="compactArtImg" alt="Album or Custom Art" />
+    <img id="compactArtImg" alt="Album Cover" />
     <video id="compactArtVideo" muted loop playsinline></video>
   </div>
 
-  <div id="beatBarsWrap">
-    <canvas id="beatBarsCanvas"></canvas>
-  </div>
-
-  <canvas id="raindropCanvas"></canvas>
-
-  <!-- Top Controls -->
+  <!-- Minimal Top HUD -->
   <div class="hud-top">
-    <div class="hud-group">
-      <div class="track-pill" id="trackInfo">⚡ v2.0 Ready — Connect Spotify or Load MP3</div>
-    </div>
-    <div class="hud-group">
-      <button class="btn" id="btnQuickViraha">🥀 Viraha</button>
-      <button class="btn" id="btnQuickZen">🧘 Zen</button>
-      <button class="btn" id="btnSpotifyPanel">🟢 Spotify Live</button>
-      <label class="btn">
-        🎵 Load MP3
-        <input type="file" id="audioInput" accept="audio/*" hidden />
-      </label>
-      <button class="btn" id="btnDemo">▶ Demo Beat</button>
-      <button class="btn" id="btnCustomize">⚙ Customize</button>
+    <div class="track-pill" id="trackInfo">⚡ v3.0 Ready — Connect Spotify or Load MP3</div>
+    <div class="action-group">
+      <button id="btnQuickSad" title="Toggle Sad Mode">🌧️ Sad Mode</button>
+      <button id="btnQuickLyrics" class="active" title="Show/Hide Lyrics">💬 Lyrics: ON</button>
+      <button id="btnQuickZen" title="Hide UI (Zen Mode)">🧘 Zen</button>
+      <button id="btnSpotifyPanel">🟢 Spotify Live</button>
+      <label class="file-btn">🎵 Load MP3<input type="file" id="audioInput" accept="audio/*" /></label>
+      <button id="btnDemo">▶ Demo Beat</button>
+      <button id="btnCustomize">⚙ Customize</button>
     </div>
   </div>
 
-  <!-- Spotify Panel -->
+  <!-- Spotify Live Connect Drawer -->
   <div class="drawer" id="spotifyDrawer">
-    <h3>Spotify Real-Time Sync</h3>
+    <h3>
+      <span>Spotify Live Sync</span>
+      <button onclick="document.getElementById('spotifyDrawer').classList.remove('open')">✕</button>
+    </h3>
     <div class="field">
-      <label>Client ID</label>
-      <input type="text" id="clientIdInput" value="7d0fb6543b3545fca663fb8cbb4339be" />
+      <label>Spotify App Client ID</label>
+      <input type="text" id="clientIdInput" placeholder="Paste Client ID from developer.spotify.com" />
     </div>
     <div class="field">
-      <label>Your Redirect URI (Add this to Spotify Dashboard)</label>
-      <input type="text" id="redirectUriBox" readonly />
+      <label>Your Redirect URI (Add in Spotify Dashboard)</label>
+      <div class="field-row">
+        <input type="text" id="redirectUriBox" readonly />
+        <button id="btnCopyUri">Copy</button>
+      </div>
     </div>
-    <div style="display:flex; gap:8px;">
-      <button class="btn" id="btnCopyUri" style="flex:1; justify-content:center;">Copy URI</button>
-      <button class="btn active" id="btnConnectSpotify" style="flex:1; justify-content:center;">Connect Spotify</button>
+    <div class="field-row">
+      <button id="btnConnectSpotify" style="flex:1; font-weight:bold;">Connect Spotify</button>
+      <button id="btnDisconnectSpotify" style="display:none;">Logout</button>
     </div>
-    <button class="btn" id="btnDisconnectSpotify" style="display:none; justify-content:center;">Disconnect</button>
+    <div class="hint">
+      1. Copy the Redirect URI above and save it in your Spotify Developer Dashboard.<br/>
+      2. Paste your Client ID and click <b>Connect Spotify</b>.<br/>
+      3. Play any song on Spotify (Phone/PC) — lyrics, beat glow &amp; album cover sync automatically!
+    </div>
   </div>
 
-  <!-- Customize Panel -->
+  <!-- Customization Drawer -->
   <div class="drawer" id="customDrawer">
-    <h3>Visualizer Studio v2.0</h3>
+    <h3>
+      <span>Studio Customization</span>
+      <button onclick="document.getElementById('customDrawer').classList.remove('open')">✕</button>
+    </h3>
 
-    <div class="section-label">Emotional & Focus Modes</div>
+    <div class="section-tag">Mood &amp; Focus Modes</div>
     <div class="field-row">
-      <span>🥀 Sad Mood / Viraha Mode</span>
-      <button class="toggle-btn" id="btnToggleViraha">OFF</button>
+      <span>🌧️ Sad Mode (Realistic Rain &amp; Tears)</span>
+      <button class="toggle-btn" id="btnToggleSad">OFF</button>
     </div>
     <div class="field-row">
       <span>🌙 Chill Night Desk Mode</span>
       <button class="toggle-btn" id="btnToggleChillNight">OFF</button>
     </div>
     <div class="field-row">
-      <span>🧘 Zen Focus (Hide UI)</span>
+      <span>🧘 Zen Mode (Hide All UI)</span>
       <button class="toggle-btn" id="btnToggleZen">OFF</button>
     </div>
 
-    <div class="section-label">Quick Vibe Presets</div>
-    <div class="preset-grid">
-      <button class="btn preset-btn" id="btnPresetMatrix">🟢 Matrix Default</button>
-      <button class="btn preset-btn" id="btnPresetChill">🌙 Night Chill</button>
-      <button class="btn preset-btn" id="btnPresetSharingan">🔴 Sharingan Pulse</button>
-      <button class="btn preset-btn" id="btnPresetSynth">🩵 Cyber Synth</button>
-      <button class="btn preset-btn wide" id="btnPresetGolden">🟡 Golden Acoustic</button>
-    </div>
-
-    <div class="section-label">Custom Preset Slots (1–3)</div>
-    <div class="preset-grid-3">
-      <button class="btn preset-btn" id="btnLoadSlot1">💾 Slot 1</button>
-      <button class="btn preset-btn" id="btnLoadSlot2">💾 Slot 2</button>
-      <button class="btn preset-btn" id="btnLoadSlot3">💾 Slot 3</button>
-      <button class="btn preset-btn" id="btnSaveSlot1">📌 Save 1</button>
-      <button class="btn preset-btn" id="btnSaveSlot2">📌 Save 2</button>
-      <button class="btn preset-btn" id="btnSaveSlot3">📌 Save 3</button>
-    </div>
-
-    <div class="section-label">Weather, Beat Bars & Micro-FX</div>
+    <div class="section-tag">Lyrics Style &amp; Position (TikTok + Matrix)</div>
     <div class="field-row">
-      <span>💧 Water Drops</span>
+      <span>💬 Show / Hide Lyrics</span>
+      <button class="toggle-btn on" id="btnToggleLyrics">ON</button>
+    </div>
+    <div class="field-row">
+      <span>🎬 Lyric Visual Style</span>
+      <select id="lyricStyleSelect">
+        <optgroup label="Matrix Particle Styles">
+          <option value="matrix_scatter">Matrix: Scatter Burst</option>
+          <option value="matrix_decrypt">Matrix: Cyber Decrypt</option>
+          <option value="matrix_smooth">Matrix: Smooth Morph</option>
+        </optgroup>
+        <optgroup label="10 TikTok &amp; Viral Styles">
+          <option value="tk_neon">1. TikTok Neon Glow</option>
+          <option value="tk_karaoke">2. Viral Karaoke Word Pop</option>
+          <option value="tk_fade">3. Cinematic Fade Up</option>
+          <option value="tk_typewriter">4. Typewriter Clean</option>
+          <option value="tk_wave">5. Wave Bounce Letters</option>
+          <option value="tk_zoom">6. 3D Zoom Impact</option>
+          <option value="tk_glitch">7. Glitch Cut Flash</option>
+          <option value="tk_blur">8. Soft Blur Reveal</option>
+          <option value="tk_subtitle">9. Aesthetic Subtitle Box</option>
+          <option value="tk_float">10. Minimal Dream Float</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="field-row">
+      <span>📍 Lyrics Screen Position</span>
+      <select id="lyricPositionSelect">
+        <option value="center">Center (මැද)</option>
+        <option value="bottom-lg">Bottom Large (යට ලොකුවට)</option>
+        <option value="bottom-sm">Bottom Compact (යට පොඩියට)</option>
+      </select>
+    </div>
+
+    <div class="section-tag">My Custom Slots (Save / Load)</div>
+    <div class="preset-grid">
+      <button class="preset-btn" id="btnSaveSlot1">💾 Save 1</button>
+      <button class="preset-btn" id="btnSaveSlot2">💾 Save 2</button>
+      <button class="preset-btn" id="btnSaveSlot3">💾 Save 3</button>
+      <button class="preset-btn" id="btnLoadSlot1">📂 Load 1</button>
+      <button class="preset-btn" id="btnLoadSlot2">📂 Load 2</button>
+      <button class="preset-btn" id="btnLoadSlot3">📂 Load 3</button>
+    </div>
+
+    <div class="section-tag">Quick Theme Presets</div>
+    <div class="preset-grid">
+      <button class="preset-btn" id="btnPresetMatrix">🟢 Matrix</button>
+      <button class="preset-btn" id="btnPresetChill">🌊 Chill Blue</button>
+      <button class="preset-btn" id="btnPresetSharingan">🔴 Crimson</button>
+      <button class="preset-btn" id="btnPresetSynth">🟣 Synthwave</button>
+      <button class="preset-btn" id="btnPresetGolden">🟡 Amber</button>
+    </div>
+
+    <div class="section-tag">Weather, Beat &amp; Micro-Animations</div>
+    <div class="field-row">
+      <span>💧 Realistic Water Drops</span>
       <button class="toggle-btn" id="btnToggleDrops">OFF</button>
     </div>
     <div class="field-row">
-      <span>🌧️ Burst Mode</span>
+      <span>🌧️ Continuous Rain Burst</span>
       <button class="toggle-btn" id="btnToggleBurst">OFF</button>
     </div>
     <div class="field-row">
-      <span>❄️ Snowflakes</span>
+      <span>❄️ Gentle Snowflakes</span>
       <button class="toggle-btn" id="btnToggleSnow">OFF</button>
     </div>
     <div class="field-row">
-      <span>🌫️ Drifting Mist / Fog</span>
+      <span>🌫️ Drifting Mist Layer</span>
       <button class="toggle-btn" id="btnToggleMist">OFF</button>
     </div>
     <div class="field-row">
-      <span>📊 Beat Bars Visualizer</span>
+      <span>📊 Bottom Beat Bars</span>
       <button class="toggle-btn" id="btnToggleBeatBars">OFF</button>
     </div>
     <div class="field-row">
-      <span>💖 Micro-Animations</span>
+      <span>✨ Micro-Animations</span>
       <button class="toggle-btn" id="btnToggleMicroAnim">OFF</button>
     </div>
-    <div class="field">
-      <label>Micro-Animation Style</label>
+    <div class="field-row">
+      <span>🎭 Micro-Animation Style</span>
       <select id="microAnimStyleSelect">
-        <option value="heart">IG Like Heart Float</option>
+        <option value="heart">Floating Hearts</option>
         <option value="pulse">Glowing Pulse Rings</option>
-        <option value="teardrop">Viraha Teardrops</option>
+        <option value="teardrop">Sad Teardrops</option>
       </select>
     </div>
     <div class="field-row">
@@ -643,150 +866,146 @@
       <button class="toggle-btn" id="btnToggleBassPulse">OFF</button>
     </div>
     <div class="field-row">
-      <span>🎤 Word-by-Word Karaoke Sweep</span>
+      <span>🎤 Bottom Karaoke Strip</span>
       <button class="toggle-btn" id="btnToggleKaraoke">OFF</button>
     </div>
     <div class="field-row">
-      <span>👻 Ghost Lyric Memory Echo</span>
+      <span>👻 Ghost Lyric Echo</span>
       <button class="toggle-btn" id="btnToggleGhostEcho">OFF</button>
     </div>
     <div class="field-row">
-      <span>💬 Keyword Emotion Triggers</span>
+      <span>✨ Keyword Auto-FX</span>
       <button class="toggle-btn on" id="btnToggleKeywordFx">ON</button>
     </div>
     <div class="field-row">
-      <span>🌀 Pointer / Depth Parallax</span>
+      <span>🧭 Depth Parallax Tilt</span>
       <button class="toggle-btn on" id="btnToggleParallax">ON</button>
     </div>
 
-    <div class="section-label">Tempo & Beat Glow Sync</div>
+    <div class="section-tag">Tempo &amp; Beat Glow</div>
     <div class="field-row">
-      <span>Beat-Synced Glow</span>
+      <span>🤖 Auto Beat &amp; BPM Detect</span>
+      <button class="toggle-btn on" id="btnToggleAutoBeat">ON</button>
+    </div>
+    <div class="field-row">
+      <span>Beat Glow Sync</span>
       <button class="toggle-btn on" id="btnToggleBeatGlow">ON</button>
     </div>
     <div class="field">
-      <label>Tempo (BPM for Spotify/Demo): <span id="lblBpm">120 BPM</span></label>
-      <input type="range" id="bpmRange" min="60" max="185" step="1" value="120" />
-    </div>
-    <div class="field-row">
-      <button class="btn" id="btnTapTempo" style="flex:1; justify-content:center;">🥁 Tap Tempo</button>
-    </div>
-    <div class="field">
-      <label>Glow Pulse Depth: <span id="lblPulse">1.2x</span></label>
-      <input type="range" id="pulseRange" min="0" max="2.5" step="0.1" value="1.2" />
-    </div>
-    <div class="field">
-      <label>Glow Decay (Dull Speed): <span id="lblDecay">0.88</span></label>
-      <input type="range" id="decayRange" min="0.75" max="0.96" step="0.01" value="0.88" />
-    </div>
-
-    <div class="section-label">Custom Color Studio & Motion</div>
-    <div class="field">
-      <label>Color Theme & Custom Picker</label>
-      <div style="display:flex; gap:8px; align-items:center;">
-        <select id="themeSelect" style="flex:1;">
-          <option value="#00ff66">Matrix Neon Green</option>
-          <option value="#00e5ff">Cyberpunk Electric Cyan</option>
-          <option value="#ff1e42">Crimson Sharingan Red</option>
-          <option value="#b84dff">Amethyst Violet</option>
-          <option value="#ffae00">Solar Amber Gold</option>
-          <option value="#7dd3fc">Viraha Rain Blue</option>
-        </select>
-        <input type="color" id="customColorPicker" value="#00ff66" title="Custom Primary Color" />
+      <div class="field-row">
+        <span>Manual / Detected BPM</span>
+        <span id="lblBpm">120 BPM (Auto)</span>
+      </div>
+      <div class="field-row">
+        <input type="range" id="bpmRange" min="60" max="185" step="1" value="120" />
+        <button id="btnTapTempo">Tap</button>
       </div>
     </div>
     <div class="field">
-      <label>Custom Background Color</label>
-      <div style="display:flex; gap:8px; align-items:center; justify-content:space-between;">
-        <span style="font-size:11px;">BG Color:</span>
-        <input type="color" id="customBgPicker" value="#020503" title="Custom Background Color" />
-        <button class="btn" id="btnResetBg" style="padding:5px 9px; font-size:11px;">Reset BG</button>
+      <div class="field-row"><span>Beat Pulse Strength</span><span id="lblPulse">1.2x</span></div>
+      <input type="range" id="pulseRange" min="0.2" max="2.5" step="0.1" value="1.2" />
+    </div>
+    <div class="field">
+      <div class="field-row"><span>Glow Fade Smoothness</span><span id="lblDecay">0.88</span></div>
+      <input type="range" id="decayRange" min="0.75" max="0.96" step="0.01" value="0.88" />
+    </div>
+
+    <div class="section-tag">Colors &amp; Matrix Particles</div>
+    <div class="field-row">
+      <span>Preset Color</span>
+      <select id="themeSelect">
+        <option value="#00ff66">Matrix Green</option>
+        <option value="#00e5ff">Cyber Cyan</option>
+        <option value="#b84dff">Neon Purple</option>
+        <option value="#ffae00">Solar Amber</option>
+        <option value="#ff1e42">Crimson Pulse</option>
+        <option value="#ff5c8a">Sakura Pink</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <span>Custom Glow &amp; BG</span>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <input type="color" id="customColorPicker" value="#00ff66" title="Primary Glow Color" />
+        <input type="color" id="customBgPicker" value="#020503" title="Background Color" />
+        <button id="btnResetBg" title="Reset Background">↺</button>
       </div>
     </div>
     <div class="field-row">
       <span>Auto Match Album Color</span>
       <button class="toggle-btn" id="btnToggleAutoColor">OFF</button>
     </div>
-    <div class="field">
-      <label>Line Transition Effect</label>
-      <select id="transitionSelect">
-        <option value="scatter">Glitch Scatter Burst</option>
-        <option value="decrypt">Matrix Decrypt Reveal</option>
-        <option value="smooth">Smooth Morph</option>
-      </select>
-    </div>
-    <div class="field">
-      <label>Code Glyph Style</label>
+    <div class="field-row">
+      <span>Matrix Rain Characters</span>
       <select id="glyphSelect">
-        <option value="code">Dev Code ({}[]&lt;&gt;/*01)</option>
-        <option value="matrix">Matrix Katakana (ﾊﾐﾋｰｳｼﾅ)</option>
-        <option value="binary">Pure Binary (01)</option>
-        <option value="dots">Minimal Dots (·•*+)</option>
-        <option value="blocks">Cyber Blocks (█▓▒░)</option>
+        <option value="code">Code Symbols</option>
+        <option value="matrix">Katakana Matrix</option>
+        <option value="binary">Binary (0/1)</option>
+        <option value="dots">Minimal Dots</option>
+        <option value="blocks">Cyber Blocks</option>
       </select>
     </div>
     <div class="field">
-      <label>Lyric Text Scale: <span id="lblScale">1.0x</span></label>
+      <div class="field-row"><span>Matrix Text Size</span><span id="lblScale">1.0x</span></div>
       <input type="range" id="scaleRange" min="0.6" max="1.6" step="0.1" value="1.0" />
     </div>
     <div class="field">
-      <label>Code Rain Speed: <span id="lblSpeed">1.0x</span></label>
+      <div class="field-row"><span>Rain Speed</span><span id="lblSpeed">1.0x</span></div>
       <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="1.0" />
     </div>
     <div class="field">
-      <label>Base Neon Glow: <span id="lblGlow">10</span></label>
-      <input type="range" id="glowRange" min="0" max="26" step="2" value="10" />
+      <div class="field-row"><span>Base Glow Intensity</span><span id="lblGlow">10</span></div>
+      <input type="range" id="glowRange" min="0" max="28" step="1" value="10" />
     </div>
 
-    <div class="section-label">Border & Edge Style</div>
-    <div class="field">
-      <label>Edge / Frame Mode</label>
+    <div class="section-tag">Photo / Video Background &amp; Auto-Adapt</div>
+    <div class="field-row">
+      <span>📸 Auto-Adapt Settings to Photo</span>
+      <button class="toggle-btn on" id="btnTogglePhotoAdapt">ON</button>
+    </div>
+    <div class="field-row">
+      <span>Custom Image / Video</span>
+      <div style="display:flex; gap:6px;">
+        <label class="file-btn">🖼️ Upload<input type="file" id="customMediaInput" accept="image/*,video/*" /></label>
+        <button id="btnClearCustomMedia" title="Reset to Spotify Cover">↺</button>
+      </div>
+    </div>
+    <div class="field-row">
+      <span>Art Display Style</span>
+      <select id="albumLayoutSelect">
+        <option value="fullscreen">Fullscreen Backdrop</option>
+        <option value="compact">Compact Corner Card</option>
+        <option value="both">Backdrop + Corner Card</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <span>Screen Edge Glow</span>
       <select id="edgeModeSelect">
-        <option value="top">Top Edge Glowing Line</option>
-        <option value="perimeter">Full Screen Perimeter Frame</option>
-        <option value="progress">Song Progress Top Bar</option>
+        <option value="top">Top Laser Line</option>
+        <option value="progress">Song Progress Line</option>
+        <option value="perimeter">Full Screen Frame</option>
         <option value="off">Off</option>
       </select>
     </div>
-
-    <div class="section-label">Album Art Layout & Custom Image/Video</div>
-    <div class="field">
-      <label>Album / Media Layout</label>
-      <select id="albumLayoutSelect">
-        <option value="fullscreen">Full-Screen Background</option>
-        <option value="compact">Side Compact Custom UI Card</option>
-        <option value="both">Full-Screen + Side Compact</option>
-      </select>
-    </div>
     <div class="field-row">
-      <label class="btn" style="flex:1; justify-content:center;">
-        🎞️ Upload Custom Image / Video
-        <input type="file" id="customMediaInput" accept="image/*,video/*" hidden />
-      </label>
-      <button class="btn" id="btnClearCustomMedia">Reset</button>
-    </div>
-    <div class="field-row">
-      <span>Show Album / Custom Media</span>
+      <span>Show Art Backdrop</span>
       <button class="toggle-btn on" id="btnToggleAlbum">ON</button>
     </div>
     <div class="field">
-      <label>Album Art Opacity: <span id="lblAlbumOpacity">34%</span></label>
-      <input type="range" id="albumOpacityRange" min="0.05" max="0.85" step="0.01" value="0.34" />
+      <div class="field-row"><span>Art Visibility</span><span id="lblAlbumOpacity">34%</span></div>
+      <input type="range" id="albumOpacityRange" min="0" max="0.95" step="0.02" value="0.34" />
     </div>
     <div class="field">
-      <label>Album Art Blur: <span id="lblAlbumBlur">10px</span></label>
-      <input type="range" id="albumBlurRange" min="0" max="36" step="2" value="10" />
+      <div class="field-row"><span>Art Blur</span><span id="lblAlbumBlur">12px</span></div>
+      <input type="range" id="albumBlurRange" min="0" max="30" step="1" value="12" />
     </div>
     <div class="field-row">
-      <span>Ambient Lighting</span>
+      <span>Ambient Glow</span>
       <button class="toggle-btn on" id="btnToggleAmbient">ON</button>
     </div>
     <div class="field">
-      <label>Ambient Intensity: <span id="lblAmbient">25%</span></label>
-      <input type="range" id="ambientRange" min="0" max="0.8" step="0.05" value="0.25" />
+      <div class="field-row"><span>Ambient Brightness</span><span id="lblAmbient">25%</span></div>
+      <input type="range" id="ambientRange" min="0" max="0.85" step="0.05" value="0.25" />
     </div>
-
-    <div class="section-label">Screen FX & HUD</div>
     <div class="field-row">
       <span>CRT Scanlines</span>
       <button class="toggle-btn" id="btnToggleCrt">OFF</button>
@@ -795,24 +1014,27 @@
       <span>Auto-Hide HUD</span>
       <button class="toggle-btn" id="btnToggleAutoHide">OFF</button>
     </div>
-  </div>
-
-  <!-- Bottom Controls -->
-  <div class="hud-bottom">
-    <div class="status-msg" id="statusBar">Status: Idle</div>
-    <div class="hud-group">
-      <button class="toggle-btn" id="btnQuickDrops">💧 Drops: OFF</button>
-      <button class="toggle-btn" id="btnQuickBurst">🌧️ Burst: OFF</button>
-      <button class="btn" id="btnSyncMinus">Sync -0.1s</button>
-      <span class="status-msg" id="lblOffset">0.0s</span>
-      <button class="btn" id="btnSyncPlus">Sync +0.1s</button>
+    <div class="field-row">
+      <span>Lyrics Timing Offset</span>
+      <div>
+        <button id="btnSyncMinus">-0.1s</button>
+        <span id="lblOffset" style="margin:0 4px;">0.0s</span>
+        <button id="btnSyncPlus">+0.1s</button>
+      </div>
     </div>
   </div>
 
+  <div class="status-pill" id="statusBar">Status: Idle (Tip: Type "i love you" on keyboard)</div>
+  <div class="quick-fx-bar">
+    <button class="quick-fx-btn" id="btnQuickBurst" title="Toggle Continuous Rain Burst">🌧️ Burst: OFF</button>
+    <button class="quick-fx-btn" id="btnQuickDrops" title="Toggle Water Drops">💧 Drops: OFF</button>
+  </div>
+
+  <canvas id="canvas"></canvas>
+  <canvas id="raindropCanvas"></canvas>
   <audio id="localAudio" crossorigin="anonymous"></audio>
 
   <script>
-    
     const canvas = document.getElementById('canvas');
     const ctx = canvas.getContext('2d');
     const dropCanvas = document.getElementById('raindropCanvas');
@@ -822,6 +1044,10 @@
     const beatBarsWrapEl = document.getElementById('beatBarsWrap');
     const mistLayerEl = document.getElementById('mistLayer');
     const karaokeBarEl = document.getElementById('karaokeBar');
+    const tiktokStageEl = document.getElementById('tiktokLyricStage');
+    const tiktokMainEl = document.getElementById('tiktokMainText');
+    const tiktokNextEl = document.getElementById('tiktokNextText');
+    const loveBannerEl = document.getElementById('loveBanner');
     const audioEl = document.getElementById('localAudio');
     const albumBgEl = document.getElementById('albumArtBg');
     const customVideoBgEl = document.getElementById('customVideoBg');
@@ -837,6 +1063,10 @@
     let primaryColor = '#00ff66';
     let customBgColor = '#020503';
     let autoAlbumColor = false;
+    let photoAutoAdaptEnabled = true;
+    let lyricsVisible = true;
+    let lyricVisualStyle = 'matrix_scatter'; // matrix_* or tk_*
+    let lyricPosition = 'center'; // 'center' | 'bottom-lg' | 'bottom-sm'
     let edgeMode = 'top';
     let transitionMode = 'scatter';
     let glyphMode = 'code';
@@ -846,7 +1076,7 @@
     let syncOffset = 0;
 
     // Emotional, Focus & Unique Modes
-    let virahaMode = false;
+    let sadMode = false;
     let chillNightMode = false;
     let zenMode = false;
     let mistEnabled = false;
@@ -859,9 +1089,11 @@
     let keywordFxEnabled = true;
     let parallaxEnabled = true;
 
-    // Pointer Parallax Offset
+    // Pointer & Secret Keyboard Buffer ("i love you")
     let pointerNormX = 0;
     let pointerNormY = 0;
+    let secretKeyBuffer = '';
+    let loveAuraUntil = 0;
 
     // Album Layout & Custom Media Override (Image / Video Loop)
     let albumLayout = 'fullscreen';
@@ -882,7 +1114,7 @@
     let teardropParticles = [];
     let lastMicroSpawn = 0;
 
-    // Realistic Waterdrop & Burst State (Synced automatically to --primary)
+    // Realistic Waterdrop & Burst State
     let dropsEnabled = false;
     let burstEnabled = false;
     let waterDrops = [];
@@ -952,6 +1184,10 @@
       blocks: '█▓▒░▪▫'
     };
 
+    function isTikTokMode() {
+      return lyricVisualStyle.startsWith('tk_');
+    }
+
     function parseCssColorToRgb(colorStr) {
       const probe = document.createElement('span');
       probe.style.color = colorStr;
@@ -961,9 +1197,7 @@
       document.body.removeChild(probe);
 
       const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-      if (m) {
-        return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
-      }
+      if (m) return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
       return { r: 0, g: 255, b: 102 };
     }
 
@@ -1000,7 +1234,7 @@
         hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
         hash |= 0;
       }
-      const normalized = Math.abs(hash) % 66; // 84 to 149 BPM range
+      const normalized = Math.abs(hash) % 66;
       bpm = 84 + normalized;
       lastBeatStep = -1;
       updateBpmDisplay(true);
@@ -1010,7 +1244,6 @@
       if (!autoBeatEnabled) return;
       if (lastBeatPeakTime > 0) {
         const dt = nowMs - lastBeatPeakTime;
-        // Valid beat range ~ 185 BPM (324ms) to ~ 60 BPM (1000ms)
         if (dt >= 324 && dt <= 1000) {
           beatIntervals.push(dt);
           if (beatIntervals.length > 10) beatIntervals.shift();
@@ -1018,7 +1251,6 @@
           if (beatIntervals.length >= 3) {
             const avgInterval = beatIntervals.reduce((a, b) => a + b, 0) / beatIntervals.length;
             const detected = Math.min(185, Math.max(60, Math.round(60000 / avgInterval)));
-            // Smoothly blend so BPM doesn't jump wildly
             bpm = Math.round(bpm * 0.55 + detected * 0.45);
             if (nowMs - lastAutoBpmUiUpdate > 350) {
               lastAutoBpmUiUpdate = nowMs;
@@ -1028,33 +1260,6 @@
         }
       }
       lastBeatPeakTime = nowMs;
-    }
-
-    function ensureAutoBeatControlUi() {
-      const customDrawer = document.getElementById('customDrawer');
-      const bpmRange = document.getElementById('bpmRange');
-      if (!customDrawer || !bpmRange || document.getElementById('btnToggleAutoBeat')) return;
-
-      const bpmField = bpmRange.closest('.field');
-      if (!bpmField) return;
-
-      const row = document.createElement('div');
-      row.className = 'field-row';
-      row.innerHTML = `
-        <span>🤖 Auto Beat & BPM Detect</span>
-        <button class="toggle-btn ${autoBeatEnabled ? 'on' : ''}" id="btnToggleAutoBeat">${autoBeatEnabled ? 'ON' : 'OFF'}</button>
-      `;
-      bpmField.parentNode.insertBefore(row, bpmField);
-
-      document.getElementById('btnToggleAutoBeat').addEventListener('click', (e) => {
-        autoBeatEnabled = !autoBeatEnabled;
-        beatIntervals = [];
-        lastBeatPeakTime = 0;
-        e.target.classList.toggle('on', autoBeatEnabled);
-        e.target.textContent = autoBeatEnabled ? 'ON' : 'OFF';
-        updateBpmDisplay(autoBeatEnabled);
-        setStatus(`Auto Beat Detection ${autoBeatEnabled ? 'ON' : 'OFF (Manual BPM)'}`);
-      });
     }
 
     function applyTheme(color, syncSelect = true) {
@@ -1087,37 +1292,121 @@
       el.textContent = state ? onText : offText;
     }
 
+    function setLyricsVisibility(visible) {
+      lyricsVisible = Boolean(visible);
+      setToggleUi('btnToggleLyrics', lyricsVisible);
+      const qBtn = document.getElementById('btnQuickLyrics');
+      qBtn.classList.toggle('active', lyricsVisible);
+      qBtn.textContent = lyricsVisible ? '💬 Lyrics: ON' : '🙈 Lyrics: OFF';
+      tiktokStageEl.classList.toggle('hidden-lyrics', !lyricsVisible);
+      setStatus(lyricsVisible ? 'Lyrics Display ON' : 'Lyrics Hidden (Visuals Only)');
+    }
+
+    function applyLyricPosition() {
+      tiktokStageEl.classList.remove('pos-center', 'pos-bottom-lg', 'pos-bottom-sm');
+      tiktokStageEl.classList.add(`pos-${lyricPosition}`);
+      buildTextTargets(currentLine, true);
+    }
+
+    function renderTikTokLyricLine(forceAnimate = false) {
+      if (!isTikTokMode()) {
+        tiktokStageEl.style.display = 'none';
+        return;
+      }
+      tiktokStageEl.style.display = 'block';
+      tiktokStageEl.classList.toggle('hidden-lyrics', !lyricsVisible);
+
+      tiktokStageEl.classList.remove(
+        'tk-neon', 'tk-karaoke', 'tk-wave', 'tk-glitch', 'tk-subtitle', 'tk-float'
+      );
+
+      if (lyricVisualStyle === 'tk_neon') tiktokStageEl.classList.add('tk-neon');
+      else if (lyricVisualStyle === 'tk_karaoke') tiktokStageEl.classList.add('tk-karaoke');
+      else if (lyricVisualStyle === 'tk_wave') tiktokStageEl.classList.add('tk-wave');
+      else if (lyricVisualStyle === 'tk_glitch') tiktokStageEl.classList.add('tk-glitch');
+      else if (lyricVisualStyle === 'tk_subtitle') tiktokStageEl.classList.add('tk-subtitle');
+      else if (lyricVisualStyle === 'tk_float') tiktokStageEl.classList.add('tk-float');
+
+      if (lyricVisualStyle === 'tk_wave') {
+        tiktokMainEl.innerHTML = currentLine.split('').map((ch, idx) =>
+          `<span class="tk-char" style="animation-delay:${(idx * 0.045).toFixed(2)}s">${ch === ' ' ? '&nbsp;' : ch}</span>`
+        ).join('');
+      } else if (lyricVisualStyle === 'tk_karaoke') {
+        const words = currentLine.split(/\s+/).filter(Boolean);
+        tiktokMainEl.innerHTML = words.map(w => `<span class="tk-word">${w}</span>`).join('');
+      } else {
+        tiktokMainEl.textContent = currentLine;
+      }
+
+      if (forceAnimate) {
+        tiktokMainEl.classList.remove('tk-fade-anim', 'tk-zoom-anim', 'tk-blur-anim');
+        void tiktokMainEl.offsetWidth;
+        if (lyricVisualStyle === 'tk_fade') tiktokMainEl.classList.add('tk-fade-anim');
+        else if (lyricVisualStyle === 'tk_zoom') tiktokMainEl.classList.add('tk-zoom-anim');
+        else if (lyricVisualStyle === 'tk_blur') tiktokMainEl.classList.add('tk-blur-anim');
+      }
+
+      tiktokNextEl.textContent = nextLine ? `NEXT: ${nextLine}` : '';
+    }
+
+    function updateTikTokDynamicProgress(currentSec) {
+      if (!isTikTokMode() || !lyricsVisible) return;
+      const span = Math.max(0.7, lineEndTime - lineStartTime);
+      const progress = Math.min(1, Math.max(0, (currentSec - lineStartTime) / span));
+
+      if (lyricVisualStyle === 'tk_karaoke') {
+        const wordEls = tiktokMainEl.querySelectorAll('.tk-word');
+        if (!wordEls.length) return;
+        const activeIdx = Math.min(wordEls.length - 1, Math.floor(progress * wordEls.length));
+        wordEls.forEach((el, i) => {
+          el.classList.toggle('active', i === activeIdx);
+          el.classList.toggle('passed', i < activeIdx);
+        });
+      } else if (lyricVisualStyle === 'tk_typewriter') {
+        const len = Math.max(1, Math.ceil(currentLine.length * Math.min(1, progress * 1.45)));
+        tiktokMainEl.textContent = currentLine.slice(0, len);
+      }
+    }
+
     function setMistState(enabled) {
       mistEnabled = Boolean(enabled);
       mistLayerEl.classList.toggle('active', mistEnabled);
       setToggleUi('btnToggleMist', mistEnabled);
     }
 
-    function setVirahaMode(enabled) {
-      virahaMode = Boolean(enabled);
-      document.body.classList.toggle('viraha-mode', virahaMode);
-      setToggleUi('btnToggleViraha', virahaMode);
-      document.getElementById('btnQuickViraha').classList.toggle('active', virahaMode);
+    function setSadMode(enabled) {
+      sadMode = Boolean(enabled);
+      document.body.classList.toggle('sad-mode', sadMode);
+      setToggleUi('btnToggleSad', sadMode);
+      document.getElementById('btnQuickSad').classList.toggle('active', sadMode);
 
-      if (virahaMode) {
+      if (sadMode) {
         applyTheme('#7dd3fc', true);
-        rainSpeed = 0.42;
+        applyCustomBg('#02060c');
+        rainSpeed = 0.45;
         pulseStrength = 0.65;
         transitionMode = 'smooth';
         glyphMode = 'dots';
         ghostEchoEnabled = true;
+        microAnimEnabled = true;
+        microAnimStyle = 'teardrop';
         setMistState(true);
-        setToggleUi('btnToggleGhostEcho', true);
         setDropsState(true);
+        setBurstState(true);
+        setToggleUi('btnToggleGhostEcho', true);
+        setToggleUi('btnToggleMicroAnim', true);
+        document.getElementById('microAnimStyleSelect').value = 'teardrop';
         document.getElementById('speedRange').value = rainSpeed;
         document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
         document.getElementById('pulseRange').value = pulseStrength;
         document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
         document.getElementById('transitionSelect').value = transitionMode;
         document.getElementById('glyphSelect').value = glyphMode;
-        setStatus('🥀 Sad Mood / Viraha Vibe ON');
+        for (let i = 0; i < 12; i++) spawnTeardrop();
+        setStatus('🌧️ Realistic Sad Mode ON');
       } else {
-        setStatus('Viraha Vibe OFF');
+        applyCustomBg('#020503');
+        setStatus('Sad Mode OFF');
       }
     }
 
@@ -1143,7 +1432,7 @@
       document.body.classList.toggle('zen-mode', zenMode);
       setToggleUi('btnToggleZen', zenMode);
       document.getElementById('btnQuickZen').classList.toggle('active', zenMode);
-      setStatus(zenMode ? '🧘 Zen Mode ON (Press Esc or Z to exit)' : 'Zen Mode OFF');
+      setStatus(zenMode ? '🧘 Zen Mode ON (Press Esc to exit)' : 'Zen Mode OFF');
     }
 
     function setDropsState(enabled) {
@@ -1173,10 +1462,27 @@
       const quickBtn = document.getElementById('btnQuickBurst');
       quickBtn.classList.toggle('on', burstEnabled);
       quickBtn.textContent = burstEnabled ? '🌧️ Burst: ON' : '🌧️ Burst: OFF';
+      if (burstEnabled) triggerBurstWave(18);
+    }
 
-      if (burstEnabled) {
-        triggerBurstWave(18);
+    function triggerLoveEasterEgg() {
+      loveAuraUntil = performance.now() + 6500;
+      loveBannerEl.classList.add('show');
+      setTimeout(() => loveBannerEl.classList.remove('show'), 4200);
+
+      // Burst of floating hearts + romantic pulse rings
+      for (let i = 0; i < 24; i++) {
+        setTimeout(() => {
+          spawnFloatingHeart(
+            dropCanvas.width * (0.12 + Math.random() * 0.76),
+            dropCanvas.height * (0.45 + Math.random() * 0.45),
+            0.9 + Math.random() * 0.7
+          );
+        }, i * 95);
       }
+      spawnPulseRing(dropCanvas.width * 0.5, dropCanvas.height * 0.5);
+      setTimeout(() => spawnPulseRing(dropCanvas.width * 0.5, dropCanvas.height * 0.5), 350);
+      setStatus('💖 "I Love You" Romantic Animation Triggered!');
     }
 
     function spawnSnowflake() {
@@ -1194,41 +1500,41 @@
     }
 
     function spawnFloatingHeart(x = null, y = null, scale = 1) {
-      if (floatingHearts.length > 25) return;
+      if (floatingHearts.length > 45) return;
       const hx = x ?? (dropCanvas.width * (0.2 + Math.random() * 0.6));
       const hy = y ?? (dropCanvas.height * (0.58 + Math.random() * 0.22));
       floatingHearts.push({
         x: hx,
         y: hy,
-        vy: -(1.2 + Math.random() * 1.1),
-        vx: (Math.random() - 0.5) * 0.9,
+        vy: -(1.2 + Math.random() * 1.3),
+        vx: (Math.random() - 0.5) * 0.95,
         scale: 0.55 * scale,
         targetScale: (1.15 + Math.random() * 0.45) * scale,
-        alpha: 0.95,
+        alpha: 0.96,
         wobble: Math.random() * Math.PI * 2
       });
     }
 
     function spawnPulseRing(x = null, y = null) {
-      if (pulseRings.length > 20) return;
+      if (pulseRings.length > 24) return;
       pulseRings.push({
         x: x ?? (dropCanvas.width * (0.25 + Math.random() * 0.5)),
         y: y ?? (dropCanvas.height * (0.35 + Math.random() * 0.35)),
         radius: 8,
-        maxRadius: 95 + Math.random() * 55,
-        alpha: 0.8
+        maxRadius: 110 + Math.random() * 65,
+        alpha: 0.82
       });
     }
 
     function spawnTeardrop(x = null, y = null) {
-      if (teardropParticles.length > 45) return;
+      if (teardropParticles.length > 55) return;
       teardropParticles.push({
-        x: x ?? (dropCanvas.width * (0.15 + Math.random() * 0.7)),
-        y: y ?? (dropCanvas.height * (0.15 + Math.random() * 0.25)),
-        vy: 1.8 + Math.random() * 1.9,
-        vx: (Math.random() - 0.5) * 0.45,
-        size: 5 + Math.random() * 4,
-        alpha: 0.85
+        x: x ?? (dropCanvas.width * (0.12 + Math.random() * 0.76)),
+        y: y ?? (dropCanvas.height * (0.08 + Math.random() * 0.28)),
+        vy: 1.9 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.4,
+        size: 5 + Math.random() * 4.5,
+        alpha: 0.86
       });
     }
 
@@ -1246,7 +1552,7 @@
       c.globalAlpha = Math.max(0, alpha);
       c.fillStyle = color;
       c.shadowColor = color;
-      c.shadowBlur = 14;
+      c.shadowBlur = 16;
       c.beginPath();
       c.moveTo(0, 8);
       c.bezierCurveTo(-14, -6, -24, 6, 0, 24);
@@ -1262,7 +1568,7 @@
       c.globalAlpha = Math.max(0, alpha);
       c.fillStyle = color;
       c.shadowColor = color;
-      c.shadowBlur = 8;
+      c.shadowBlur = 10;
       c.beginPath();
       c.moveTo(0, -size * 1.4);
       c.bezierCurveTo(size, 0, size, size * 1.1, 0, size * 1.1);
@@ -1273,7 +1579,7 @@
     }
 
     function spawnWaterDrop(x = Math.random() * dropCanvas.width, y = -25, targetY = null) {
-      if (waterDrops.length > 90) return;
+      if (waterDrops.length > 95) return;
       waterDrops.push({
         x,
         y,
@@ -1289,13 +1595,7 @@
     function spawnWaterRipple(x, y, scale = 1) {
       if (waterRipples.length > 75) return;
       const maxRadius = (34 + Math.random() * 22) * scale;
-      waterRipples.push({
-        x,
-        y,
-        radius: 2,
-        maxRadius,
-        alpha: 0.78
-      });
+      waterRipples.push({ x, y, radius: 2, maxRadius, alpha: 0.78 });
     }
 
     function spawnWaterSplashes(x, y, count = 3) {
@@ -1319,12 +1619,12 @@
       syncWaterDropPaletteFromTheme();
       dctx.clearRect(0, 0, dropCanvas.width, dropCanvas.height);
 
-      if (dropsEnabled && now - lastDropSpawn > 195) {
+      if (dropsEnabled && now - lastDropSpawn > (sadMode ? 130 : 195)) {
         spawnWaterDrop();
         lastDropSpawn = now;
       }
 
-      if (burstEnabled && now - lastBurstWave > 2300) {
+      if (burstEnabled && now - lastBurstWave > (sadMode ? 1700 : 2300)) {
         triggerBurstWave(12);
         lastBurstWave = now;
       }
@@ -1334,13 +1634,14 @@
         lastSnowSpawn = now;
       }
 
-      if (microAnimEnabled && now - lastMicroSpawn > 1900 && glowEnergy > 0.35) {
+      if (microAnimEnabled && now - lastMicroSpawn > (sadMode ? 1200 : 1900) && (glowEnergy > 0.32 || sadMode)) {
         triggerMicroAnimation();
         lastMicroSpawn = now;
       }
 
       const { r, g, b } = syncedDropRgb;
       const { r: hr, g: hg, b: hb } = syncedHighlightRgb;
+      const inLoveAura = now < loveAuraUntil;
 
       // Snowflakes
       for (let i = snowflakes.length - 1; i >= 0; i--) {
@@ -1354,9 +1655,7 @@
         dctx.arc(sf.x, sf.y, sf.radius, 0, Math.PI * 2);
         dctx.fill();
 
-        if (sf.y > dropCanvas.height + 15) {
-          snowflakes.splice(i, 1);
-        }
+        if (sf.y > dropCanvas.height + 15) snowflakes.splice(i, 1);
       }
 
       // Waterdrops
@@ -1406,18 +1705,7 @@
         dctx.ellipse(rip.x, rip.y, rx, ry, 0, 0, Math.PI * 2);
         dctx.stroke();
 
-        const innerRadius = rip.radius * 0.55;
-        if (innerRadius > 1.5) {
-          dctx.strokeStyle = `rgba(${hr}, ${hg}, ${hb}, ${rip.alpha * 0.5})`;
-          dctx.lineWidth = 1;
-          dctx.beginPath();
-          dctx.ellipse(rip.x, rip.y, innerRadius * 1.45, innerRadius * 0.52, 0, 0, Math.PI * 2);
-          dctx.stroke();
-        }
-
-        if (rip.alpha < 0.03 || rip.radius >= rip.maxRadius) {
-          waterRipples.splice(i, 1);
-        }
+        if (rip.alpha < 0.03 || rip.radius >= rip.maxRadius) waterRipples.splice(i, 1);
       }
 
       // Splashes
@@ -1433,25 +1721,22 @@
         dctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
         dctx.fill();
 
-        if (s.alpha < 0.04) {
-          waterSplashes.splice(i, 1);
-        }
+        if (s.alpha < 0.04) waterSplashes.splice(i, 1);
       }
 
-      // Realistic Instagram-style Floating Hearts
+      // Floating Hearts
       for (let i = floatingHearts.length - 1; i >= 0; i--) {
         const h = floatingHearts[i];
         h.wobble += 0.06;
         h.x += h.vx + Math.sin(h.wobble) * 0.65;
         h.y += h.vy;
         h.scale += (h.targetScale - h.scale) * 0.12;
-        h.alpha *= 0.986;
+        h.alpha *= 0.988;
 
-        drawHeartShape(dctx, h.x, h.y, h.scale, virahaMode ? '#ff5c8a' : primaryColor, h.alpha);
+        const heartColor = (inLoveAura || sadMode) ? '#ff5c8a' : primaryColor;
+        drawHeartShape(dctx, h.x, h.y, h.scale, heartColor, h.alpha);
 
-        if (h.alpha < 0.03 || h.y < -40) {
-          floatingHearts.splice(i, 1);
-        }
+        if (h.alpha < 0.03 || h.y < -40) floatingHearts.splice(i, 1);
       }
 
       // Glowing Pulse Rings
@@ -1461,39 +1746,35 @@
         pr.alpha *= 0.962;
 
         dctx.save();
-        dctx.strokeStyle = primaryColor;
+        dctx.strokeStyle = inLoveAura ? '#ff5c8a' : primaryColor;
         dctx.globalAlpha = Math.max(0, pr.alpha);
         dctx.lineWidth = 1.8;
-        dctx.shadowColor = primaryColor;
-        dctx.shadowBlur = 10;
+        dctx.shadowColor = inLoveAura ? '#ff5c8a' : primaryColor;
+        dctx.shadowBlur = 12;
         dctx.beginPath();
         dctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
         dctx.stroke();
         dctx.restore();
 
-        if (pr.alpha < 0.03 || pr.radius >= pr.maxRadius) {
-          pulseRings.splice(i, 1);
-        }
+        if (pr.alpha < 0.03 || pr.radius >= pr.maxRadius) pulseRings.splice(i, 1);
       }
 
-      // Viraha Teardrops
+      // Sad Teardrops
       for (let i = teardropParticles.length - 1; i >= 0; i--) {
         const td = teardropParticles[i];
-        td.vy += 0.03;
+        td.vy += 0.035;
         td.x += td.vx;
         td.y += td.vy;
-        td.alpha *= 0.988;
+        td.alpha *= 0.989;
 
-        drawTeardropShape(dctx, td.x, td.y, td.size, virahaMode ? '#93c5fd' : primaryColor, td.alpha);
+        drawTeardropShape(dctx, td.x, td.y, td.size, sadMode ? '#93c5fd' : primaryColor, td.alpha);
 
-        if (td.alpha < 0.03 || td.y > dropCanvas.height + 25) {
-          teardropParticles.splice(i, 1);
-        }
+        if (td.alpha < 0.03 || td.y > dropCanvas.height + 25) teardropParticles.splice(i, 1);
       }
     }
 
     function updateKaraokeStrip(currentSec) {
-      const show = karaokeEnabled && Boolean(currentLine) && currentLine !== 'MATRIX LYRICS SYNC';
+      const show = karaokeEnabled && lyricsVisible && Boolean(currentLine) && currentLine !== 'MATRIX LYRICS SYNC';
       karaokeBarEl.classList.toggle('active', show);
       if (!show) return;
 
@@ -1550,37 +1831,71 @@
       perimeterFrameEl.style.display = edgeMode === 'perimeter' ? 'block' : 'none';
     }
 
-    function extractDominantColorFromImage(url) {
-      if (!url || !autoAlbumColor || virahaMode || chillNightMode) return;
+    function analyzeCanvasColorsAndAdapt(canvasEl, isUploadedPhoto = false) {
+      try {
+        const x = canvasEl.getContext('2d');
+        const data = x.getImageData(0, 0, canvasEl.width, canvasEl.height).data;
+        let r = 0, g = 0, b = 0, lumSum = 0, count = 0;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const pr = data[i], pg = data[i + 1], pb = data[i + 2];
+          const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
+          lumSum += lum;
+          if (lum > 35 && lum < 240) {
+            r += pr; g += pg; b += pb; count++;
+          }
+        }
+
+        if (count > 0) {
+          const avgLum = lumSum / (data.length / 4);
+          r = Math.min(255, Math.round((r / count) * 1.25));
+          g = Math.min(255, Math.round((g / count) * 1.25));
+          b = Math.min(255, Math.round((b / count) * 1.25));
+          const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+
+          applyTheme(hex, false);
+
+          if (isUploadedPhoto && photoAutoAdaptEnabled) {
+            // Adjust blur, opacity, rain speed & glow automatically based on photo brightness
+            const autoOpacity = avgLum < 90 ? 0.52 : 0.40;
+            const autoBlur = avgLum < 90 ? 6 : 9;
+            rainSpeed = avgLum < 95 ? 0.65 : 1.05;
+            baseGlow = avgLum < 95 ? 14 : 9;
+
+            document.documentElement.style.setProperty('--album-opacity', autoOpacity);
+            document.getElementById('albumOpacityRange').value = autoOpacity;
+            document.getElementById('lblAlbumOpacity').textContent = `${Math.round(autoOpacity * 100)}%`;
+
+            document.documentElement.style.setProperty('--album-blur', `${autoBlur}px`);
+            document.getElementById('albumBlurRange').value = autoBlur;
+            document.getElementById('lblAlbumBlur').textContent = `${autoBlur}px`;
+
+            document.getElementById('speedRange').value = rainSpeed;
+            document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
+            document.getElementById('glowRange').value = baseGlow;
+            document.getElementById('lblGlow').textContent = `${baseGlow}`;
+
+            setStatus(`📸 Auto-adapted theme (${hex}) & lighting to your photo`);
+          } else {
+            setStatus(`Theme matched to art (${hex})`);
+          }
+        }
+      } catch (_) {}
+    }
+
+    function extractDominantColorFromImage(url, isUploadedPhoto = false) {
+      if (!url) return;
+      if (!isUploadedPhoto && (!autoAlbumColor || sadMode || chillNightMode)) return;
+      if (isUploadedPhoto && !photoAutoAdaptEnabled) return;
+
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        try {
-          const c = document.createElement('canvas');
-          c.width = 24;
-          c.height = 24;
-          const x = c.getContext('2d');
-          x.drawImage(img, 0, 0, 24, 24);
-          const data = x.getImageData(0, 0, 24, 24).data;
-          let r = 0, g = 0, b = 0, count = 0;
-          for (let i = 0; i < data.length; i += 4) {
-            const pr = data[i], pg = data[i + 1], pb = data[i + 2];
-            const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
-            if (lum > 45 && lum < 235) {
-              r += pr; g += pg; b += pb; count++;
-            }
-          }
-          if (count > 0) {
-            r = Math.min(255, Math.round((r / count) * 1.25));
-            g = Math.min(255, Math.round((g / count) * 1.25));
-            b = Math.min(255, Math.round((b / count) * 1.25));
-            const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
-            if (autoAlbumColor) {
-              applyTheme(hex, false);
-              setStatus(`Theme matched to album art (${hex})`);
-            }
-          }
-        } catch (_) {}
+        const c = document.createElement('canvas');
+        c.width = 28;
+        c.height = 28;
+        c.getContext('2d').drawImage(img, 0, 0, 28, 28);
+        analyzeCanvasColorsAndAdapt(c, isUploadedPhoto);
       };
       img.src = url;
     }
@@ -1602,7 +1917,7 @@
         if (showFull && bgUrl) {
           albumBgEl.style.backgroundImage = `url("${bgUrl}")`;
           albumBgEl.classList.add('active');
-          if (!hasCustomMedia && autoAlbumColor) extractDominantColorFromImage(bgUrl);
+          if (!hasCustomMedia && autoAlbumColor) extractDominantColorFromImage(bgUrl, false);
         } else {
           albumBgEl.classList.remove('active');
         }
@@ -1677,9 +1992,7 @@
 
         if (transient > 0.042 || bassAvg > 0.5) {
           glowEnergy = Math.min(1.65, Math.max(glowEnergy, bassAvg * 1.38 + transient * 3.1));
-          if (autoBeatEnabled && transient > 0.05) {
-            recordDetectedBeatInterval(now);
-          }
+          if (autoBeatEnabled && transient > 0.05) recordDetectedBeatInterval(now);
         } else {
           glowEnergy = Math.max(glowEnergy * glowDecay, combinedEnergy * 0.45);
         }
@@ -1700,11 +2013,8 @@
         }
       }
 
-      if (bassPulseEnabled && glowEnergy > 0.95) {
-        document.body.classList.add('bass-active');
-      } else {
-        document.body.classList.remove('bass-active');
-      }
+      if (bassPulseEnabled && glowEnergy > 0.95) document.body.classList.add('bass-active');
+      else document.body.classList.remove('bass-active');
     }
 
     function applyKeywordTriggers(lineText) {
@@ -1716,7 +2026,7 @@
         lastTriggeredKeyword = lower;
         spawnWaterDrop(null, -20, dropCanvas.height * 0.55);
         spawnWaterDrop(null, -20, dropCanvas.height * 0.72);
-        if (microAnimStyle === 'teardrop') spawnTeardrop();
+        if (microAnimStyle === 'teardrop' || sadMode) spawnTeardrop();
       } else if (/\b(love|heart|soul|miss|kiss)\b/.test(lower)) {
         lastTriggeredKeyword = lower;
         spawnFloatingHeart(dropCanvas.width * 0.5, dropCanvas.height * 0.65, 1.15);
@@ -1740,14 +2050,24 @@
     window.addEventListener('resize', resize);
 
     function buildTextTargets(text, instant = false) {
+      if (isTikTokMode()) {
+        targetPoints = [];
+        particles = [];
+        renderTikTokLyricLine(!instant);
+        return;
+      }
+
+      tiktokStageEl.style.display = 'none';
       const off = document.createElement('canvas');
       const octx = off.getContext('2d');
       off.width = canvas.width;
       off.height = canvas.height;
 
       const cleanText = (text || '♪').trim();
-      const maxWidth = off.width * 0.82;
-      const size = Math.min(72, Math.floor(off.width / 12)) * textScale;
+      const isCompactBottom = lyricPosition === 'bottom-sm';
+      const maxWidth = off.width * (isCompactBottom ? 0.72 : 0.82);
+      const baseFontPx = Math.min(72, Math.floor(off.width / 12)) * textScale;
+      const size = isCompactBottom ? Math.max(18, baseFontPx * 0.44) : (lyricPosition === 'bottom-lg' ? baseFontPx * 0.78 : baseFontPx);
       octx.font = `bold ${size}px Consolas, monospace`;
 
       const words = cleanText.split(' ');
@@ -1768,42 +2088,37 @@
       octx.textAlign = 'center';
       octx.textBaseline = 'middle';
       const lineHeight = size * 1.25;
-      const startY = off.height / 2 - ((lines.length - 1) * lineHeight) / 2;
+
+      let centerY = off.height / 2;
+      if (lyricPosition === 'bottom-lg') centerY = off.height * 0.76;
+      else if (lyricPosition === 'bottom-sm') centerY = off.height * 0.85;
+
+      const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
 
       lines.forEach((l, i) => {
         octx.fillText(l, off.width / 2, startY + i * lineHeight);
       });
 
       const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = 6;
+      const step = isCompactBottom ? 4 : 6;
       const pts = [];
       for (let y = 0; y < off.height; y += step) {
         for (let x = 0; x < off.width; x += step) {
-          if (img[(y * off.width + x) * 4 + 3] > 128) {
-            pts.push({ x, y });
-          }
+          if (img[(y * off.width + x) * 4 + 3] > 128) pts.push({ x, y });
         }
       }
       targetPoints = pts;
 
-      if (!instant && transitionMode === 'decrypt') {
-        decryptProgress = 0.15;
-      } else {
-        decryptProgress = 1;
-      }
+      decryptProgress = (!instant && transitionMode === 'decrypt') ? 0.15 : 1;
 
       while (particles.length < targetPoints.length) {
         particles.push({
           x: Math.random() * canvas.width,
           y: Math.random() * -canvas.height,
-          vx: 0,
-          vy: 0,
           char: randomGlyph()
         });
       }
-      if (particles.length > targetPoints.length) {
-        particles.length = targetPoints.length;
-      }
+      if (particles.length > targetPoints.length) particles.length = targetPoints.length;
 
       if (!instant && transitionMode === 'scatter') {
         for (let i = 0; i < particles.length; i++) {
@@ -1890,6 +2205,7 @@
       }
 
       updateKaraokeStrip(t);
+      updateTikTokDynamicProgress(t);
     }
 
     // ---------------- SPOTIFY PKCE AUTH ----------------
@@ -2006,7 +2322,7 @@
             currentAlbumUrl = albumUrl;
             applyAlbumArt();
           } else if (autoAlbumColor && currentAlbumUrl) {
-            extractDominantColorFromImage(currentAlbumUrl);
+            extractDominantColorFromImage(currentAlbumUrl, false);
           }
 
           document.getElementById('trackInfo').textContent = `🟢 ${trackName} — ${artistName}`;
@@ -2047,7 +2363,7 @@
       currentLine = DEMO_LYRICS[0].text;
       beatIntervals = [];
       lastBeatPeakTime = 0;
-      estimateTempoFromSeed('DEMO_BEAT_V2');
+      estimateTempoFromSeed('DEMO_BEAT_V3');
       buildTextTargets(currentLine, false);
       document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
       setStatus(`Demo Mode Running @ ${bpm} BPM`);
@@ -2062,10 +2378,13 @@
         pulseStrength,
         textScale,
         baseGlow,
-        transitionMode,
+        lyricVisualStyle,
+        lyricPosition,
+        lyricsVisible,
         glyphMode,
         edgeMode,
         albumLayout,
+        photoAutoAdaptEnabled,
         dropsEnabled,
         burstEnabled,
         snowEnabled,
@@ -2078,7 +2397,7 @@
         ghostEchoEnabled,
         parallaxEnabled,
         autoBeatEnabled,
-        virahaMode,
+        sadMode,
         chillNightMode
       };
     }
@@ -2091,12 +2410,15 @@
       pulseStrength = s.pulseStrength ?? 1.2;
       textScale = s.textScale ?? 1.0;
       baseGlow = s.baseGlow ?? 10;
-      transitionMode = s.transitionMode || 'scatter';
+      lyricVisualStyle = s.lyricVisualStyle || 'matrix_scatter';
+      lyricPosition = s.lyricPosition || 'center';
       glyphMode = s.glyphMode || 'code';
       edgeMode = s.edgeMode || 'top';
       albumLayout = s.albumLayout || 'fullscreen';
       microAnimStyle = s.microAnimStyle || 'heart';
 
+      setLyricsVisibility(s.lyricsVisible !== undefined ? Boolean(s.lyricsVisible) : true);
+      photoAutoAdaptEnabled = s.photoAutoAdaptEnabled !== undefined ? Boolean(s.photoAutoAdaptEnabled) : true;
       setDropsState(Boolean(s.dropsEnabled));
       setBurstState(Boolean(s.burstEnabled));
       snowEnabled = Boolean(s.snowEnabled);
@@ -2108,12 +2430,13 @@
       ghostEchoEnabled = Boolean(s.ghostEchoEnabled);
       parallaxEnabled = s.parallaxEnabled !== undefined ? Boolean(s.parallaxEnabled) : true;
       autoBeatEnabled = s.autoBeatEnabled !== undefined ? Boolean(s.autoBeatEnabled) : true;
-      virahaMode = Boolean(s.virahaMode);
+      sadMode = Boolean(s.sadMode);
       chillNightMode = Boolean(s.chillNightMode);
 
-      document.body.classList.toggle('viraha-mode', virahaMode);
+      document.body.classList.toggle('sad-mode', sadMode);
       document.body.classList.toggle('chill-night-mode', chillNightMode);
 
+      setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
       setToggleUi('btnToggleSnow', snowEnabled);
       setToggleUi('btnToggleBeatBars', beatBarsEnabled);
       setToggleUi('btnToggleMicroAnim', microAnimEnabled);
@@ -2122,7 +2445,7 @@
       setToggleUi('btnToggleGhostEcho', ghostEchoEnabled);
       setToggleUi('btnToggleParallax', parallaxEnabled);
       setToggleUi('btnToggleAutoBeat', autoBeatEnabled);
-      setToggleUi('btnToggleViraha', virahaMode);
+      setToggleUi('btnToggleSad', sadMode);
       setToggleUi('btnToggleChillNight', chillNightMode);
 
       document.getElementById('speedRange').value = rainSpeed;
@@ -2133,13 +2456,15 @@
       document.getElementById('lblScale').textContent = `${textScale.toFixed(1)}x`;
       document.getElementById('glowRange').value = baseGlow;
       document.getElementById('lblGlow').textContent = `${baseGlow}`;
-      document.getElementById('transitionSelect').value = transitionMode;
+      document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
+      document.getElementById('lyricPositionSelect').value = lyricPosition;
       document.getElementById('glyphSelect').value = glyphMode;
       document.getElementById('edgeModeSelect').value = edgeMode;
       document.getElementById('albumLayoutSelect').value = albumLayout;
       document.getElementById('microAnimStyleSelect').value = microAnimStyle;
       updateBpmDisplay(autoBeatEnabled);
 
+      applyLyricPosition();
       applyEdgeMode();
       applyAlbumArt();
       buildTextTargets(currentLine, false);
@@ -2201,13 +2526,11 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const hasVisualBg = albumEnabled && (Boolean(currentAlbumUrl) || Boolean(customMediaUrl));
-      ctx.fillStyle = hasVisualBg
-        ? 'rgba(2, 5, 3, 0.24)'
-        : 'rgba(2, 5, 3, 0.42)';
+      ctx.fillStyle = hasVisualBg ? 'rgba(2, 5, 3, 0.22)' : 'rgba(2, 5, 3, 0.42)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Ghost Lyric Memory Echo
-      if (ghostEchoEnabled && ghostLine && ghostAlpha > 0.01) {
+      if (lyricsVisible && ghostEchoEnabled && ghostLine && ghostAlpha > 0.01) {
         ctx.save();
         ctx.font = 'italic 20px Consolas, monospace';
         ctx.fillStyle = primaryColor;
@@ -2215,71 +2538,71 @@
         ctx.textAlign = 'center';
         ctx.fillText(ghostLine, canvas.width / 2, canvas.height * 0.24);
         ctx.restore();
-        ghostAlpha *= virahaMode ? 0.992 : 0.982;
+        ghostAlpha *= sadMode ? 0.992 : 0.982;
       }
 
+      // Background Matrix Rain
       ctx.font = `${fontSize}px Consolas, monospace`;
       for (let i = 0; i < columns; i++) {
         const text = randomGlyph();
         const x = i * fontSize;
         const y = drops[i] * fontSize;
         ctx.fillStyle = primaryColor;
-        ctx.globalAlpha = (virahaMode ? 0.14 : 0.22) + glowEnergy * 0.12;
+        ctx.globalAlpha = (sadMode ? 0.13 : 0.22) + glowEnergy * 0.12;
         ctx.fillText(text, x, y);
         ctx.globalAlpha = 1;
 
-        if (y > canvas.height && Math.random() > 0.975) {
-          drops[i] = 0;
-        }
+        if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i] += 0.65 * rainSpeed;
       }
 
-      if (decryptProgress < 1) {
-        decryptProgress = Math.min(1, decryptProgress + (virahaMode ? 0.025 : 0.045));
-      }
-
-      const revealCount = Math.floor(targetPoints.length * decryptProgress);
-      ctx.shadowBlur = glowPx;
-      ctx.shadowColor = primaryColor;
-
-      const lerpFactor = virahaMode ? 0.09 : 0.16;
-      const pxOffset = parallaxEnabled ? pointerNormX * 14 : 0;
-      const pyOffset = parallaxEnabled ? pointerNormY * 10 : 0;
-
-      for (let i = 0; i < targetPoints.length; i++) {
-        const p = particles[i];
-        const t = targetPoints[i];
-        p.x += (t.x - p.x) * lerpFactor;
-        p.y += (t.y - p.y) * lerpFactor;
-
-        if (Math.random() < 0.08) {
-          p.char = randomGlyph();
+      // Draw Matrix Particle Lyrics only when Lyrics ON and Matrix style selected
+      if (lyricsVisible && !isTikTokMode()) {
+        if (decryptProgress < 1) {
+          decryptProgress = Math.min(1, decryptProgress + (sadMode ? 0.025 : 0.045));
         }
 
-        const drawX = p.x + pxOffset;
-        const drawY = p.y + pyOffset;
+        const revealCount = Math.floor(targetPoints.length * decryptProgress);
+        ctx.shadowBlur = glowPx;
+        ctx.shadowColor = primaryColor;
 
-        if (transitionMode === 'decrypt' && i > revealCount) {
+        const lerpFactor = sadMode ? 0.09 : 0.16;
+        const pxOffset = parallaxEnabled ? pointerNormX * 14 : 0;
+        const pyOffset = parallaxEnabled ? pointerNormY * 10 : 0;
+
+        for (let i = 0; i < targetPoints.length; i++) {
+          const p = particles[i];
+          const t = targetPoints[i];
+          p.x += (t.x - p.x) * lerpFactor;
+          p.y += (t.y - p.y) * lerpFactor;
+
+          if (Math.random() < 0.08) p.char = randomGlyph();
+
+          const drawX = p.x + pxOffset;
+          const drawY = p.y + pyOffset;
+
+          if (transitionMode === 'decrypt' && i > revealCount) {
+            ctx.fillStyle = primaryColor;
+            ctx.globalAlpha = 0.35;
+            ctx.fillText(randomGlyph(), drawX, drawY);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = sadMode ? '#e0f2fe' : '#eafff2';
+            ctx.fillText(p.char, drawX, drawY);
+          }
+        }
+
+        ctx.shadowBlur = 0;
+
+        if (nextLine && lyricPosition === 'center') {
+          ctx.font = '13px Consolas, monospace';
           ctx.fillStyle = primaryColor;
-          ctx.globalAlpha = 0.35;
-          ctx.fillText(randomGlyph(), drawX, drawY);
+          ctx.globalAlpha = 0.65;
+          ctx.textAlign = 'center';
+          const nextY = Math.min(canvas.height - 62, canvas.height * 0.82);
+          ctx.fillText(`NEXT: ${nextLine}`, canvas.width / 2, nextY);
           ctx.globalAlpha = 1;
-        } else {
-          ctx.fillStyle = virahaMode ? '#e0f2fe' : '#eafff2';
-          ctx.fillText(p.char, drawX, drawY);
         }
-      }
-
-      ctx.shadowBlur = 0;
-
-      if (nextLine) {
-        ctx.font = '13px Consolas, monospace';
-        ctx.fillStyle = primaryColor;
-        ctx.globalAlpha = 0.65;
-        ctx.textAlign = 'center';
-        const nextY = Math.min(canvas.height - 62, canvas.height * 0.82);
-        ctx.fillText(`NEXT: ${nextLine}`, canvas.width / 2, nextY);
-        ctx.globalAlpha = 1;
       }
 
       drawBeatBars(now);
@@ -2299,12 +2622,38 @@
       document.getElementById('spotifyDrawer').classList.remove('open');
     });
 
-    document.getElementById('btnQuickViraha').addEventListener('click', () => setVirahaMode(!virahaMode));
+    document.getElementById('btnQuickSad').addEventListener('click', () => setSadMode(!sadMode));
+    document.getElementById('btnQuickLyrics').addEventListener('click', () => setLyricsVisibility(!lyricsVisible));
     document.getElementById('btnQuickZen').addEventListener('click', () => setZenMode(!zenMode));
 
-    document.getElementById('btnToggleViraha').addEventListener('click', () => setVirahaMode(!virahaMode));
+    document.getElementById('btnToggleSad').addEventListener('click', () => setSadMode(!sadMode));
     document.getElementById('btnToggleChillNight').addEventListener('click', () => setChillNightMode(!chillNightMode));
     document.getElementById('btnToggleZen').addEventListener('click', () => setZenMode(!zenMode));
+    document.getElementById('btnToggleLyrics').addEventListener('click', () => setLyricsVisibility(!lyricsVisible));
+
+    document.getElementById('lyricStyleSelect').addEventListener('change', (e) => {
+      lyricVisualStyle = e.target.value;
+      if (lyricVisualStyle === 'matrix_decrypt') transitionMode = 'decrypt';
+      else if (lyricVisualStyle === 'matrix_smooth') transitionMode = 'smooth';
+      else if (lyricVisualStyle === 'matrix_scatter') transitionMode = 'scatter';
+      buildTextTargets(currentLine, false);
+      setStatus(`Lyric style: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    document.getElementById('lyricPositionSelect').addEventListener('change', (e) => {
+      lyricPosition = e.target.value;
+      applyLyricPosition();
+      setStatus(`Lyrics position: ${e.target.options[e.target.selectedIndex].text}`);
+    });
+
+    document.getElementById('btnTogglePhotoAdapt').addEventListener('click', () => {
+      photoAutoAdaptEnabled = !photoAutoAdaptEnabled;
+      setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
+      if (photoAutoAdaptEnabled && customMediaUrl && customMediaType === 'image') {
+        extractDominantColorFromImage(customMediaUrl, true);
+      }
+      setStatus(`Photo Auto-Adapt ${photoAutoAdaptEnabled ? 'ON' : 'OFF'}`);
+    });
 
     bindPresetSlot(1);
     bindPresetSlot(2);
@@ -2350,7 +2699,12 @@
       albumEnabled = true;
       setToggleUi('btnToggleAlbum', true);
       applyAlbumArt();
-      setStatus(`Custom ${customMediaType} loaded`);
+
+      if (customMediaType === 'image' && photoAutoAdaptEnabled) {
+        extractDominantColorFromImage(customMediaUrl, true);
+      } else {
+        setStatus(`Custom ${customMediaType} loaded`);
+      }
     });
 
     document.getElementById('btnClearCustomMedia').addEventListener('click', () => {
@@ -2368,7 +2722,6 @@
 
     document.getElementById('btnDemo').addEventListener('click', startDemo);
 
-    // Water Drop & Burst Toggles (Both in Customize & Quick Bottom Bar)
     document.getElementById('btnToggleDrops').addEventListener('click', () => {
       setDropsState(!dropsEnabled);
       setStatus(`Water Drops ${dropsEnabled ? 'ON' : 'OFF'}`);
@@ -2428,7 +2781,7 @@
       karaokeEnabled = !karaokeEnabled;
       setToggleUi('btnToggleKaraoke', karaokeEnabled);
       karaokeBarEl.classList.toggle('active', karaokeEnabled);
-      setStatus(`Word-by-Word Karaoke ${karaokeEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Bottom Karaoke Strip ${karaokeEnabled ? 'ON' : 'OFF'}`);
     });
 
     document.getElementById('btnToggleGhostEcho').addEventListener('click', () => {
@@ -2455,19 +2808,20 @@
 
     // Presets
     function applyPreset(name) {
-      virahaMode = false;
+      sadMode = false;
       chillNightMode = false;
       setMistState(false);
-      document.body.classList.remove('viraha-mode', 'chill-night-mode');
-      setToggleUi('btnToggleViraha', false);
+      document.body.classList.remove('sad-mode', 'chill-night-mode');
+      setToggleUi('btnToggleSad', false);
       setToggleUi('btnToggleChillNight', false);
-      document.getElementById('btnQuickViraha').classList.remove('active');
+      document.getElementById('btnQuickSad').classList.remove('active');
       applyCustomBg('#020503');
 
       if (name === 'matrix') {
         applyTheme('#00ff66');
         rainSpeed = 1.0;
         pulseStrength = 1.2;
+        lyricVisualStyle = 'matrix_scatter';
         transitionMode = 'scatter';
         glyphMode = 'code';
         edgeMode = 'top';
@@ -2475,28 +2829,28 @@
         applyTheme('#38bdf8');
         rainSpeed = 0.55;
         pulseStrength = 0.75;
-        transitionMode = 'smooth';
+        lyricVisualStyle = 'tk_float';
         glyphMode = 'dots';
         edgeMode = 'top';
       } else if (name === 'sharingan') {
         applyTheme('#ff1e42');
         rainSpeed = 1.45;
         pulseStrength = 1.75;
-        transitionMode = 'decrypt';
+        lyricVisualStyle = 'tk_glitch';
         glyphMode = 'matrix';
         edgeMode = 'perimeter';
       } else if (name === 'synth') {
         applyTheme('#b84dff');
         rainSpeed = 1.3;
         pulseStrength = 1.5;
-        transitionMode = 'decrypt';
+        lyricVisualStyle = 'tk_neon';
         glyphMode = 'blocks';
         edgeMode = 'progress';
       } else if (name === 'golden') {
         applyTheme('#ffae00');
         rainSpeed = 0.7;
         pulseStrength = 0.9;
-        transitionMode = 'smooth';
+        lyricVisualStyle = 'tk_fade';
         glyphMode = 'code';
         edgeMode = 'top';
       }
@@ -2505,7 +2859,7 @@
       document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
       document.getElementById('pulseRange').value = pulseStrength;
       document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
-      document.getElementById('transitionSelect').value = transitionMode;
+      document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
       document.getElementById('glyphSelect').value = glyphMode;
       document.getElementById('edgeModeSelect').value = edgeMode;
       applyEdgeMode();
@@ -2520,6 +2874,16 @@
     document.getElementById('btnPresetGolden').addEventListener('click', () => applyPreset('golden'));
 
     // Beat & Tempo Controls
+    document.getElementById('btnToggleAutoBeat').addEventListener('click', (e) => {
+      autoBeatEnabled = !autoBeatEnabled;
+      beatIntervals = [];
+      lastBeatPeakTime = 0;
+      e.target.classList.toggle('on', autoBeatEnabled);
+      e.target.textContent = autoBeatEnabled ? 'ON' : 'OFF';
+      updateBpmDisplay(autoBeatEnabled);
+      setStatus(`Auto Beat Detection ${autoBeatEnabled ? 'ON' : 'OFF'}`);
+    });
+
     document.getElementById('btnToggleBeatGlow').addEventListener('click', (e) => {
       beatGlowEnabled = !beatGlowEnabled;
       e.target.classList.toggle('on', beatGlowEnabled);
@@ -2531,9 +2895,7 @@
       autoBeatEnabled = false;
       setToggleUi('btnToggleAutoBeat', false);
       updateBpmDisplay(false);
-      if (mode === 'demo') {
-        document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
-      }
+      if (mode === 'demo') document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
     });
 
     document.getElementById('btnTapTempo').addEventListener('click', () => {
@@ -2544,12 +2906,11 @@
         const intervals = [];
         for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
         const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-        const calcBpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
-        bpm = calcBpm;
+        bpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
         autoBeatEnabled = false;
         setToggleUi('btnToggleAutoBeat', false);
         updateBpmDisplay(false);
-        setStatus(`Tap Tempo set to ${bpm} BPM (Auto Beat paused)`);
+        setStatus(`Tap Tempo set to ${bpm} BPM`);
       }
     });
 
@@ -2573,12 +2934,7 @@
       autoAlbumColor = !autoAlbumColor;
       e.target.classList.toggle('on', autoAlbumColor);
       e.target.textContent = autoAlbumColor ? 'ON' : 'OFF';
-      if (autoAlbumColor && currentAlbumUrl) extractDominantColorFromImage(currentAlbumUrl);
-    });
-
-    document.getElementById('transitionSelect').addEventListener('change', (e) => {
-      transitionMode = e.target.value;
-      buildTextTargets(currentLine, false);
+      if (autoAlbumColor && currentAlbumUrl) extractDominantColorFromImage(currentAlbumUrl, false);
     });
 
     document.getElementById('glyphSelect').addEventListener('change', (e) => {
@@ -2661,10 +3017,18 @@
       pointerNormY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
     }, { passive: true });
 
+    // Keyboard Shortcuts + Secret "i love you" Trigger
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && zenMode) setZenMode(false);
-      if ((e.key === 'z' || e.key === 'Z') && document.activeElement.tagName !== 'INPUT') {
-        setZenMode(!zenMode);
+
+      if (document.activeElement.tagName === 'INPUT') return;
+
+      if (e.key.length === 1) {
+        secretKeyBuffer = (secretKeyBuffer + e.key.toLowerCase()).slice(-24);
+        if (secretKeyBuffer.includes('i love you') || secretKeyBuffer.includes('iloveyou')) {
+          secretKeyBuffer = '';
+          triggerLoveEasterEgg();
+        }
       }
     });
 
@@ -2697,15 +3061,14 @@
     if (localStorage.getItem('sp_client_id')) {
       document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
     }
-    ensureAutoBeatControlUi();
     updateBpmDisplay(autoBeatEnabled);
     applyTheme(primaryColor, true);
+    applyLyricPosition();
     applyEdgeMode();
     resize();
     handleSpotifyCallback();
     if (spotifyToken) startSpotifyPolling();
     requestAnimationFrame(animate);
-  
   </script>
 </body>
 </html>
