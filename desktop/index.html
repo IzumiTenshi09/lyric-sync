@@ -6,15 +6,19 @@
   <meta name="theme-color" content="#00ff66" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Matrix Lyrics Sync v3.0 — Emotional & TikTok Studio</title>
+  <title>Matrix Lyrics Sync v3.0 — Studio UI</title>
   <style>
     :root {
       --primary: #00ff66;
-      --bg: #020503;
-      --panel-bg: rgba(4, 12, 8, 0.90);
-      --border: rgba(0, 255, 102, 0.36);
+      --bg: #050608;
+      --surface: rgba(13, 16, 22, 0.72);
+      --surface-elevated: rgba(18, 22, 30, 0.88);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-accent: color-mix(in srgb, var(--primary) 42%, transparent);
+      --text-main: #f4f6fa;
+      --text-muted: rgba(244, 246, 250, 0.62);
       --album-opacity: 0.34;
-      --album-blur: 12px;
+      --album-blur: 14px;
       --ambient-opacity: 0.25;
       --progress-pct: 0%;
     }
@@ -22,11 +26,11 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Consolas', 'Courier New', monospace;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
     }
     body {
       background: var(--bg);
-      color: var(--primary);
+      color: var(--text-main);
       overflow: hidden;
       height: 100vh;
       width: 100vw;
@@ -56,6 +60,11 @@
       filter: sepia(0.18) contrast(1.02) brightness(0.95);
     }
 
+    /* Slowed & Reverb Mood Tint */
+    body.slowed-reverb-mode {
+      filter: saturate(1.12) contrast(1.04) brightness(0.92);
+    }
+
     /* Bass Drop Pulse */
     body.bass-active #canvas,
     body.bass-active #tiktokLyricStage,
@@ -74,7 +83,7 @@
       width: calc(100vw + 48px);
       height: calc(100vh + 48px);
       opacity: 0;
-      filter: blur(var(--album-blur)) brightness(0.65) saturate(1.15);
+      filter: blur(var(--album-blur)) brightness(0.62) saturate(1.18);
       transform: scale(1.05);
       transition: opacity 0.8s ease, filter 0.4s ease, transform 0.14s ease-out;
       z-index: 0;
@@ -87,14 +96,14 @@
     /* Compact Album Art Card */
     #compactArtCard {
       position: fixed;
-      bottom: 56px;
-      left: 16px;
-      width: 78px;
-      height: 78px;
-      border-radius: 12px;
+      bottom: 92px;
+      left: 20px;
+      width: 76px;
+      height: 76px;
+      border-radius: 16px;
       border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.65);
-      box-shadow: 0 0 20px color-mix(in srgb, var(--primary) 30%, transparent);
+      background: var(--surface-elevated);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
       overflow: hidden;
       z-index: 11;
       display: none;
@@ -184,24 +193,24 @@
     }
     #tiktokLyricStage.pos-bottom-lg {
       top: auto;
-      bottom: 84px;
+      bottom: 118px;
       transform: translateX(-50%);
     }
     #tiktokLyricStage.pos-bottom-sm {
       top: auto;
-      bottom: 58px;
+      bottom: 92px;
       transform: translateX(-50%);
       max-width: min(86vw, 760px);
     }
 
     #tiktokMainText {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       font-weight: 800;
       font-size: clamp(24px, 4.4vw, 56px);
       line-height: 1.24;
-      letter-spacing: 0.4px;
+      letter-spacing: -0.02em;
       color: #ffffff;
-      text-shadow: 0 0 18px var(--primary), 0 4px 18px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 0 22px color-mix(in srgb, var(--primary) 65%, transparent), 0 6px 24px rgba(0, 0, 0, 0.85);
       display: inline-block;
       transition: all 0.25s ease;
     }
@@ -209,20 +218,19 @@
       font-size: clamp(20px, 3.4vw, 42px);
     }
     #tiktokLyricStage.pos-bottom-sm #tiktokMainText {
-      font-size: clamp(14px, 1.8vw, 22px);
+      font-size: clamp(14px, 1.8vw, 21px);
       font-weight: 600;
-      padding: 6px 14px;
+      padding: 8px 18px;
       border-radius: 999px;
-      background: rgba(0, 0, 0, 0.55);
+      background: var(--surface);
       border: 1px solid var(--border);
-      backdrop-filter: blur(6px);
+      backdrop-filter: blur(16px);
     }
     #tiktokNextText {
       margin-top: 8px;
       font-size: 12px;
-      color: var(--primary);
-      opacity: 0.72;
-      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      letter-spacing: 0.6px;
     }
     #tiktokLyricStage.pos-bottom-sm #tiktokNextText {
       display: none;
@@ -300,15 +308,16 @@
     }
     @keyframes tkBlurReveal {
       from { opacity: 0; filter: blur(14px); letter-spacing: 5px; }
-      to { opacity: 1; filter: blur(0); letter-spacing: 0.4px; }
+      to { opacity: 1; filter: blur(0); letter-spacing: -0.02em; }
     }
 
     .tk-subtitle #tiktokMainText {
-      background: rgba(0, 0, 0, 0.72);
-      border-left: 4px solid var(--primary);
-      padding: 10px 20px;
-      border-radius: 8px;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      background: var(--surface);
+      border-left: 3px solid var(--primary);
+      padding: 10px 22px;
+      border-radius: 12px;
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
     .tk-float #tiktokMainText {
@@ -322,15 +331,15 @@
     /* Bottom Beat Visualizer Bars */
     #beatBarsWrap {
       position: fixed;
-      bottom: 46px;
+      bottom: 92px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(74vw, 560px);
-      height: 68px;
+      width: min(70vw, 520px);
+      height: 54px;
       z-index: 6;
       pointer-events: none;
       display: none;
-      opacity: 0.88;
+      opacity: 0.85;
     }
     #beatBarsWrap.active { display: block; }
     #beatBarsCanvas {
@@ -342,14 +351,14 @@
     /* Word-by-Word Karaoke Highlight Bar */
     #karaokeBar {
       position: fixed;
-      bottom: 118px;
+      bottom: 152px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
-      background: rgba(0, 0, 0, 0.55);
+      background: var(--surface);
       border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
-      padding: 7px 16px;
+      backdrop-filter: blur(16px);
+      padding: 8px 18px;
       border-radius: 999px;
       font-size: 13px;
       max-width: 86vw;
@@ -368,8 +377,9 @@
     .k-word.passed { opacity: 0.78; }
     .k-word.current {
       opacity: 1;
-      font-weight: bold;
-      text-shadow: 0 0 10px var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+      text-shadow: 0 0 12px var(--primary);
     }
 
     /* Dynamic Screen Edge Glow Modes */
@@ -378,10 +388,9 @@
       top: 0;
       left: 0;
       width: 100%;
-      height: 3px;
+      height: 2px;
       background: var(--primary);
-      box-shadow: 0 0 var(--edge-glow, 12px) var(--primary),
-                  0 0 calc(var(--edge-glow, 12px) * 2) var(--primary);
+      box-shadow: 0 0 var(--edge-glow, 12px) var(--primary);
       z-index: 8;
       pointer-events: none;
     }
@@ -389,11 +398,10 @@
       position: fixed;
       top: 0;
       left: 0;
-      height: 3px;
+      height: 2px;
       width: var(--progress-pct);
       background: var(--primary);
-      box-shadow: 0 0 var(--edge-glow, 14px) var(--primary),
-                  0 0 calc(var(--edge-glow, 14px) * 2) var(--primary);
+      box-shadow: 0 0 var(--edge-glow, 14px) var(--primary);
       z-index: 8;
       pointer-events: none;
       display: none;
@@ -402,8 +410,8 @@
     #perimeterFrame {
       position: fixed;
       inset: 0;
-      border: 2px solid color-mix(in srgb, var(--primary) 65%, transparent);
-      box-shadow: inset 0 0 var(--edge-glow, 16px) color-mix(in srgb, var(--primary) 55%, transparent);
+      border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
+      box-shadow: inset 0 0 var(--edge-glow, 16px) color-mix(in srgb, var(--primary) 45%, transparent);
       z-index: 8;
       pointer-events: none;
       display: none;
@@ -429,16 +437,17 @@
     /* Love Easter Egg Toast */
     #loveBanner {
       position: fixed;
-      top: 66px;
+      top: 72px;
       left: 50%;
-      transform: translateX(-50%) scale(0.9);
-      background: rgba(25, 4, 16, 0.85);
-      border: 1px solid #ff5c8a;
-      color: #ff9ebb;
-      padding: 8px 18px;
+      transform: translateX(-50%) scale(0.92);
+      background: rgba(24, 8, 18, 0.88);
+      border: 1px solid rgba(255, 92, 138, 0.55);
+      color: #ffb3c9;
+      padding: 9px 20px;
       border-radius: 999px;
       font-size: 13px;
-      box-shadow: 0 0 24px rgba(255, 92, 138, 0.55);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(255, 92, 138, 0.35);
       z-index: 25;
       opacity: 0;
       pointer-events: none;
@@ -452,39 +461,35 @@
     /* Anime / Story Mode — Scene & Vibe Stamp */
     #sceneStamp {
       position: fixed;
-      top: 62px;
-      left: 16px;
+      top: 72px;
+      left: 20px;
       z-index: 9;
       pointer-events: none;
       display: none;
-      background: rgba(5, 10, 20, 0.62);
-      border: 1px solid color-mix(in srgb, var(--primary) 42%, transparent);
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-left: 3px solid var(--primary);
-      backdrop-filter: blur(8px);
-      padding: 8px 13px;
-      border-radius: 8px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(16px);
+      padding: 9px 14px;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    #sceneStamp.active {
-      display: block;
-    }
-    body.zen-mode #sceneStamp {
-      opacity: 0 !important;
-    }
+    #sceneStamp.active { display: block; }
+    body.zen-mode #sceneStamp { opacity: 0 !important; }
     #sceneStampTop {
       font-size: 10px;
-      letter-spacing: 1.4px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--primary);
-      opacity: 0.9;
     }
     #sceneStampSub {
       margin-top: 2px;
       font-size: 12px;
       font-weight: 700;
-      color: #f1f5f9;
-      letter-spacing: 0.4px;
+      color: var(--text-main);
+      letter-spacing: 0.02em;
     }
     #animeGrainOverlay {
       position: fixed;
@@ -496,126 +501,289 @@
       background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.6px, transparent 0.6px);
       background-size: 4px 4px;
     }
-    #animeGrainOverlay.active {
-      display: block;
-    }
+    #animeGrainOverlay.active { display: block; }
 
-    /* Minimal Top Bar */
+    /* Minimal Top Bar (Apple/Spotify Studio Inspired) */
     .hud-top {
       position: fixed;
-      top: 12px;
-      left: 14px;
-      right: 14px;
+      top: 14px;
+      left: 20px;
+      right: 20px;
       z-index: 15;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       pointer-events: none;
-      transition: opacity 0.4s ease;
+      transition: opacity 0.35s ease;
     }
     body.hud-hidden .hud-top,
-    body.hud-hidden .status-pill,
-    body.hud-hidden .quick-fx-bar {
+    body.hud-hidden .now-playing-dock {
       opacity: 0;
       pointer-events: none;
     }
     body.zen-mode .hud-top,
-    body.zen-mode .status-pill,
-    body.zen-mode .quick-fx-bar,
+    body.zen-mode .now-playing-dock,
     body.zen-mode .drawer {
       opacity: 0 !important;
       pointer-events: none !important;
     }
 
-    .track-pill {
+    .brand-status-pill {
       pointer-events: auto;
-      background: var(--panel-bg);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
       border: 1px solid var(--border);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(18px) saturate(150%);
       padding: 8px 14px;
       border-radius: 999px;
       font-size: 12px;
       max-width: 44vw;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+      flex-shrink: 0;
+    }
+    #statusBar {
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+      font-size: 11.5px;
     }
 
     .action-group {
       pointer-events: auto;
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
       flex-wrap: wrap;
       justify-content: flex-end;
     }
 
     button, .file-btn, select {
-      background: var(--panel-bg);
-      color: var(--primary);
+      background: var(--surface);
+      color: var(--text-main);
       border: 1px solid var(--border);
-      padding: 7px 11px;
-      border-radius: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
       cursor: pointer;
       font-size: 12px;
-      transition: 0.2s ease;
-      backdrop-filter: blur(8px);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      backdrop-filter: blur(16px);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
     }
     button:hover, .file-btn:hover, select:hover {
-      background: color-mix(in srgb, var(--primary) 18%, #000);
-      box-shadow: 0 0 12px color-mix(in srgb, var(--primary) 45%, transparent);
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
     }
-    button.active {
-      background: var(--primary);
-      color: #000;
-      font-weight: bold;
+    button.active, button.on, .quick-toggle.on {
+      background: color-mix(in srgb, var(--primary) 20%, rgba(12, 16, 22, 0.9));
+      color: var(--primary);
+      border-color: var(--border-accent);
+      font-weight: 600;
+      box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+    select {
+      border-radius: 10px;
+      padding: 6px 10px;
     }
     input[type="file"] { display: none; }
+
+    /* Floating Apple/Spotify Style Now-Playing Dock */
+    .now-playing-dock {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 860px);
+      z-index: 14;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px) saturate(160%);
+      border-radius: 22px;
+      padding: 10px 16px 12px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+    .dock-main-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .dock-track-meta {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+    .dock-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .dock-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+    .dock-thumb img.has-img { display: block; }
+    .dock-titles {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #trackInfo {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dock-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .dock-progress-track {
+      width: 100%;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .dock-progress-fill {
+      height: 100%;
+      width: var(--progress-pct);
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.2s linear;
+    }
 
     /* Slide-Out Drawer Panels */
     .drawer {
       position: fixed;
-      top: 56px;
-      right: 14px;
-      width: 350px;
-      max-width: calc(100vw - 28px);
-      max-height: calc(100vh - 76px);
+      top: 64px;
+      right: 20px;
+      width: 368px;
+      max-width: calc(100vw - 40px);
+      max-height: calc(100vh - 110px);
       overflow-y: auto;
-      background: var(--panel-bg);
+      background: var(--surface-elevated);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
+      border-radius: 20px;
+      padding: 18px;
       z-index: 20;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 12px 38px rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(24px) saturate(160%);
+      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.72);
       display: none;
       flex-direction: column;
-      gap: 13px;
+      gap: 14px;
     }
     .drawer.open { display: flex; }
     .drawer::-webkit-scrollbar { width: 5px; }
     .drawer::-webkit-scrollbar-thumb {
-      background: var(--border);
-      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
     }
 
     .drawer h3 {
-      font-size: 13px;
-      letter-spacing: 0.5px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
+    .close-btn {
+      padding: 4px 9px;
+      font-size: 11px;
+    }
+
+    /* Segmented Tabs inside Customize Drawer */
+    .drawer-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .drawer-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      justify-content: center;
+      backdrop-filter: none;
+    }
+    .drawer-tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-main);
+      transform: none;
+    }
+    .drawer-tab.active-tab {
+      background: rgba(255, 255, 255, 0.14);
+      color: var(--text-main);
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+    .tab-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tab-pane.active-pane {
+      display: flex;
+    }
 
     .section-tag {
-      font-size: 10px;
+      font-size: 10.5px;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 1.2px;
-      opacity: 0.72;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
       margin-top: 2px;
     }
 
@@ -640,26 +808,30 @@
     }
     .preset-btn {
       font-size: 11px;
-      padding: 6px 8px;
-      text-align: center;
+      padding: 7px 8px;
+      border-radius: 10px;
+      justify-content: center;
     }
 
     input[type="text"] {
       width: 100%;
-      background: rgba(0, 0, 0, 0.65);
+      background: rgba(0, 0, 0, 0.45);
       border: 1px solid var(--border);
-      color: var(--primary);
-      padding: 8px 10px;
-      border-radius: 6px;
+      color: var(--text-main);
+      padding: 8px 11px;
+      border-radius: 10px;
       font-size: 12px;
       outline: none;
     }
+    input[type="text"]:focus {
+      border-color: var(--border-accent);
+    }
 
     input[type="color"] {
-      width: 38px;
+      width: 34px;
       height: 28px;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
       background: transparent;
       cursor: pointer;
       padding: 0;
@@ -672,67 +844,29 @@
     }
 
     .toggle-btn {
-      min-width: 68px;
-      text-align: center;
-      font-weight: bold;
-    }
-    .toggle-btn.on {
-      background: var(--primary);
-      color: #000;
+      min-width: 62px;
+      justify-content: center;
+      font-size: 11px;
+      padding: 5px 10px;
     }
 
     .hint {
       font-size: 11px;
-      opacity: 0.8;
-      line-height: 1.45;
-      background: rgba(0, 0, 0, 0.45);
-      padding: 8px;
-      border-radius: 6px;
-      border-left: 2px solid var(--primary);
-    }
-
-    .status-pill {
-      position: fixed;
-      bottom: 12px;
-      left: 14px;
-      background: var(--panel-bg);
+      color: var(--text-muted);
+      line-height: 1.5;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 10px 12px;
+      border-radius: 12px;
       border: 1px solid var(--border);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 11px;
-      z-index: 12;
-      opacity: 0.88;
-      transition: opacity 0.4s ease;
     }
 
-    /* Quick Bottom Controls */
-    .quick-fx-bar {
-      position: fixed;
-      bottom: 12px;
-      right: 14px;
-      z-index: 12;
-      display: flex;
-      gap: 6px;
-      transition: opacity 0.4s ease;
-    }
-    .quick-fx-btn {
-      background: var(--panel-bg);
-      border: 1px solid var(--border);
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      opacity: 0.92;
-    }
-    .quick-fx-btn.on {
-      background: var(--primary);
-      color: #000;
-      font-weight: bold;
-    }
-
-    @media (max-width: 680px) {
-      .track-pill { max-width: 92vw; }
+    @media (max-width: 720px) {
+      .brand-status-pill { max-width: 92vw; }
       .hud-top { flex-direction: column; align-items: stretch; }
       .action-group { justify-content: flex-start; }
+      .dock-main-row { flex-direction: column; align-items: stretch; gap: 8px; }
+      .dock-controls { justify-content: space-between; flex-wrap: wrap; }
+      .now-playing-dock { border-radius: 18px; bottom: 10px; }
     }
   </style>
 </head>
@@ -768,15 +902,15 @@
 
   <!-- Minimal Top HUD -->
   <div class="hud-top">
-    <div class="track-pill" id="trackInfo">⚡ v3.0 Ready — Connect Spotify or Load MP3</div>
+    <div class="brand-status-pill">
+      <span class="live-dot"></span>
+      <span id="statusBar">Ready — Tip: Type "i love you"</span>
+    </div>
     <div class="action-group">
-      <button id="btnQuickSad" title="Toggle Sad Mode">🌧️ Sad Mode</button>
-      <button id="btnQuickLyrics" class="active" title="Show/Hide Lyrics">💬 Lyrics: ON</button>
-      <button id="btnQuickZen" title="Hide UI (Zen Mode)">🧘 Zen</button>
-      <button id="btnSpotifyPanel">🟢 Spotify Live</button>
-      <label class="file-btn">🎵 Load MP3<input type="file" id="audioInput" accept="audio/*" /></label>
-      <button id="btnDemo">▶ Demo Beat</button>
-      <button id="btnCustomize">⚙ Customize</button>
+      <button id="btnSpotifyPanel">🟢 Spotify</button>
+      <label class="file-btn">🎵 MP3<input type="file" id="audioInput" accept="audio/*" /></label>
+      <button id="btnDemo">▶ Demo</button>
+      <button id="btnCustomize">⚙ Studio</button>
     </div>
   </div>
 
@@ -784,7 +918,7 @@
   <div class="drawer" id="spotifyDrawer">
     <h3>
       <span>Spotify Live Sync</span>
-      <button onclick="document.getElementById('spotifyDrawer').classList.remove('open')">✕</button>
+      <button class="close-btn" onclick="document.getElementById('spotifyDrawer').classList.remove('open')">✕</button>
     </h3>
     <div class="field">
       <label>Spotify App Client ID</label>
@@ -798,7 +932,7 @@
       </div>
     </div>
     <div class="field-row">
-      <button id="btnConnectSpotify" style="flex:1; font-weight:bold;">Connect Spotify</button>
+      <button id="btnConnectSpotify" style="flex:1; justify-content:center; font-weight:600;">Connect Spotify</button>
       <button id="btnDisconnectSpotify" style="display:none;">Logout</button>
     </div>
     <div class="hint">
@@ -808,286 +942,326 @@
     </div>
   </div>
 
-  <!-- Customization Drawer -->
+  <!-- Tabbed Studio Customization Drawer -->
   <div class="drawer" id="customDrawer">
     <h3>
       <span>Studio Customization</span>
-      <button onclick="document.getElementById('customDrawer').classList.remove('open')">✕</button>
+      <button class="close-btn" onclick="document.getElementById('customDrawer').classList.remove('open')">✕</button>
     </h3>
 
-    <div class="section-tag">Mood &amp; Focus Modes</div>
-    <div class="field-row">
-      <span>🌧️ Sad Mode (Realistic Rain &amp; Tears)</span>
-      <button class="toggle-btn" id="btnToggleSad">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🌙 Chill Night Desk Mode</span>
-      <button class="toggle-btn" id="btnToggleChillNight">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🧘 Zen Mode (Hide All UI)</span>
-      <button class="toggle-btn" id="btnToggleZen">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🎞️ Anime Scene &amp; Vibe Stamp</span>
-      <button class="toggle-btn" id="btnToggleSceneStamp">OFF</button>
+    <div class="drawer-tabs">
+      <button class="drawer-tab active-tab" data-tab="tabMood">Mood &amp; FX</button>
+      <button class="drawer-tab" data-tab="tabLyrics">Lyrics &amp; Beat</button>
+      <button class="drawer-tab" data-tab="tabVisuals">Visuals &amp; UI</button>
     </div>
 
-    <div class="section-tag">Lyrics Style &amp; Position (TikTok + Matrix)</div>
-    <div class="field-row">
-      <span>💬 Show / Hide Lyrics</span>
-      <button class="toggle-btn on" id="btnToggleLyrics">ON</button>
-    </div>
-    <div class="field-row">
-      <span>🎬 Lyric Visual Style</span>
-      <select id="lyricStyleSelect">
-        <optgroup label="Matrix Particle Styles">
-          <option value="matrix_scatter">Matrix: Scatter Burst</option>
-          <option value="matrix_decrypt">Matrix: Cyber Decrypt</option>
-          <option value="matrix_smooth">Matrix: Smooth Morph</option>
-        </optgroup>
-        <optgroup label="10 TikTok &amp; Viral Styles">
-          <option value="tk_neon">1. TikTok Neon Glow</option>
-          <option value="tk_karaoke">2. Viral Karaoke Word Pop</option>
-          <option value="tk_fade">3. Cinematic Fade Up</option>
-          <option value="tk_typewriter">4. Typewriter Clean</option>
-          <option value="tk_wave">5. Wave Bounce Letters</option>
-          <option value="tk_zoom">6. 3D Zoom Impact</option>
-          <option value="tk_glitch">7. Glitch Cut Flash</option>
-          <option value="tk_blur">8. Soft Blur Reveal</option>
-          <option value="tk_subtitle">9. Aesthetic Subtitle Box</option>
-          <option value="tk_float">10. Minimal Dream Float</option>
-        </optgroup>
-      </select>
-    </div>
-    <div class="field-row">
-      <span>📍 Lyrics Screen Position</span>
-      <select id="lyricPositionSelect">
-        <option value="center">Center (මැද)</option>
-        <option value="bottom-lg">Bottom Large (යට ලොකුවට)</option>
-        <option value="bottom-sm">Bottom Compact (යට පොඩියට)</option>
-      </select>
-    </div>
-
-    <div class="section-tag">My Custom Slots (Save / Load)</div>
-    <div class="preset-grid">
-      <button class="preset-btn" id="btnSaveSlot1">💾 Save 1</button>
-      <button class="preset-btn" id="btnSaveSlot2">💾 Save 2</button>
-      <button class="preset-btn" id="btnSaveSlot3">💾 Save 3</button>
-      <button class="preset-btn" id="btnLoadSlot1">📂 Load 1</button>
-      <button class="preset-btn" id="btnLoadSlot2">📂 Load 2</button>
-      <button class="preset-btn" id="btnLoadSlot3">📂 Load 3</button>
-    </div>
-
-    <div class="section-tag">Quick Theme Presets</div>
-    <div class="preset-grid">
-      <button class="preset-btn" id="btnPresetMatrix">🟢 Matrix</button>
-      <button class="preset-btn" id="btnPresetChill">🌊 Chill Blue</button>
-      <button class="preset-btn" id="btnPresetSharingan">🔴 Crimson</button>
-      <button class="preset-btn" id="btnPresetSynth">🟣 Synthwave</button>
-      <button class="preset-btn" id="btnPresetGolden">🟡 Amber</button>
-    </div>
-
-    <div class="section-tag">Weather, Beat &amp; Micro-Animations</div>
-    <div class="field-row">
-      <span>💧 Realistic Water Drops</span>
-      <button class="toggle-btn" id="btnToggleDrops">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🌧️ Continuous Rain Burst</span>
-      <button class="toggle-btn" id="btnToggleBurst">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>❄️ Gentle Snowflakes</span>
-      <button class="toggle-btn" id="btnToggleSnow">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🌫️ Drifting Mist Layer</span>
-      <button class="toggle-btn" id="btnToggleMist">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>📊 Bottom Beat Bars</span>
-      <button class="toggle-btn" id="btnToggleBeatBars">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>✨ Micro-Animations</span>
-      <button class="toggle-btn" id="btnToggleMicroAnim">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🎭 Micro-Animation Style</span>
-      <select id="microAnimStyleSelect">
-        <option value="heart">Floating Hearts</option>
-        <option value="pulse">Glowing Pulse Rings</option>
-        <option value="teardrop">Sad Teardrops</option>
-      </select>
-    </div>
-    <div class="field-row">
-      <span>💥 Bass Drop Screen Pulse</span>
-      <button class="toggle-btn" id="btnToggleBassPulse">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>🎤 Bottom Karaoke Strip</span>
-      <button class="toggle-btn" id="btnToggleKaraoke">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>👻 Ghost Lyric Echo</span>
-      <button class="toggle-btn" id="btnToggleGhostEcho">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>✨ Keyword Auto-FX</span>
-      <button class="toggle-btn on" id="btnToggleKeywordFx">ON</button>
-    </div>
-    <div class="field-row">
-      <span>🧭 Depth Parallax Tilt</span>
-      <button class="toggle-btn on" id="btnToggleParallax">ON</button>
-    </div>
-
-    <div class="section-tag">Tempo &amp; Beat Glow</div>
-    <div class="field-row">
-      <span>🤖 Auto Beat &amp; BPM Detect</span>
-      <button class="toggle-btn on" id="btnToggleAutoBeat">ON</button>
-    </div>
-    <div class="field-row">
-      <span>Beat Glow Sync</span>
-      <button class="toggle-btn on" id="btnToggleBeatGlow">ON</button>
-    </div>
-    <div class="field">
+    <!-- TAB 1: MOOD & FX -->
+    <div class="tab-pane active-pane" id="tabMood">
+      <div class="section-tag">Mood &amp; Focus Modes</div>
       <div class="field-row">
-        <span>Manual / Detected BPM</span>
-        <span id="lblBpm">120 BPM (Auto)</span>
+        <span>🎧 Slowed &amp; Reverb (0.84x Tempo)</span>
+        <button class="toggle-btn" id="btnToggleSlowedReverb">OFF</button>
       </div>
       <div class="field-row">
-        <input type="range" id="bpmRange" min="60" max="185" step="1" value="120" />
-        <button id="btnTapTempo">Tap</button>
+        <span>🌧️ Sad Mode (Rain &amp; Tears)</span>
+        <button class="toggle-btn" id="btnToggleSad">OFF</button>
       </div>
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Beat Pulse Strength</span><span id="lblPulse">1.2x</span></div>
-      <input type="range" id="pulseRange" min="0.2" max="2.5" step="0.1" value="1.2" />
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Glow Fade Smoothness</span><span id="lblDecay">0.88</span></div>
-      <input type="range" id="decayRange" min="0.75" max="0.96" step="0.01" value="0.88" />
+      <div class="field-row">
+        <span>🌙 Chill Night Desk Mode</span>
+        <button class="toggle-btn" id="btnToggleChillNight">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>🧘 Zen Mode (Hide UI)</span>
+        <button class="toggle-btn" id="btnToggleZen">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>🎞️ Anime Scene &amp; Vibe Stamp</span>
+        <button class="toggle-btn" id="btnToggleSceneStamp">OFF</button>
+      </div>
+
+      <div class="section-tag">Weather &amp; Micro-Animations</div>
+      <div class="field-row">
+        <span>💧 Realistic Water Drops</span>
+        <button class="toggle-btn" id="btnToggleDrops">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>🌧️ Continuous Rain Burst</span>
+        <button class="toggle-btn" id="btnToggleBurst">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>❄️ Gentle Snowflakes</span>
+        <button class="toggle-btn" id="btnToggleSnow">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>🌫️ Drifting Mist Layer</span>
+        <button class="toggle-btn" id="btnToggleMist">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>✨ Micro-Animations</span>
+        <button class="toggle-btn" id="btnToggleMicroAnim">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>🎭 Micro-Animation Style</span>
+        <select id="microAnimStyleSelect">
+          <option value="heart">Floating Hearts</option>
+          <option value="pulse">Glowing Pulse Rings</option>
+          <option value="teardrop">Sad Teardrops</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <span>💥 Bass Drop Screen Pulse</span>
+        <button class="toggle-btn" id="btnToggleBassPulse">OFF</button>
+      </div>
     </div>
 
-    <div class="section-tag">Colors &amp; Matrix Particles</div>
-    <div class="field-row">
-      <span>Preset Color</span>
-      <select id="themeSelect">
-        <option value="#00ff66">Matrix Green</option>
-        <option value="#00e5ff">Cyber Cyan</option>
-        <option value="#b84dff">Neon Purple</option>
-        <option value="#ffae00">Solar Amber</option>
-        <option value="#ff1e42">Crimson Pulse</option>
-        <option value="#ff5c8a">Sakura Pink</option>
-      </select>
-    </div>
-    <div class="field-row">
-      <span>Custom Glow &amp; BG</span>
-      <div style="display:flex; gap:6px; align-items:center;">
-        <input type="color" id="customColorPicker" value="#00ff66" title="Primary Glow Color" />
-        <input type="color" id="customBgPicker" value="#020503" title="Background Color" />
-        <button id="btnResetBg" title="Reset Background">↺</button>
+    <!-- TAB 2: LYRICS & BEAT -->
+    <div class="tab-pane" id="tabLyrics">
+      <div class="section-tag">Lyrics Display</div>
+      <div class="field-row">
+        <span>💬 Show / Hide Lyrics</span>
+        <button class="toggle-btn on" id="btnToggleLyrics">ON</button>
       </div>
-    </div>
-    <div class="field-row">
-      <span>Auto Match Album Color</span>
-      <button class="toggle-btn" id="btnToggleAutoColor">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>Matrix Rain Characters</span>
-      <select id="glyphSelect">
-        <option value="code">Code Symbols</option>
-        <option value="matrix">Katakana Matrix</option>
-        <option value="binary">Binary (0/1)</option>
-        <option value="dots">Minimal Dots</option>
-        <option value="blocks">Cyber Blocks</option>
-      </select>
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Matrix Text Size</span><span id="lblScale">1.0x</span></div>
-      <input type="range" id="scaleRange" min="0.6" max="1.6" step="0.1" value="1.0" />
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Rain Speed</span><span id="lblSpeed">1.0x</span></div>
-      <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="1.0" />
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Base Glow Intensity</span><span id="lblGlow">10</span></div>
-      <input type="range" id="glowRange" min="0" max="28" step="1" value="10" />
+      <div class="field-row">
+        <span>🎬 Lyric Visual Style</span>
+        <select id="lyricStyleSelect">
+          <optgroup label="Matrix Particle Styles">
+            <option value="matrix_scatter">Matrix: Scatter Burst</option>
+            <option value="matrix_decrypt">Matrix: Cyber Decrypt</option>
+            <option value="matrix_smooth">Matrix: Smooth Morph</option>
+          </optgroup>
+          <optgroup label="10 TikTok &amp; Viral Styles">
+            <option value="tk_neon">1. TikTok Neon Glow</option>
+            <option value="tk_karaoke">2. Viral Karaoke Word Pop</option>
+            <option value="tk_fade">3. Cinematic Fade Up</option>
+            <option value="tk_typewriter">4. Typewriter Clean</option>
+            <option value="tk_wave">5. Wave Bounce Letters</option>
+            <option value="tk_zoom">6. 3D Zoom Impact</option>
+            <option value="tk_glitch">7. Glitch Cut Flash</option>
+            <option value="tk_blur">8. Soft Blur Reveal</option>
+            <option value="tk_subtitle">9. Aesthetic Subtitle Box</option>
+            <option value="tk_float">10. Minimal Dream Float</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field-row">
+        <span>📍 Lyrics Position</span>
+        <select id="lyricPositionSelect">
+          <option value="center">Center</option>
+          <option value="bottom-lg">Bottom Large</option>
+          <option value="bottom-sm">Bottom Compact</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <span>🎤 Bottom Karaoke Strip</span>
+        <button class="toggle-btn" id="btnToggleKaraoke">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>👻 Ghost Lyric Echo</span>
+        <button class="toggle-btn" id="btnToggleGhostEcho">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>✨ Keyword Auto-FX</span>
+        <button class="toggle-btn on" id="btnToggleKeywordFx">ON</button>
+      </div>
+      <div class="field-row">
+        <span>📊 Bottom Beat Bars</span>
+        <button class="toggle-btn" id="btnToggleBeatBars">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>Lyrics Timing Offset</span>
+        <div>
+          <button id="btnSyncMinus">-0.1s</button>
+          <span id="lblOffset" style="margin:0 5px; font-size:11px;">0.0s</span>
+          <button id="btnSyncPlus">+0.1s</button>
+        </div>
+      </div>
+
+      <div class="section-tag">Tempo &amp; Beat Glow</div>
+      <div class="field-row">
+        <span>🤖 Auto Beat &amp; BPM Detect</span>
+        <button class="toggle-btn on" id="btnToggleAutoBeat">ON</button>
+      </div>
+      <div class="field-row">
+        <span>Beat Glow Sync</span>
+        <button class="toggle-btn on" id="btnToggleBeatGlow">ON</button>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <span>Manual / Detected BPM</span>
+          <span id="lblBpm">120 BPM (Auto)</span>
+        </div>
+        <div class="field-row">
+          <input type="range" id="bpmRange" min="60" max="185" step="1" value="120" />
+          <button id="btnTapTempo">Tap</button>
+        </div>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Beat Pulse Strength</span><span id="lblPulse">1.2x</span></div>
+        <input type="range" id="pulseRange" min="0.2" max="2.5" step="0.1" value="1.2" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Glow Fade Smoothness</span><span id="lblDecay">0.88</span></div>
+        <input type="range" id="decayRange" min="0.75" max="0.96" step="0.01" value="0.88" />
+      </div>
     </div>
 
-    <div class="section-tag">Photo / Video Background &amp; Auto-Adapt</div>
-    <div class="field-row">
-      <span>📸 Auto-Adapt Settings to Photo</span>
-      <button class="toggle-btn on" id="btnTogglePhotoAdapt">ON</button>
-    </div>
-    <div class="field-row">
-      <span>Custom Image / Video</span>
-      <div style="display:flex; gap:6px;">
-        <label class="file-btn">🖼️ Upload<input type="file" id="customMediaInput" accept="image/*,video/*" /></label>
-        <button id="btnClearCustomMedia" title="Reset to Spotify Cover">↺</button>
+    <!-- TAB 3: VISUALS & UI -->
+    <div class="tab-pane" id="tabVisuals">
+      <div class="section-tag">Custom Slots (Save / Load)</div>
+      <div class="preset-grid">
+        <button class="preset-btn" id="btnSaveSlot1">💾 Save 1</button>
+        <button class="preset-btn" id="btnSaveSlot2">💾 Save 2</button>
+        <button class="preset-btn" id="btnSaveSlot3">💾 Save 3</button>
+        <button class="preset-btn" id="btnLoadSlot1">📂 Load 1</button>
+        <button class="preset-btn" id="btnLoadSlot2">📂 Load 2</button>
+        <button class="preset-btn" id="btnLoadSlot3">📂 Load 3</button>
       </div>
-    </div>
-    <div class="field-row">
-      <span>Art Display Style</span>
-      <select id="albumLayoutSelect">
-        <option value="fullscreen">Fullscreen Backdrop</option>
-        <option value="compact">Compact Corner Card</option>
-        <option value="both">Backdrop + Corner Card</option>
-      </select>
-    </div>
-    <div class="field-row">
-      <span>Screen Edge Glow</span>
-      <select id="edgeModeSelect">
-        <option value="top">Top Laser Line</option>
-        <option value="progress">Song Progress Line</option>
-        <option value="perimeter">Full Screen Frame</option>
-        <option value="off">Off</option>
-      </select>
-    </div>
-    <div class="field-row">
-      <span>Show Art Backdrop</span>
-      <button class="toggle-btn on" id="btnToggleAlbum">ON</button>
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Art Visibility</span><span id="lblAlbumOpacity">34%</span></div>
-      <input type="range" id="albumOpacityRange" min="0" max="0.95" step="0.02" value="0.34" />
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Art Blur</span><span id="lblAlbumBlur">12px</span></div>
-      <input type="range" id="albumBlurRange" min="0" max="30" step="1" value="12" />
-    </div>
-    <div class="field-row">
-      <span>Ambient Glow</span>
-      <button class="toggle-btn on" id="btnToggleAmbient">ON</button>
-    </div>
-    <div class="field">
-      <div class="field-row"><span>Ambient Brightness</span><span id="lblAmbient">25%</span></div>
-      <input type="range" id="ambientRange" min="0" max="0.85" step="0.05" value="0.25" />
-    </div>
-    <div class="field-row">
-      <span>CRT Scanlines</span>
-      <button class="toggle-btn" id="btnToggleCrt">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>Auto-Hide HUD</span>
-      <button class="toggle-btn" id="btnToggleAutoHide">OFF</button>
-    </div>
-    <div class="field-row">
-      <span>Lyrics Timing Offset</span>
-      <div>
-        <button id="btnSyncMinus">-0.1s</button>
-        <span id="lblOffset" style="margin:0 4px;">0.0s</span>
-        <button id="btnSyncPlus">+0.1s</button>
+
+      <div class="section-tag">Quick Theme Presets</div>
+      <div class="preset-grid">
+        <button class="preset-btn" id="btnPresetMatrix">🟢 Matrix</button>
+        <button class="preset-btn" id="btnPresetChill">🌊 Chill Blue</button>
+        <button class="preset-btn" id="btnPresetSharingan">🔴 Crimson</button>
+        <button class="preset-btn" id="btnPresetSynth">🟣 Synthwave</button>
+        <button class="preset-btn" id="btnPresetGolden">🟡 Amber</button>
+      </div>
+
+      <div class="section-tag">Colors &amp; Matrix Rain</div>
+      <div class="field-row">
+        <span>Preset Accent</span>
+        <select id="themeSelect">
+          <option value="#00ff66">Matrix Green</option>
+          <option value="#00e5ff">Cyber Cyan</option>
+          <option value="#b84dff">Neon Purple</option>
+          <option value="#ffae00">Solar Amber</option>
+          <option value="#ff1e42">Crimson Pulse</option>
+          <option value="#ff5c8a">Sakura Pink</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <span>Custom Glow &amp; BG</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="color" id="customColorPicker" value="#00ff66" title="Primary Glow Color" />
+          <input type="color" id="customBgPicker" value="#050608" title="Background Color" />
+          <button id="btnResetBg" title="Reset Background">↺</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <span>Auto Match Album Color</span>
+        <button class="toggle-btn" id="btnToggleAutoColor">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>Matrix Rain Characters</span>
+        <select id="glyphSelect">
+          <option value="code">Code Symbols</option>
+          <option value="matrix">Katakana Matrix</option>
+          <option value="binary">Binary (0/1)</option>
+          <option value="dots">Minimal Dots</option>
+          <option value="blocks">Cyber Blocks</option>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Matrix Text Size</span><span id="lblScale">1.0x</span></div>
+        <input type="range" id="scaleRange" min="0.6" max="1.6" step="0.1" value="1.0" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Rain Speed</span><span id="lblSpeed">1.0x</span></div>
+        <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="1.0" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Base Glow Intensity</span><span id="lblGlow">10</span></div>
+        <input type="range" id="glowRange" min="0" max="28" step="1" value="10" />
+      </div>
+
+      <div class="section-tag">Photo / Video Backdrop &amp; Edge</div>
+      <div class="field-row">
+        <span>📸 Auto-Adapt to Photo</span>
+        <button class="toggle-btn on" id="btnTogglePhotoAdapt">ON</button>
+      </div>
+      <div class="field-row">
+        <span>Custom Image / Video</span>
+        <div style="display:flex; gap:6px;">
+          <label class="file-btn">🖼️ Upload<input type="file" id="customMediaInput" accept="image/*,video/*" /></label>
+          <button id="btnClearCustomMedia" title="Reset to Spotify Cover">↺</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <span>Art Display Style</span>
+        <select id="albumLayoutSelect">
+          <option value="fullscreen">Fullscreen Backdrop</option>
+          <option value="compact">Compact Corner Card</option>
+          <option value="both">Backdrop + Corner Card</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <span>Screen Edge Glow</span>
+        <select id="edgeModeSelect">
+          <option value="top">Top Laser Line</option>
+          <option value="progress">Song Progress Line</option>
+          <option value="perimeter">Full Screen Frame</option>
+          <option value="off">Off</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <span>Show Art Backdrop</span>
+        <button class="toggle-btn on" id="btnToggleAlbum">ON</button>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Art Visibility</span><span id="lblAlbumOpacity">34%</span></div>
+        <input type="range" id="albumOpacityRange" min="0" max="0.95" step="0.02" value="0.34" />
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Art Blur</span><span id="lblAlbumBlur">14px</span></div>
+        <input type="range" id="albumBlurRange" min="0" max="30" step="1" value="14" />
+      </div>
+      <div class="field-row">
+        <span>Ambient Glow</span>
+        <button class="toggle-btn on" id="btnToggleAmbient">ON</button>
+      </div>
+      <div class="field">
+        <div class="field-row"><span>Ambient Brightness</span><span id="lblAmbient">25%</span></div>
+        <input type="range" id="ambientRange" min="0" max="0.85" step="0.05" value="0.25" />
+      </div>
+      <div class="field-row">
+        <span>🧭 Depth Parallax Tilt</span>
+        <button class="toggle-btn on" id="btnToggleParallax">ON</button>
+      </div>
+      <div class="field-row">
+        <span>CRT Scanlines</span>
+        <button class="toggle-btn" id="btnToggleCrt">OFF</button>
+      </div>
+      <div class="field-row">
+        <span>Auto-Hide HUD</span>
+        <button class="toggle-btn" id="btnToggleAutoHide">OFF</button>
       </div>
     </div>
   </div>
 
-  <div class="status-pill" id="statusBar">Status: Idle (Tip: Type "i love you" on keyboard)</div>
-  <div class="quick-fx-bar">
-    <button class="quick-fx-btn" id="btnQuickBurst" title="Toggle Continuous Rain Burst">🌧️ Burst: OFF</button>
-    <button class="quick-fx-btn" id="btnQuickDrops" title="Toggle Water Drops">💧 Drops: OFF</button>
+  <!-- Floating Apple/Spotify Style Now-Playing Dock -->
+  <div class="now-playing-dock">
+    <div class="dock-main-row">
+      <div class="dock-track-meta">
+        <div class="dock-thumb">
+          <span id="dockThumbFallback">🎧</span>
+          <img id="dockThumbImg" alt="Track Art" />
+        </div>
+        <div class="dock-titles">
+          <div id="trackInfo">v3.0 Studio Ready</div>
+          <div class="dock-sub" id="dockSubInfo">Connect Spotify, load MP3, or run Demo</div>
+        </div>
+      </div>
+      <div class="dock-controls">
+        <button id="btnQuickSlowed" class="quick-toggle" title="Toggle Slowed & Reverb">🎧 Slowed</button>
+        <button id="btnQuickSad" class="quick-toggle" title="Toggle Sad Mode">🌧️ Sad</button>
+        <button id="btnQuickLyrics" class="quick-toggle on" title="Show/Hide Lyrics">💬 Lyrics</button>
+        <button id="btnQuickZen" class="quick-toggle" title="Hide All UI">🧘 Zen</button>
+        <button id="btnQuickBurst" class="quick-toggle" title="Toggle Rain Burst">🌧️ Burst</button>
+        <button id="btnQuickDrops" class="quick-toggle" title="Toggle Water Drops">💧 Drops</button>
+      </div>
+    </div>
+    <div class="dock-progress-track">
+      <div class="dock-progress-fill"></div>
+    </div>
   </div>
 
   <canvas id="canvas"></canvas>
@@ -1112,6 +1286,9 @@
     const sceneStampTopEl = document.getElementById('sceneStampTop');
     const sceneStampSubEl = document.getElementById('sceneStampSub');
     const animeGrainEl = document.getElementById('animeGrainOverlay');
+    const dockThumbImgEl = document.getElementById('dockThumbImg');
+    const dockThumbFallbackEl = document.getElementById('dockThumbFallback');
+    const dockSubInfoEl = document.getElementById('dockSubInfo');
     const audioEl = document.getElementById('localAudio');
     const albumBgEl = document.getElementById('albumArtBg');
     const customVideoBgEl = document.getElementById('customVideoBg');
@@ -1125,12 +1302,12 @@
 
     // Visual & Sync State
     let primaryColor = '#00ff66';
-    let customBgColor = '#020503';
+    let customBgColor = '#050608';
     let autoAlbumColor = false;
     let photoAutoAdaptEnabled = true;
     let lyricsVisible = true;
-    let lyricVisualStyle = 'matrix_scatter'; // matrix_* or tk_*
-    let lyricPosition = 'center'; // 'center' | 'bottom-lg' | 'bottom-sm'
+    let lyricVisualStyle = 'matrix_scatter';
+    let lyricPosition = 'center';
     let edgeMode = 'top';
     let transitionMode = 'scatter';
     let glyphMode = 'code';
@@ -1139,7 +1316,9 @@
     let baseGlow = 10;
     let syncOffset = 0;
 
-    // Emotional, Focus & Unique Modes
+    // Slowed & Reverb + Emotional Modes
+    let slowedReverbEnabled = false;
+    const SLOWED_TEMPO_FACTOR = 0.84;
     let sadMode = false;
     let chillNightMode = false;
     let zenMode = false;
@@ -1149,7 +1328,7 @@
     let mistEnabled = false;
     let beatBarsEnabled = false;
     let microAnimEnabled = false;
-    let microAnimStyle = 'heart'; // 'heart' | 'pulse' | 'teardrop'
+    let microAnimStyle = 'heart';
     let bassPulseEnabled = false;
     let karaokeEnabled = false;
     let ghostEchoEnabled = false;
@@ -1171,10 +1350,10 @@
     let secretKeyBuffer = '';
     let loveAuraUntil = 0;
 
-    // Album Layout & Custom Media Override (Image / Video Loop)
+    // Album Layout & Custom Media Override
     let albumLayout = 'fullscreen';
     let customMediaUrl = '';
-    let customMediaType = ''; // 'image' | 'video' | ''
+    let customMediaType = '';
     let ghostLine = '';
     let ghostAlpha = 0;
     let lastTriggeredKeyword = '';
@@ -1184,7 +1363,7 @@
     let snowflakes = [];
     let lastSnowSpawn = 0;
 
-    // Micro-Animations State (Hearts, Pulse Rings, Teardrops)
+    // Micro-Animations State
     let floatingHearts = [];
     let pulseRings = [];
     let teardropParticles = [];
@@ -1215,10 +1394,15 @@
     let lastBeatStep = -1;
     let tapTimes = [];
 
-    // Web Audio Analyser for Local MP3
+    // Web Audio Analyser & Slowed/Reverb Nodes for Local MP3
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
+    let audioSourceNode = null;
+    let lowpassNode = null;
+    let reverbGainNode = null;
+    let reverbDelayNode = null;
+    let reverbFeedbackNode = null;
 
     let albumEnabled = true;
     let currentAlbumUrl = '';
@@ -1264,6 +1448,65 @@
       return lyricVisualStyle.startsWith('tk_');
     }
 
+    function getEffectiveLyricTime(rawSec) {
+      const scaledSec = slowedReverbEnabled ? rawSec * SLOWED_TEMPO_FACTOR : rawSec;
+      return Math.max(0, scaledSec + syncOffset);
+    }
+
+    function updateDockThumb() {
+      const thumbUrl = customMediaType === 'image' && customMediaUrl ? customMediaUrl : currentAlbumUrl;
+      if (thumbUrl) {
+        dockThumbImgEl.src = thumbUrl;
+        dockThumbImgEl.classList.add('has-img');
+        dockThumbFallbackEl.style.display = 'none';
+      } else {
+        dockThumbImgEl.classList.remove('has-img');
+        dockThumbFallbackEl.style.display = 'inline';
+      }
+    }
+
+    function applyAudioSlowedAndReverb() {
+      audioEl.preservesPitch = false;
+      audioEl.mozPreservesPitch = false;
+      audioEl.webkitPreservesPitch = false;
+      audioEl.playbackRate = slowedReverbEnabled ? SLOWED_TEMPO_FACTOR : 1.0;
+
+      if (audioCtx && lowpassNode && reverbGainNode && reverbFeedbackNode) {
+        const now = audioCtx.currentTime;
+        lowpassNode.frequency.setTargetAtTime(slowedReverbEnabled ? 1850 : 20000, now, 0.08);
+        reverbGainNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.34 : 0.0, now, 0.08);
+        reverbFeedbackNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.42 : 0.0, now, 0.08);
+      }
+    }
+
+    function setSlowedReverbMode(enabled) {
+      slowedReverbEnabled = Boolean(enabled);
+      document.body.classList.toggle('slowed-reverb-mode', slowedReverbEnabled);
+      setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
+      document.getElementById('btnQuickSlowed').classList.toggle('on', slowedReverbEnabled);
+
+      if (slowedReverbEnabled) {
+        if (!sadMode && !chillNightMode) {
+          applyTheme('#a855f7', true);
+          applyCustomBg('#06030d');
+        }
+        rainSpeed = 0.6;
+        document.getElementById('speedRange').value = rainSpeed;
+        document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
+        applyAudioSlowedAndReverb();
+        dockSubInfoEl.textContent = 'Slowed & Reverb ON • 0.84x lyric tempo';
+        setStatus('🎧 Slowed & Reverb ON');
+      } else {
+        if (!sadMode && !chillNightMode) {
+          applyCustomBg('#050608');
+        }
+        applyAudioSlowedAndReverb();
+        dockSubInfoEl.textContent = 'Standard tempo';
+        setStatus('Slowed & Reverb OFF');
+      }
+      updateBpmDisplay(autoBeatEnabled);
+    }
+
     function parseCssColorToRgb(colorStr) {
       const probe = document.createElement('span');
       probe.style.color = colorStr;
@@ -1293,14 +1536,15 @@
     }
 
     function setStatus(msg) {
-      document.getElementById('statusBar').textContent = 'Status: ' + msg;
+      document.getElementById('statusBar').textContent = msg;
     }
 
     function updateBpmDisplay(isAuto = false) {
       const lbl = document.getElementById('lblBpm');
       const slider = document.getElementById('bpmRange');
+      const effectiveBpm = slowedReverbEnabled ? Math.max(50, Math.round(bpm * SLOWED_TEMPO_FACTOR)) : bpm;
       if (slider) slider.value = bpm;
-      if (lbl) lbl.textContent = `${bpm} BPM${isAuto && autoBeatEnabled ? ' (Auto)' : ''}`;
+      if (lbl) lbl.textContent = `${effectiveBpm} BPM${slowedReverbEnabled ? ' (Slowed)' : (isAuto && autoBeatEnabled ? ' (Auto)' : '')}`;
     }
 
     function estimateTempoFromSeed(seedStr) {
@@ -1341,7 +1585,6 @@
     function applyTheme(color, syncSelect = true) {
       primaryColor = color;
       document.documentElement.style.setProperty('--primary', primaryColor);
-      document.documentElement.style.setProperty('--border', `color-mix(in srgb, ${primaryColor} 36%, transparent)`);
       if (/^#[0-9a-fA-F]{6}$/.test(color)) {
         document.getElementById('customColorPicker').value = color;
         if (syncSelect) {
@@ -1372,10 +1615,10 @@
       lyricsVisible = Boolean(visible);
       setToggleUi('btnToggleLyrics', lyricsVisible);
       const qBtn = document.getElementById('btnQuickLyrics');
-      qBtn.classList.toggle('active', lyricsVisible);
-      qBtn.textContent = lyricsVisible ? '💬 Lyrics: ON' : '🙈 Lyrics: OFF';
+      qBtn.classList.toggle('on', lyricsVisible);
+      qBtn.textContent = lyricsVisible ? '💬 Lyrics' : '🙈 Lyrics';
       tiktokStageEl.classList.toggle('hidden-lyrics', !lyricsVisible);
-      setStatus(lyricsVisible ? 'Lyrics Display ON' : 'Lyrics Hidden (Visuals Only)');
+      setStatus(lyricsVisible ? 'Lyrics ON' : 'Lyrics Hidden');
     }
 
     function applyLyricPosition() {
@@ -1472,7 +1715,7 @@
       const sceneNum = String(sceneIdx + 1).padStart(2, '0');
       const vibeLabel = sadMode
         ? 'RAIN & TEARS'
-        : (chillNightMode ? 'LATE NIGHT DESK' : ANIME_SCENES[sceneIdx]);
+        : (slowedReverbEnabled ? 'SLOWED ECHO' : (chillNightMode ? 'LATE NIGHT DESK' : ANIME_SCENES[sceneIdx]));
 
       sceneStampTopEl.textContent = `SCENE ${sceneNum} // ${formatStampClock(currentSec)}`;
       sceneStampSubEl.textContent = vibeLabel;
@@ -1485,13 +1728,13 @@
       animeGrainEl.classList.toggle('active', sceneStampEnabled);
 
       if (sceneStampEnabled) {
-        if (!sadMode && !chillNightMode && primaryColor === '#00ff66') {
+        if (!sadMode && !chillNightMode && !slowedReverbEnabled && primaryColor === '#00ff66') {
           applyTheme('#7dd3fc', false);
         }
         updateSceneStamp(0, performance.now(), true);
-        setStatus('🎞️ Anime Scene & Vibe Stamp ON');
+        setStatus('🎞️ Anime Scene Stamp ON');
       } else {
-        setStatus('Anime Scene & Vibe Stamp OFF');
+        setStatus('Anime Scene Stamp OFF');
       }
     }
 
@@ -1499,7 +1742,7 @@
       sadMode = Boolean(enabled);
       document.body.classList.toggle('sad-mode', sadMode);
       setToggleUi('btnToggleSad', sadMode);
-      document.getElementById('btnQuickSad').classList.toggle('active', sadMode);
+      document.getElementById('btnQuickSad').classList.toggle('on', sadMode);
 
       if (sadMode) {
         applyTheme('#7dd3fc', true);
@@ -1521,12 +1764,11 @@
         document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
         document.getElementById('pulseRange').value = pulseStrength;
         document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
-        document.getElementById('transitionSelect').value = transitionMode;
         document.getElementById('glyphSelect').value = glyphMode;
         for (let i = 0; i < 12; i++) spawnTeardrop();
         setStatus('🌧️ Realistic Sad Mode ON');
       } else {
-        applyCustomBg('#020503');
+        applyCustomBg('#050608');
         setStatus('Sad Mode OFF');
       }
     }
@@ -1543,7 +1785,7 @@
         document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
         setStatus('🌙 Chill Night Desk Mode ON');
       } else {
-        applyCustomBg('#020503');
+        applyCustomBg('#050608');
         setStatus('Chill Night Desk Mode OFF');
       }
     }
@@ -1552,16 +1794,14 @@
       zenMode = Boolean(enabled);
       document.body.classList.toggle('zen-mode', zenMode);
       setToggleUi('btnToggleZen', zenMode);
-      document.getElementById('btnQuickZen').classList.toggle('active', zenMode);
-      setStatus(zenMode ? '🧘 Zen Mode ON (Press Esc to exit)' : 'Zen Mode OFF');
+      document.getElementById('btnQuickZen').classList.toggle('on', zenMode);
+      setStatus(zenMode ? '🧘 Zen Mode ON (Esc to exit)' : 'Zen Mode OFF');
     }
 
     function setDropsState(enabled) {
       dropsEnabled = Boolean(enabled);
       setToggleUi('btnToggleDrops', dropsEnabled);
-      const quickBtn = document.getElementById('btnQuickDrops');
-      quickBtn.classList.toggle('on', dropsEnabled);
-      quickBtn.textContent = dropsEnabled ? '💧 Drops: ON' : '💧 Drops: OFF';
+      document.getElementById('btnQuickDrops').classList.toggle('on', dropsEnabled);
     }
 
     function triggerBurstWave(count = 16) {
@@ -1580,9 +1820,7 @@
     function setBurstState(enabled) {
       burstEnabled = Boolean(enabled);
       setToggleUi('btnToggleBurst', burstEnabled);
-      const quickBtn = document.getElementById('btnQuickBurst');
-      quickBtn.classList.toggle('on', burstEnabled);
-      quickBtn.textContent = burstEnabled ? '🌧️ Burst: ON' : '🌧️ Burst: OFF';
+      document.getElementById('btnQuickBurst').classList.toggle('on', burstEnabled);
       if (burstEnabled) triggerBurstWave(18);
     }
 
@@ -1602,7 +1840,7 @@
       }
       spawnPulseRing(dropCanvas.width * 0.5, dropCanvas.height * 0.5);
       setTimeout(() => spawnPulseRing(dropCanvas.width * 0.5, dropCanvas.height * 0.5), 350);
-      setStatus('💖 "I Love You" Romantic Animation Triggered!');
+      setStatus('💖 "I Love You" Romantic Aura');
     }
 
     function spawnSnowflake() {
@@ -1987,9 +2225,9 @@
             document.getElementById('glowRange').value = baseGlow;
             document.getElementById('lblGlow').textContent = `${baseGlow}`;
 
-            setStatus(`📸 Auto-adapted theme (${hex}) & lighting to your photo`);
+            setStatus(`📸 Adapted theme (${hex}) to photo`);
           } else {
-            setStatus(`Theme matched to art (${hex})`);
+            setStatus(`Theme matched (${hex})`);
           }
         }
       } catch (_) {}
@@ -2053,21 +2291,46 @@
         compactArtImgEl.classList.remove('active');
         compactArtVideoEl.classList.remove('active');
       }
+
+      updateDockThumb();
     }
 
     function setupAudioAnalyser() {
-      if (audioCtx) {
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return;
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        audioSourceNode = audioCtx.createMediaElementSource(audioEl);
+
+        lowpassNode = audioCtx.createBiquadFilter();
+        lowpassNode.type = 'lowpass';
+        lowpassNode.frequency.value = slowedReverbEnabled ? 1850 : 20000;
+
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+
+        reverbDelayNode = audioCtx.createDelay(1.0);
+        reverbDelayNode.delayTime.value = 0.14;
+
+        reverbFeedbackNode = audioCtx.createGain();
+        reverbFeedbackNode.gain.value = slowedReverbEnabled ? 0.42 : 0.0;
+
+        reverbGainNode = audioCtx.createGain();
+        reverbGainNode.gain.value = slowedReverbEnabled ? 0.34 : 0.0;
+
+        audioSourceNode.connect(lowpassNode);
+        lowpassNode.connect(analyser);
+        analyser.connect(audioCtx.destination);
+
+        lowpassNode.connect(reverbDelayNode);
+        reverbDelayNode.connect(reverbFeedbackNode);
+        reverbFeedbackNode.connect(reverbDelayNode);
+        reverbDelayNode.connect(reverbGainNode);
+        reverbGainNode.connect(audioCtx.destination);
+      } else if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
       }
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      audioCtx = new AudioContextClass();
-      const source = audioCtx.createMediaElementSource(audioEl);
-      analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
-      freqData = new Uint8Array(analyser.frequencyBinCount);
-      source.connect(analyser);
-      analyser.connect(audioCtx.destination);
+      applyAudioSlowedAndReverb();
     }
 
     function updateBeatEnergy(now) {
@@ -2109,7 +2372,8 @@
           glowEnergy = Math.max(glowEnergy * glowDecay, combinedEnergy * 0.45);
         }
       } else {
-        const beatMs = 60000 / bpm;
+        const activeBpm = slowedReverbEnabled ? Math.max(50, bpm * SLOWED_TEMPO_FACTOR) : bpm;
+        const beatMs = 60000 / activeBpm;
         const elapsedMs = isSpotifyPlaying
           ? (spProgressMs + (performance.now() - spLastFetchTime) + syncOffset * 1000)
           : now;
@@ -2153,8 +2417,8 @@
       canvas.height = window.innerHeight;
       dropCanvas.width = window.innerWidth;
       dropCanvas.height = window.innerHeight;
-      beatBarsCanvas.width = beatBarsWrapEl.clientWidth || 560;
-      beatBarsCanvas.height = beatBarsWrapEl.clientHeight || 68;
+      beatBarsCanvas.width = beatBarsWrapEl.clientWidth || 520;
+      beatBarsCanvas.height = beatBarsWrapEl.clientHeight || 54;
       columns = Math.floor(canvas.width / fontSize);
       drops = Array(columns).fill(1).map(() => Math.random() * -50);
       buildTextTargets(currentLine, true);
@@ -2180,7 +2444,7 @@
       const maxWidth = off.width * (isCompactBottom ? 0.72 : 0.82);
       const baseFontPx = Math.min(72, Math.floor(off.width / 12)) * textScale;
       const size = isCompactBottom ? Math.max(18, baseFontPx * 0.44) : (lyricPosition === 'bottom-lg' ? baseFontPx * 0.78 : baseFontPx);
-      octx.font = `bold ${size}px Consolas, monospace`;
+      octx.font = `700 ${size}px 'Inter', 'Segoe UI', system-ui, sans-serif`;
 
       const words = cleanText.split(' ');
       const lines = [];
@@ -2202,8 +2466,8 @@
       const lineHeight = size * 1.25;
 
       let centerY = off.height / 2;
-      if (lyricPosition === 'bottom-lg') centerY = off.height * 0.76;
-      else if (lyricPosition === 'bottom-sm') centerY = off.height * 0.85;
+      if (lyricPosition === 'bottom-lg') centerY = off.height * 0.72;
+      else if (lyricPosition === 'bottom-sm') centerY = off.height * 0.80;
 
       const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
 
@@ -2273,26 +2537,26 @@
           const match = list.find(item => item.syncedLyrics) || list[0];
           if (match.syncedLyrics) {
             lyrics = parseLRC(match.syncedLyrics);
-            setStatus(`Synced ${lyrics.length} lines for "${trackName}"`);
+            setStatus(`Synced ${lyrics.length} lines`);
             return;
           } else if (match.plainLyrics) {
             const plain = match.plainLyrics.split('\n').filter(Boolean);
             const step = durationSec > 0 ? durationSec / plain.length : 4;
             lyrics = plain.map((t, i) => ({ time: i * step, text: t }));
-            setStatus(`Loaded estimated timing for "${trackName}"`);
+            setStatus(`Estimated timing loaded`);
             return;
           }
         }
-        setStatus(`No LRC found — Kinetic Title Mode active`);
+        setStatus(`Kinetic Title Mode`);
         lyrics = [{ time: 0, text: `${trackName} - ${artistName}` }];
       } catch (_) {
-        setStatus(`Lyrics lookup offline — Kinetic Title Mode`);
+        setStatus(`Offline — Kinetic Title Mode`);
         lyrics = [{ time: 0, text: `${trackName}` }];
       }
     }
 
-    function syncLyricByTime(sec) {
-      const t = sec + syncOffset;
+    function syncLyricByTime(rawSec) {
+      const t = getEffectiveLyricTime(rawSec);
       if (!lyrics.length) return;
       let activeIdx = 0;
       for (let i = 0; i < lyrics.length; i++) {
@@ -2386,10 +2650,10 @@
           window.history.replaceState({}, document.title, REDIRECT_URI);
           startSpotifyPolling();
         } else {
-          setStatus('Spotify Auth Error: ' + (data.error_description || data.error));
+          setStatus('Spotify Auth Error');
         }
       } catch (_) {
-        setStatus('Spotify Auth network error');
+        setStatus('Spotify network error');
       }
     }
 
@@ -2403,11 +2667,11 @@
           spotifyToken = '';
           localStorage.removeItem('sp_access_token');
           if (spotifyPollInterval) clearInterval(spotifyPollInterval);
-          setStatus('Spotify token expired — Click Connect Spotify again');
+          setStatus('Spotify session expired');
           return;
         }
         if (res.status === 204) {
-          setStatus('Spotify connected — Play any song in Spotify app');
+          setStatus('Spotify connected — Play a track');
           return;
         }
         const data = await res.json();
@@ -2437,7 +2701,8 @@
             extractDominantColorFromImage(currentAlbumUrl, false);
           }
 
-          document.getElementById('trackInfo').textContent = `🟢 ${trackName} — ${artistName}`;
+          document.getElementById('trackInfo').textContent = trackName;
+          dockSubInfoEl.textContent = `${artistName} • Spotify Live`;
           if (data.item.id !== lastTrackId) {
             lastTrackId = data.item.id;
             beatIntervals = [];
@@ -2447,7 +2712,7 @@
           }
         }
       } catch (_) {
-        setStatus('Spotify poll error — retrying...');
+        setStatus('Retrying Spotify sync...');
       }
     }
 
@@ -2477,8 +2742,9 @@
       lastBeatPeakTime = 0;
       estimateTempoFromSeed('DEMO_BEAT_V3');
       buildTextTargets(currentLine, false);
-      document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
-      setStatus(`Demo Mode Running @ ${bpm} BPM`);
+      document.getElementById('trackInfo').textContent = 'Demo Beat Loop';
+      dockSubInfoEl.textContent = `${bpm} BPM • Studio Demo`;
+      setStatus(`Demo Running @ ${bpm} BPM`);
     }
 
     // ---------------- CUSTOM PRESETS (SLOTS 1–3) ----------------
@@ -2511,6 +2777,7 @@
         autoBeatEnabled,
         sadMode,
         chillNightMode,
+        slowedReverbEnabled,
         sceneStampEnabled
       };
     }
@@ -2518,7 +2785,7 @@
     function applySettingsSnapshot(s, label = 'Custom Slot') {
       if (!s) return;
       applyTheme(s.primaryColor || '#00ff66', true);
-      applyCustomBg(s.customBgColor || '#020503');
+      applyCustomBg(s.customBgColor || '#050608');
       rainSpeed = s.rainSpeed ?? 1.0;
       pulseStrength = s.pulseStrength ?? 1.2;
       textScale = s.textScale ?? 1.0;
@@ -2545,10 +2812,14 @@
       autoBeatEnabled = s.autoBeatEnabled !== undefined ? Boolean(s.autoBeatEnabled) : true;
       sadMode = Boolean(s.sadMode);
       chillNightMode = Boolean(s.chillNightMode);
+      slowedReverbEnabled = Boolean(s.slowedReverbEnabled);
       sceneStampEnabled = Boolean(s.sceneStampEnabled);
 
       document.body.classList.toggle('sad-mode', sadMode);
       document.body.classList.toggle('chill-night-mode', chillNightMode);
+      document.body.classList.toggle('slowed-reverb-mode', slowedReverbEnabled);
+      document.getElementById('btnQuickSlowed').classList.toggle('on', slowedReverbEnabled);
+      document.getElementById('btnQuickSad').classList.toggle('on', sadMode);
       sceneStampEl.classList.toggle('active', sceneStampEnabled);
       animeGrainEl.classList.toggle('active', sceneStampEnabled);
 
@@ -2563,6 +2834,7 @@
       setToggleUi('btnToggleAutoBeat', autoBeatEnabled);
       setToggleUi('btnToggleSad', sadMode);
       setToggleUi('btnToggleChillNight', chillNightMode);
+      setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
       setToggleUi('btnToggleSceneStamp', sceneStampEnabled);
 
       document.getElementById('speedRange').value = rainSpeed;
@@ -2581,6 +2853,7 @@
       document.getElementById('microAnimStyleSelect').value = microAnimStyle;
       updateBpmDisplay(autoBeatEnabled);
 
+      applyAudioSlowedAndReverb();
       applyLyricPosition();
       applyEdgeMode();
       applyAlbumArt();
@@ -2596,11 +2869,11 @@
 
       saveBtn.addEventListener('click', () => {
         localStorage.setItem(key, JSON.stringify(captureSettingsSnapshot()));
-        setStatus(`Saved settings to Slot ${slotNum}`);
+        setStatus(`Saved Slot ${slotNum}`);
       });
       loadBtn.addEventListener('click', () => {
         const raw = localStorage.getItem(key);
-        if (!raw) return setStatus(`Slot ${slotNum} is empty`);
+        if (!raw) return setStatus(`Slot ${slotNum} empty`);
         applySettingsSnapshot(JSON.parse(raw), `Slot ${slotNum}`);
       });
     }
@@ -2647,12 +2920,12 @@
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const hasVisualBg = albumEnabled && (Boolean(currentAlbumUrl) || Boolean(customMediaUrl));
-      ctx.fillStyle = hasVisualBg ? 'rgba(2, 5, 3, 0.22)' : 'rgba(2, 5, 3, 0.42)';
+      ctx.fillStyle = hasVisualBg ? 'rgba(5, 6, 8, 0.22)' : 'rgba(5, 6, 8, 0.42)';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (lyricsVisible && ghostEchoEnabled && ghostLine && ghostAlpha > 0.01) {
         ctx.save();
-        ctx.font = 'italic 20px Consolas, monospace';
+        ctx.font = 'italic 20px Inter, system-ui, sans-serif';
         ctx.fillStyle = primaryColor;
         ctx.globalAlpha = ghostAlpha;
         ctx.textAlign = 'center';
@@ -2705,7 +2978,7 @@
             ctx.fillText(randomGlyph(), drawX, drawY);
             ctx.globalAlpha = 1;
           } else {
-            ctx.fillStyle = sadMode ? '#e0f2fe' : '#eafff2';
+            ctx.fillStyle = sadMode ? '#e0f2fe' : '#f4f6fa';
             ctx.fillText(p.char, drawX, drawY);
           }
         }
@@ -2713,11 +2986,11 @@
         ctx.shadowBlur = 0;
 
         if (nextLine && lyricPosition === 'center') {
-          ctx.font = '13px Consolas, monospace';
+          ctx.font = '12px Inter, system-ui, sans-serif';
           ctx.fillStyle = primaryColor;
           ctx.globalAlpha = 0.65;
           ctx.textAlign = 'center';
-          const nextY = Math.min(canvas.height - 62, canvas.height * 0.82);
+          const nextY = Math.min(canvas.height - 96, canvas.height * 0.76);
           ctx.fillText(`NEXT: ${nextLine}`, canvas.width / 2, nextY);
           ctx.globalAlpha = 1;
         }
@@ -2729,7 +3002,17 @@
       requestAnimationFrame(animate);
     }
 
-    // ---------------- UI EVENTS ----------------
+    // ---------------- DRAWER TABS & UI EVENTS ----------------
+    document.querySelectorAll('.drawer-tab').forEach(tabBtn => {
+      tabBtn.addEventListener('click', () => {
+        document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active-tab'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active-pane'));
+        tabBtn.classList.add('active-tab');
+        const targetId = tabBtn.getAttribute('data-tab');
+        document.getElementById(targetId).classList.add('active-pane');
+      });
+    });
+
     document.getElementById('btnSpotifyPanel').addEventListener('click', () => {
       document.getElementById('spotifyDrawer').classList.toggle('open');
       document.getElementById('customDrawer').classList.remove('open');
@@ -2740,10 +3023,12 @@
       document.getElementById('spotifyDrawer').classList.remove('open');
     });
 
+    document.getElementById('btnQuickSlowed').addEventListener('click', () => setSlowedReverbMode(!slowedReverbEnabled));
     document.getElementById('btnQuickSad').addEventListener('click', () => setSadMode(!sadMode));
     document.getElementById('btnQuickLyrics').addEventListener('click', () => setLyricsVisibility(!lyricsVisible));
     document.getElementById('btnQuickZen').addEventListener('click', () => setZenMode(!zenMode));
 
+    document.getElementById('btnToggleSlowedReverb').addEventListener('click', () => setSlowedReverbMode(!slowedReverbEnabled));
     document.getElementById('btnToggleSad').addEventListener('click', () => setSadMode(!sadMode));
     document.getElementById('btnToggleChillNight').addEventListener('click', () => setChillNightMode(!chillNightMode));
     document.getElementById('btnToggleZen').addEventListener('click', () => setZenMode(!zenMode));
@@ -2756,13 +3041,13 @@
       else if (lyricVisualStyle === 'matrix_smooth') transitionMode = 'smooth';
       else if (lyricVisualStyle === 'matrix_scatter') transitionMode = 'scatter';
       buildTextTargets(currentLine, false);
-      setStatus(`Lyric style: ${e.target.options[e.target.selectedIndex].text}`);
+      setStatus(`Style: ${e.target.options[e.target.selectedIndex].text}`);
     });
 
     document.getElementById('lyricPositionSelect').addEventListener('change', (e) => {
       lyricPosition = e.target.value;
       applyLyricPosition();
-      setStatus(`Lyrics position: ${e.target.options[e.target.selectedIndex].text}`);
+      setStatus(`Position: ${e.target.options[e.target.selectedIndex].text}`);
     });
 
     document.getElementById('btnTogglePhotoAdapt').addEventListener('click', () => {
@@ -2780,7 +3065,7 @@
 
     document.getElementById('btnCopyUri').addEventListener('click', () => {
       navigator.clipboard?.writeText(REDIRECT_URI);
-      setStatus('Redirect URI copied to clipboard');
+      setStatus('Redirect URI copied');
     });
 
     document.getElementById('btnConnectSpotify').addEventListener('click', startSpotifyLogin);
@@ -2802,10 +3087,12 @@
       lastBeatPeakTime = 0;
       const url = URL.createObjectURL(file);
       audioEl.src = url;
+      applyAudioSlowedAndReverb();
       audioEl.play();
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
       estimateTempoFromSeed(cleanName);
-      document.getElementById('trackInfo').textContent = `🎵 ${cleanName}`;
+      document.getElementById('trackInfo').textContent = cleanName;
+      dockSubInfoEl.textContent = slowedReverbEnabled ? 'Local MP3 • Slowed & Reverb' : 'Local MP3';
       await fetchSyncedLyrics(cleanName, '');
     });
 
@@ -2831,7 +3118,7 @@
       customMediaUrl = '';
       customMediaType = '';
       applyAlbumArt();
-      setStatus('Reset to Spotify / default album art');
+      setStatus('Reset backdrop');
     });
 
     document.getElementById('albumLayoutSelect').addEventListener('change', (e) => {
@@ -2887,32 +3174,32 @@
     document.getElementById('microAnimStyleSelect').addEventListener('change', (e) => {
       microAnimStyle = e.target.value;
       if (microAnimEnabled) triggerMicroAnimation(microAnimStyle);
-      setStatus(`Micro-animation style: ${microAnimStyle}`);
+      setStatus(`Micro style: ${microAnimStyle}`);
     });
 
     document.getElementById('btnToggleBassPulse').addEventListener('click', () => {
       bassPulseEnabled = !bassPulseEnabled;
       setToggleUi('btnToggleBassPulse', bassPulseEnabled);
-      setStatus(`Bass Drop Pulse ${bassPulseEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Bass Pulse ${bassPulseEnabled ? 'ON' : 'OFF'}`);
     });
 
     document.getElementById('btnToggleKaraoke').addEventListener('click', () => {
       karaokeEnabled = !karaokeEnabled;
       setToggleUi('btnToggleKaraoke', karaokeEnabled);
       karaokeBarEl.classList.toggle('active', karaokeEnabled);
-      setStatus(`Bottom Karaoke Strip ${karaokeEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Karaoke Strip ${karaokeEnabled ? 'ON' : 'OFF'}`);
     });
 
     document.getElementById('btnToggleGhostEcho').addEventListener('click', () => {
       ghostEchoEnabled = !ghostEchoEnabled;
       setToggleUi('btnToggleGhostEcho', ghostEchoEnabled);
-      setStatus(`Ghost Memory Echo ${ghostEchoEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Ghost Echo ${ghostEchoEnabled ? 'ON' : 'OFF'}`);
     });
 
     document.getElementById('btnToggleKeywordFx').addEventListener('click', () => {
       keywordFxEnabled = !keywordFxEnabled;
       setToggleUi('btnToggleKeywordFx', keywordFxEnabled);
-      setStatus(`Keyword Triggers ${keywordFxEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Keyword FX ${keywordFxEnabled ? 'ON' : 'OFF'}`);
     });
 
     document.getElementById('btnToggleParallax').addEventListener('click', () => {
@@ -2922,19 +3209,23 @@
         pointerNormX = 0;
         pointerNormY = 0;
       }
-      setStatus(`Depth Parallax ${parallaxEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Parallax ${parallaxEnabled ? 'ON' : 'OFF'}`);
     });
 
     // Presets
     function applyPreset(name) {
       sadMode = false;
       chillNightMode = false;
+      slowedReverbEnabled = false;
       setMistState(false);
-      document.body.classList.remove('sad-mode', 'chill-night-mode');
+      document.body.classList.remove('sad-mode', 'chill-night-mode', 'slowed-reverb-mode');
       setToggleUi('btnToggleSad', false);
       setToggleUi('btnToggleChillNight', false);
-      document.getElementById('btnQuickSad').classList.remove('active');
-      applyCustomBg('#020503');
+      setToggleUi('btnToggleSlowedReverb', false);
+      document.getElementById('btnQuickSad').classList.remove('on');
+      document.getElementById('btnQuickSlowed').classList.remove('on');
+      applyCustomBg('#050608');
+      applyAudioSlowedAndReverb();
 
       if (name === 'matrix') {
         applyTheme('#00ff66');
@@ -2981,9 +3272,10 @@
       document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
       document.getElementById('glyphSelect').value = glyphMode;
       document.getElementById('edgeModeSelect').value = edgeMode;
+      updateBpmDisplay(autoBeatEnabled);
       applyEdgeMode();
       buildTextTargets(currentLine, false);
-      setStatus(`Preset applied: ${name}`);
+      setStatus(`Preset: ${name}`);
     }
 
     document.getElementById('btnPresetMatrix').addEventListener('click', () => applyPreset('matrix'));
@@ -3000,7 +3292,7 @@
       e.target.classList.toggle('on', autoBeatEnabled);
       e.target.textContent = autoBeatEnabled ? 'ON' : 'OFF';
       updateBpmDisplay(autoBeatEnabled);
-      setStatus(`Auto Beat Detection ${autoBeatEnabled ? 'ON' : 'OFF'}`);
+      setStatus(`Auto Beat ${autoBeatEnabled ? 'ON' : 'OFF'}`);
     });
 
     document.getElementById('btnToggleBeatGlow').addEventListener('click', (e) => {
@@ -3014,7 +3306,7 @@
       autoBeatEnabled = false;
       setToggleUi('btnToggleAutoBeat', false);
       updateBpmDisplay(false);
-      if (mode === 'demo') document.getElementById('trackInfo').textContent = `▶ Demo Beat (${bpm} BPM)`;
+      if (mode === 'demo') dockSubInfoEl.textContent = `${bpm} BPM • Studio Demo`;
     });
 
     document.getElementById('btnTapTempo').addEventListener('click', () => {
@@ -3029,7 +3321,7 @@
         autoBeatEnabled = false;
         setToggleUi('btnToggleAutoBeat', false);
         updateBpmDisplay(false);
-        setStatus(`Tap Tempo set to ${bpm} BPM`);
+        setStatus(`Tap Tempo: ${bpm} BPM`);
       }
     });
 
@@ -3047,7 +3339,7 @@
     document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value, false));
     document.getElementById('customColorPicker').addEventListener('input', (e) => applyTheme(e.target.value, true));
     document.getElementById('customBgPicker').addEventListener('input', (e) => applyCustomBg(e.target.value));
-    document.getElementById('btnResetBg').addEventListener('click', () => applyCustomBg('#020503'));
+    document.getElementById('btnResetBg').addEventListener('click', () => applyCustomBg('#050608'));
 
     document.getElementById('btnToggleAutoColor').addEventListener('click', (e) => {
       autoAlbumColor = !autoAlbumColor;
