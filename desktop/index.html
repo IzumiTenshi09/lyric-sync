@@ -6,10 +6,11 @@
   <meta name="theme-color" content="#00ff66" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Matrix Lyrics Sync v3.0 — Studio UI</title>
+  <title>Matrix Lyrics Sync v3.2 — Mood & Studio UI</title>
   <style>
     :root {
       --primary: #00ff66;
+      --secondary: #38bdf8;
       --bg: #050608;
       --surface: rgba(13, 16, 22, 0.72);
       --surface-elevated: rgba(18, 22, 30, 0.88);
@@ -35,7 +36,7 @@
       height: 100vh;
       width: 100vw;
       user-select: none;
-      transition: background 0.5s ease, color 0.35s ease;
+      transition: background 0.55s ease, color 0.35s ease;
     }
 
     /* Realistic Sad Mode Atmosphere */
@@ -57,12 +58,11 @@
     }
 
     body.chill-night-mode {
-      filter: sepia(0.18) contrast(1.02) brightness(0.95);
+      filter: sepia(0.16) contrast(1.02) brightness(0.96);
     }
 
-    /* Slowed & Reverb Mood Tint */
     body.slowed-reverb-mode {
-      filter: saturate(1.12) contrast(1.04) brightness(0.92);
+      filter: saturate(1.1) contrast(1.03) brightness(0.94);
     }
 
     /* Bass Drop Pulse */
@@ -127,15 +127,13 @@
     #ambientGlow {
       position: fixed;
       inset: 0;
-      background: radial-gradient(
-        circle at center,
-        color-mix(in srgb, var(--primary) 26%, transparent) 0%,
-        transparent 72%
-      );
+      background:
+        radial-gradient(circle at 25% 75%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 65%),
+        radial-gradient(circle at 78% 28%, color-mix(in srgb, var(--secondary) 18%, transparent), transparent 65%);
       opacity: var(--ambient-opacity);
       pointer-events: none;
       z-index: 1;
-      transition: opacity 0.1s linear;
+      transition: opacity 0.1s linear, background 0.6s ease;
     }
 
     /* Sad Mode Drifting Mist Layer */
@@ -608,7 +606,7 @@
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(94vw, 860px);
+      width: min(94vw, 880px);
       z-index: 14;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -701,7 +699,7 @@
       position: fixed;
       top: 64px;
       right: 20px;
-      width: 368px;
+      width: 374px;
       max-width: calc(100vw - 40px);
       max-height: calc(100vh - 110px);
       overflow-y: auto;
@@ -904,7 +902,7 @@
   <div class="hud-top">
     <div class="brand-status-pill">
       <span class="live-dot"></span>
-      <span id="statusBar">Ready — Tip: Type "i love you"</span>
+      <span id="statusBar">Ready — Auto Mood &amp; Studio Active</span>
     </div>
     <div class="action-group">
       <button id="btnSpotifyPanel">🟢 Spotify</button>
@@ -938,7 +936,7 @@
     <div class="hint">
       1. Copy the Redirect URI above and save it in your Spotify Developer Dashboard.<br/>
       2. Paste your Client ID and click <b>Connect Spotify</b>.<br/>
-      3. Play any song on Spotify (Phone/PC) — lyrics, beat glow &amp; album cover sync automatically!
+      3. Play any song on Spotify — lyrics, auto mood, bokeh/petals &amp; album cover sync automatically!
     </div>
   </div>
 
@@ -957,9 +955,28 @@
 
     <!-- TAB 1: MOOD & FX -->
     <div class="tab-pane active-pane" id="tabMood">
-      <div class="section-tag">Mood &amp; Focus Modes</div>
+      <div class="section-tag">Smart Mood Engine</div>
       <div class="field-row">
-        <span>🎧 Slowed &amp; Reverb (0.84x Tempo)</span>
+        <span>✨ Auto Song Mood</span>
+        <button class="toggle-btn on" id="btnToggleAutoMood">ON</button>
+      </div>
+      <div class="field-row">
+        <span>🎭 Mood Profile</span>
+        <select id="moodProfileSelect">
+          <option value="auto">Auto (Song &amp; Lyrics)</option>
+          <option value="melancholic">Melancholic / Sad</option>
+          <option value="romantic">Romantic / Petals</option>
+          <option value="chill">Chill Night / Bokeh</option>
+          <option value="energetic">High Energy / Neon</option>
+        </select>
+      </div>
+      <div class="hint" id="moodStatusHint">
+        Auto Mood matches colors, bokeh/petals, rain &amp; lyric style to the song — you can override any setting manually anytime.
+      </div>
+
+      <div class="section-tag">Mood &amp; Tempo Modes</div>
+      <div class="field-row">
+        <span>🎧 Slowed &amp; Reverb (0.90x Tempo)</span>
         <button class="toggle-btn" id="btnToggleSlowedReverb">OFF</button>
       </div>
       <div class="field-row">
@@ -979,7 +996,15 @@
         <button class="toggle-btn" id="btnToggleSceneStamp">OFF</button>
       </div>
 
-      <div class="section-tag">Weather &amp; Micro-Animations</div>
+      <div class="section-tag">Bokeh, Petals, Weather &amp; FX</div>
+      <div class="field-row">
+        <span>🫧 Warm Bokeh Orbs</span>
+        <button class="toggle-btn on" id="btnToggleBokeh">ON</button>
+      </div>
+      <div class="field-row">
+        <span>🌸 Drifting Petals</span>
+        <button class="toggle-btn" id="btnTogglePetals">OFF</button>
+      </div>
       <div class="field-row">
         <span>💧 Realistic Water Drops</span>
         <button class="toggle-btn" id="btnToggleDrops">OFF</button>
@@ -1246,16 +1271,16 @@
           <img id="dockThumbImg" alt="Track Art" />
         </div>
         <div class="dock-titles">
-          <div id="trackInfo">v3.0 Studio Ready</div>
-          <div class="dock-sub" id="dockSubInfo">Connect Spotify, load MP3, or run Demo</div>
+          <div id="trackInfo">v3.2 Studio Ready</div>
+          <div class="dock-sub" id="dockSubInfo">Auto Mood ON • Connect Spotify, load MP3, or run Demo</div>
         </div>
       </div>
       <div class="dock-controls">
+        <button id="btnQuickAutoMood" class="quick-toggle on" title="Toggle Auto Song Mood">✨ Auto Mood</button>
         <button id="btnQuickSlowed" class="quick-toggle" title="Toggle Slowed & Reverb">🎧 Slowed</button>
         <button id="btnQuickSad" class="quick-toggle" title="Toggle Sad Mode">🌧️ Sad</button>
         <button id="btnQuickLyrics" class="quick-toggle on" title="Show/Hide Lyrics">💬 Lyrics</button>
         <button id="btnQuickZen" class="quick-toggle" title="Hide All UI">🧘 Zen</button>
-        <button id="btnQuickBurst" class="quick-toggle" title="Toggle Rain Burst">🌧️ Burst</button>
         <button id="btnQuickDrops" class="quick-toggle" title="Toggle Water Drops">💧 Drops</button>
       </div>
     </div>
@@ -1289,6 +1314,7 @@
     const dockThumbImgEl = document.getElementById('dockThumbImg');
     const dockThumbFallbackEl = document.getElementById('dockThumbFallback');
     const dockSubInfoEl = document.getElementById('dockSubInfo');
+    const moodStatusHintEl = document.getElementById('moodStatusHint');
     const audioEl = document.getElementById('localAudio');
     const albumBgEl = document.getElementById('albumArtBg');
     const customVideoBgEl = document.getElementById('customVideoBg');
@@ -1302,23 +1328,38 @@
 
     // Visual & Sync State
     let primaryColor = '#00ff66';
+    let secondaryColor = '#38bdf8';
     let customBgColor = '#050608';
     let autoAlbumColor = false;
     let photoAutoAdaptEnabled = true;
     let lyricsVisible = true;
-    let lyricVisualStyle = 'matrix_scatter';
+    let lyricVisualStyle = 'tk_fade';
     let lyricPosition = 'center';
     let edgeMode = 'top';
     let transitionMode = 'scatter';
-    let glyphMode = 'code';
+    let glyphMode = 'dots';
     let textScale = 1.0;
-    let rainSpeed = 1.0;
+    let rainSpeed = 0.7;
     let baseGlow = 10;
     let syncOffset = 0;
 
-    // Slowed & Reverb + Emotional Modes
+    // Smart Auto Song Mood State
+    let autoMoodEnabled = true;
+    let selectedMoodProfile = 'auto';
+    let activeDetectedMood = 'chill';
+    let lastMoodSignature = '';
+
+    // Bokeh & Petals Layers
+    let bokehEnabled = true;
+    let petalsEnabled = false;
+    let bokehOrbs = [];
+    let petalsList = [];
+    let lastBokehSpawn = 0;
+    let lastPetalSpawn = 0;
+
+    // Slowed & Reverb (tuned to 0.90x so it feels natural, not overly dragged)
     let slowedReverbEnabled = false;
-    const SLOWED_TEMPO_FACTOR = 0.84;
+    const SLOWED_TEMPO_FACTOR = 0.90;
     let sadMode = false;
     let chillNightMode = false;
     let zenMode = false;
@@ -1337,9 +1378,9 @@
 
     const ANIME_SCENES = [
       'QUIET RAIN',
-      'NEON ECHO',
+      'WARM BOKEH',
       'MIDNIGHT DRIFT',
-      'SOFT MEMORY',
+      'SOFT PETALS',
       'SOLO HORIZON',
       'VELVET PULSE'
     ];
@@ -1377,14 +1418,14 @@
     let waterSplashes = [];
     let lastDropSpawn = 0;
     let lastBurstWave = 0;
-    let syncedDropRgb = { r: 0, g: 255, b: 102 };
-    let syncedHighlightRgb = { r: 220, g: 255, b: 235 };
+    let syncedDropRgb = { r: 56, g: 189, b: 248 };
+    let syncedHighlightRgb = { r: 210, g: 242, b: 255 };
 
     // Tempo, Auto Beat Detector & Beat Glow State
     let beatGlowEnabled = true;
     let autoBeatEnabled = true;
-    let bpm = 120;
-    let pulseStrength = 1.2;
+    let bpm = 112;
+    let pulseStrength = 1.1;
     let glowDecay = 0.88;
     let glowEnergy = 0;
     let prevBassAvg = 0;
@@ -1394,7 +1435,7 @@
     let lastBeatStep = -1;
     let tapTimes = [];
 
-    // Web Audio Analyser & Slowed/Reverb Nodes for Local MP3
+    // Web Audio Analyser & Tuned Slowed/Reverb Nodes for Local MP3
     let audioCtx = null;
     let analyser = null;
     let freqData = null;
@@ -1407,7 +1448,7 @@
     let albumEnabled = true;
     let currentAlbumUrl = '';
     let ambientEnabled = true;
-    let ambientIntensity = 0.25;
+    let ambientIntensity = 0.28;
     let crtEnabled = false;
     let autoHideHud = false;
     let hudHideTimer = null;
@@ -1473,9 +1514,10 @@
 
       if (audioCtx && lowpassNode && reverbGainNode && reverbFeedbackNode) {
         const now = audioCtx.currentTime;
-        lowpassNode.frequency.setTargetAtTime(slowedReverbEnabled ? 1850 : 20000, now, 0.08);
-        reverbGainNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.34 : 0.0, now, 0.08);
-        reverbFeedbackNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.42 : 0.0, now, 0.08);
+        // Warmer cutoff (2650Hz) & gentle reverb so tracks don't sound muffled or dragged
+        lowpassNode.frequency.setTargetAtTime(slowedReverbEnabled ? 2650 : 20000, now, 0.08);
+        reverbGainNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.24 : 0.0, now, 0.08);
+        reverbFeedbackNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.30 : 0.0, now, 0.08);
       }
     }
 
@@ -1485,26 +1527,177 @@
       setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
       document.getElementById('btnQuickSlowed').classList.toggle('on', slowedReverbEnabled);
 
+      applyAudioSlowedAndReverb();
+
       if (slowedReverbEnabled) {
-        if (!sadMode && !chillNightMode) {
-          applyTheme('#a855f7', true);
-          applyCustomBg('#06030d');
-        }
-        rainSpeed = 0.6;
+        rainSpeed = Math.min(rainSpeed, 0.65);
         document.getElementById('speedRange').value = rainSpeed;
         document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-        applyAudioSlowedAndReverb();
-        dockSubInfoEl.textContent = 'Slowed & Reverb ON • 0.84x lyric tempo';
-        setStatus('🎧 Slowed & Reverb ON');
-      } else {
-        if (!sadMode && !chillNightMode) {
-          applyCustomBg('#050608');
+        if (mode === 'spotify') {
+          dockSubInfoEl.textContent = 'Slowed ON • Spotify visual + 0.90x lyric tempo (Spotify app audio stays 1.0x)';
+          setStatus('🎧 Spotify Visual + Lyric Slowed (0.90x)');
+        } else {
+          dockSubInfoEl.textContent = 'Slowed & Reverb ON • 0.90x natural tempo';
+          setStatus('🎧 Slowed & Reverb ON (0.90x)');
         }
-        applyAudioSlowedAndReverb();
-        dockSubInfoEl.textContent = 'Standard tempo';
+      } else {
+        dockSubInfoEl.textContent = `Mood: ${activeDetectedMood.toUpperCase()} • Ready`;
         setStatus('Slowed & Reverb OFF');
       }
       updateBpmDisplay(autoBeatEnabled);
+    }
+
+    // ---------------- AUTO SONG MOOD ENGINE ----------------
+    function classifySongMood(titleText = '', lyricsSample = '') {
+      const hay = `${titleText} ${lyricsSample}`.toLowerCase();
+
+      if (/\b(sad|cry|tears|lonely|alone|hurt|broken|goodbye|miss|pain|sorrow|dark|rain|cold)\b/.test(hay)) {
+        return 'melancholic';
+      }
+      if (/\b(love|heart|kiss|darling|dream|soul|forever|rose|petals|night|moon|star|hand)\b/.test(hay)) {
+        return 'romantic';
+      }
+      if (/\b(fire|burn|fight|bass|drop|power|fast|run|beat|wild|king|nightcore|party|pump)\b/.test(hay)) {
+        return 'energetic';
+      }
+      return 'chill';
+    }
+
+    function applyMoodProfile(moodKey, announce = true) {
+      activeDetectedMood = moodKey;
+
+      if (moodKey === 'melancholic') {
+        primaryColor = '#7dd3fc';
+        secondaryColor = '#60a5fa';
+        applyCustomBg('#030711');
+        rainSpeed = slowedReverbEnabled ? 0.5 : 0.6;
+        pulseStrength = 0.75;
+        lyricVisualStyle = 'tk_fade';
+        glyphMode = 'dots';
+        bokehEnabled = true;
+        petalsEnabled = false;
+        setMistState(true);
+        setDropsState(true);
+      } else if (moodKey === 'romantic') {
+        primaryColor = '#f472b6';
+        secondaryColor = '#fbbf24';
+        applyCustomBg('#090409');
+        rainSpeed = slowedReverbEnabled ? 0.55 : 0.75;
+        pulseStrength = 0.95;
+        lyricVisualStyle = 'tk_float';
+        glyphMode = 'dots';
+        bokehEnabled = true;
+        petalsEnabled = true;
+        setMistState(false);
+      } else if (moodKey === 'energetic') {
+        primaryColor = '#00ff66';
+        secondaryColor = '#00e5ff';
+        applyCustomBg('#050608');
+        rainSpeed = slowedReverbEnabled ? 0.9 : 1.35;
+        pulseStrength = 1.55;
+        lyricVisualStyle = 'tk_neon';
+        glyphMode = 'code';
+        bokehEnabled = false;
+        petalsEnabled = false;
+        setMistState(false);
+      } else {
+        // Chill night / warm bokeh vibe
+        primaryColor = '#fbbf24';
+        secondaryColor = '#38bdf8';
+        applyCustomBg('#070605');
+        rainSpeed = slowedReverbEnabled ? 0.5 : 0.65;
+        pulseStrength = 0.9;
+        lyricVisualStyle = 'tk_blur';
+        glyphMode = 'dots';
+        bokehEnabled = true;
+        petalsEnabled = false;
+        setMistState(false);
+      }
+
+      document.documentElement.style.setProperty('--primary', primaryColor);
+      document.documentElement.style.setProperty('--secondary', secondaryColor);
+      document.getElementById('customColorPicker').value = primaryColor;
+      syncWaterDropPaletteFromTheme();
+
+      setToggleUi('btnToggleBokeh', bokehEnabled);
+      setToggleUi('btnTogglePetals', petalsEnabled);
+      document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
+      document.getElementById('glyphSelect').value = glyphMode;
+      document.getElementById('speedRange').value = rainSpeed;
+      document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
+      document.getElementById('pulseRange').value = pulseStrength;
+      document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
+
+      if (bokehEnabled && bokehOrbs.length < 14) {
+        for (let i = 0; i < 14; i++) spawnBokehOrb(true);
+      }
+      if (petalsEnabled && petalsList.length < 16) {
+        for (let i = 0; i < 16; i++) spawnPetal(true);
+      }
+
+      buildTextTargets(currentLine, false);
+      moodStatusHintEl.textContent = `Active Mood: ${moodKey.toUpperCase()} — Auto Mood ${autoMoodEnabled ? 'ON' : 'OFF'}. You can override any toggle or slider anytime.`;
+      if (announce) {
+        dockSubInfoEl.textContent = `Auto Mood: ${moodKey.toUpperCase()}`;
+        setStatus(`✨ Mood: ${moodKey.toUpperCase()}`);
+      }
+    }
+
+    function runAutoMoodIfNeeded(titleText, lyricsArr) {
+      if (!autoMoodEnabled || selectedMoodProfile !== 'auto') return;
+      const sample = (lyricsArr || []).slice(0, 8).map(x => x.text).join(' ');
+      const sig = `${titleText}|${sample.slice(0, 120)}`;
+      if (sig === lastMoodSignature) return;
+      lastMoodSignature = sig;
+      const detected = classifySongMood(titleText, sample);
+      applyMoodProfile(detected, true);
+    }
+
+    function setAutoMoodEnabled(enabled) {
+      autoMoodEnabled = Boolean(enabled);
+      setToggleUi('btnToggleAutoMood', autoMoodEnabled);
+      document.getElementById('btnQuickAutoMood').classList.toggle('on', autoMoodEnabled);
+      if (autoMoodEnabled) {
+        if (selectedMoodProfile === 'auto') {
+          lastMoodSignature = '';
+          runAutoMoodIfNeeded(document.getElementById('trackInfo').textContent, lyrics);
+        } else {
+          applyMoodProfile(selectedMoodProfile, true);
+        }
+      } else {
+        moodStatusHintEl.textContent = 'Auto Mood OFF — Manual settings locked until you turn Auto Mood back ON.';
+        setStatus('Auto Mood OFF (Manual Mode)');
+      }
+    }
+
+    // ---------------- BOKEH & PETALS ----------------
+    function spawnBokehOrb(randomY = false) {
+      if (bokehOrbs.length > 26) return;
+      bokehOrbs.push({
+        x: Math.random() * dropCanvas.width,
+        y: randomY ? Math.random() * dropCanvas.height : dropCanvas.height + 40,
+        radius: 18 + Math.random() * 44,
+        vy: -(0.22 + Math.random() * 0.45),
+        vx: (Math.random() - 0.5) * 0.35,
+        phase: Math.random() * Math.PI * 2,
+        alpha: 0.08 + Math.random() * 0.14,
+        warm: Math.random() > 0.35
+      });
+    }
+
+    function spawnPetal(randomY = false) {
+      if (petalsList.length > 36) return;
+      petalsList.push({
+        x: Math.random() * dropCanvas.width,
+        y: randomY ? Math.random() * dropCanvas.height : -20,
+        size: 6 + Math.random() * 6,
+        vy: 0.75 + Math.random() * 1.1,
+        vx: -0.4 + Math.random() * 0.8,
+        angle: Math.random() * Math.PI * 2,
+        spin: (Math.random() - 0.5) * 0.04,
+        swayPhase: Math.random() * Math.PI * 2,
+        alpha: 0.55 + Math.random() * 0.35
+      });
     }
 
     function parseCssColorToRgb(colorStr) {
@@ -1517,7 +1710,7 @@
 
       const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
       if (m) return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
-      return { r: 0, g: 255, b: 102 };
+      return { r: 56, g: 189, b: 248 };
     }
 
     function syncWaterDropPaletteFromTheme() {
@@ -1544,7 +1737,7 @@
       const slider = document.getElementById('bpmRange');
       const effectiveBpm = slowedReverbEnabled ? Math.max(50, Math.round(bpm * SLOWED_TEMPO_FACTOR)) : bpm;
       if (slider) slider.value = bpm;
-      if (lbl) lbl.textContent = `${effectiveBpm} BPM${slowedReverbEnabled ? ' (Slowed)' : (isAuto && autoBeatEnabled ? ' (Auto)' : '')}`;
+      if (lbl) lbl.textContent = `${effectiveBpm} BPM${slowedReverbEnabled ? ' (0.90x)' : (isAuto && autoBeatEnabled ? ' (Auto)' : '')}`;
     }
 
     function estimateTempoFromSeed(seedStr) {
@@ -1728,9 +1921,6 @@
       animeGrainEl.classList.toggle('active', sceneStampEnabled);
 
       if (sceneStampEnabled) {
-        if (!sadMode && !chillNightMode && !slowedReverbEnabled && primaryColor === '#00ff66') {
-          applyTheme('#7dd3fc', false);
-        }
         updateSceneStamp(0, performance.now(), true);
         setStatus('🎞️ Anime Scene Stamp ON');
       } else {
@@ -1820,7 +2010,6 @@
     function setBurstState(enabled) {
       burstEnabled = Boolean(enabled);
       setToggleUi('btnToggleBurst', burstEnabled);
-      document.getElementById('btnQuickBurst').classList.toggle('on', burstEnabled);
       if (burstEnabled) triggerBurstWave(18);
     }
 
@@ -1977,6 +2166,16 @@
       syncWaterDropPaletteFromTheme();
       dctx.clearRect(0, 0, dropCanvas.width, dropCanvas.height);
 
+      if (bokehEnabled && now - lastBokehSpawn > 650) {
+        spawnBokehOrb(false);
+        lastBokehSpawn = now;
+      }
+
+      if (petalsEnabled && now - lastPetalSpawn > 320) {
+        spawnPetal(false);
+        lastPetalSpawn = now;
+      }
+
       if (dropsEnabled && now - lastDropSpawn > (sadMode ? 130 : 195)) {
         spawnWaterDrop();
         lastDropSpawn = now;
@@ -2001,6 +2200,50 @@
       const { r: hr, g: hg, b: hb } = syncedHighlightRgb;
       const inLoveAura = now < loveAuraUntil;
 
+      // 1. Bokeh Orbs
+      for (let i = bokehOrbs.length - 1; i >= 0; i--) {
+        const bo = bokehOrbs[i];
+        bo.phase += 0.015;
+        bo.x += bo.vx + Math.sin(bo.phase) * 0.25;
+        bo.y += bo.vy * (0.6 + glowEnergy * 0.45);
+
+        const orbColor = bo.warm ? '255, 196, 120' : `${r}, ${g}, ${b}`;
+        const pulseR = bo.radius * (1 + glowEnergy * 0.08);
+        const grad = dctx.createRadialGradient(bo.x, bo.y, 1, bo.x, bo.y, pulseR);
+        grad.addColorStop(0, `rgba(${orbColor}, ${bo.alpha * 1.15})`);
+        grad.addColorStop(0.65, `rgba(${orbColor}, ${bo.alpha * 0.4})`);
+        grad.addColorStop(1, `rgba(${orbColor}, 0)`);
+
+        dctx.fillStyle = grad;
+        dctx.beginPath();
+        dctx.arc(bo.x, bo.y, pulseR, 0, Math.PI * 2);
+        dctx.fill();
+
+        if (bo.y < -pulseR - 20) bokehOrbs.splice(i, 1);
+      }
+
+      // 2. Drifting Petals
+      for (let i = petalsList.length - 1; i >= 0; i--) {
+        const pt = petalsList[i];
+        pt.swayPhase += 0.03;
+        pt.angle += pt.spin;
+        pt.x += pt.vx + Math.sin(pt.swayPhase) * 0.75;
+        pt.y += pt.vy;
+
+        dctx.save();
+        dctx.translate(pt.x, pt.y);
+        dctx.rotate(pt.angle);
+        dctx.globalAlpha = pt.alpha;
+        dctx.fillStyle = primaryColor;
+        dctx.beginPath();
+        dctx.ellipse(0, 0, pt.size, pt.size * 0.55, 0, 0, Math.PI * 2);
+        dctx.fill();
+        dctx.restore();
+
+        if (pt.y > dropCanvas.height + 25) petalsList.splice(i, 1);
+      }
+
+      // 3. Snowflakes
       for (let i = snowflakes.length - 1; i >= 0; i--) {
         const sf = snowflakes[i];
         sf.swayPhase += sf.swaySpeed;
@@ -2015,6 +2258,7 @@
         if (sf.y > dropCanvas.height + 15) snowflakes.splice(i, 1);
       }
 
+      // 4. Waterdrops, Ripples & Splashes
       for (let i = waterDrops.length - 1; i >= 0; i--) {
         const d = waterDrops[i];
         d.vy += d.gravity;
@@ -2078,6 +2322,7 @@
         if (s.alpha < 0.04) waterSplashes.splice(i, 1);
       }
 
+      // 5. Micro-Animations
       for (let i = floatingHearts.length - 1; i >= 0; i--) {
         const h = floatingHearts[i];
         h.wobble += 0.06;
@@ -2303,20 +2548,20 @@
 
         lowpassNode = audioCtx.createBiquadFilter();
         lowpassNode.type = 'lowpass';
-        lowpassNode.frequency.value = slowedReverbEnabled ? 1850 : 20000;
+        lowpassNode.frequency.value = slowedReverbEnabled ? 2650 : 20000;
 
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
         freqData = new Uint8Array(analyser.frequencyBinCount);
 
         reverbDelayNode = audioCtx.createDelay(1.0);
-        reverbDelayNode.delayTime.value = 0.14;
+        reverbDelayNode.delayTime.value = 0.13;
 
         reverbFeedbackNode = audioCtx.createGain();
-        reverbFeedbackNode.gain.value = slowedReverbEnabled ? 0.42 : 0.0;
+        reverbFeedbackNode.gain.value = slowedReverbEnabled ? 0.30 : 0.0;
 
         reverbGainNode = audioCtx.createGain();
-        reverbGainNode.gain.value = slowedReverbEnabled ? 0.34 : 0.0;
+        reverbGainNode.gain.value = slowedReverbEnabled ? 0.24 : 0.0;
 
         audioSourceNode.connect(lowpassNode);
         lowpassNode.connect(analyser);
@@ -2537,21 +2782,25 @@
           const match = list.find(item => item.syncedLyrics) || list[0];
           if (match.syncedLyrics) {
             lyrics = parseLRC(match.syncedLyrics);
+            runAutoMoodIfNeeded(`${trackName} ${artistName}`, lyrics);
             setStatus(`Synced ${lyrics.length} lines`);
             return;
           } else if (match.plainLyrics) {
             const plain = match.plainLyrics.split('\n').filter(Boolean);
             const step = durationSec > 0 ? durationSec / plain.length : 4;
             lyrics = plain.map((t, i) => ({ time: i * step, text: t }));
+            runAutoMoodIfNeeded(`${trackName} ${artistName}`, lyrics);
             setStatus(`Estimated timing loaded`);
             return;
           }
         }
-        setStatus(`Kinetic Title Mode`);
         lyrics = [{ time: 0, text: `${trackName} - ${artistName}` }];
+        runAutoMoodIfNeeded(`${trackName} ${artistName}`, lyrics);
+        setStatus(`Kinetic Title Mode`);
       } catch (_) {
-        setStatus(`Offline — Kinetic Title Mode`);
         lyrics = [{ time: 0, text: `${trackName}` }];
+        runAutoMoodIfNeeded(trackName, lyrics);
+        setStatus(`Offline — Kinetic Title Mode`);
       }
     }
 
@@ -2702,12 +2951,16 @@
           }
 
           document.getElementById('trackInfo').textContent = trackName;
-          dockSubInfoEl.textContent = `${artistName} • Spotify Live`;
+          dockSubInfoEl.textContent = slowedReverbEnabled
+            ? `${artistName} • Slowed Visual + 0.90x Lyrics`
+            : `${artistName} • Mood: ${activeDetectedMood.toUpperCase()}`;
+
           if (data.item.id !== lastTrackId) {
             lastTrackId = data.item.id;
             beatIntervals = [];
             lastBeatPeakTime = 0;
             estimateTempoFromSeed(`${trackName} ${artistName} ${data.item.id}`);
+            runAutoMoodIfNeeded(`${trackName} ${artistName}`, []);
             await fetchSyncedLyrics(trackName, artistName, Math.floor(spDurationMs / 1000));
           }
         }
@@ -2725,7 +2978,7 @@
 
     // ---------------- DEMO BEAT MODE ----------------
     const DEMO_LYRICS = [
-      { time: 0, text: 'SYSTEM ONLINE — MATRIX SYNC' },
+      { time: 0, text: 'WARM NIGHT — SOFT BOKEH & MOOD SYNC' },
       { time: 3, text: 'RAIN FALLS QUIET IN THE NIGHT' },
       { time: 6, text: 'EVERY BEAT IGNITES THE LIGHT' },
       { time: 9, text: 'LOVE ECHOES IN THE DARK' },
@@ -2741,9 +2994,11 @@
       beatIntervals = [];
       lastBeatPeakTime = 0;
       estimateTempoFromSeed('DEMO_BEAT_V3');
+      lastMoodSignature = '';
+      runAutoMoodIfNeeded('Night Bokeh Demo', DEMO_LYRICS);
       buildTextTargets(currentLine, false);
-      document.getElementById('trackInfo').textContent = 'Demo Beat Loop';
-      dockSubInfoEl.textContent = `${bpm} BPM • Studio Demo`;
+      document.getElementById('trackInfo').textContent = 'Demo Studio Loop';
+      dockSubInfoEl.textContent = `${bpm} BPM • Mood: ${activeDetectedMood.toUpperCase()}`;
       setStatus(`Demo Running @ ${bpm} BPM`);
     }
 
@@ -2751,6 +3006,7 @@
     function captureSettingsSnapshot() {
       return {
         primaryColor,
+        secondaryColor,
         customBgColor,
         rainSpeed,
         pulseStrength,
@@ -2763,6 +3019,10 @@
         edgeMode,
         albumLayout,
         photoAutoAdaptEnabled,
+        autoMoodEnabled,
+        selectedMoodProfile,
+        bokehEnabled,
+        petalsEnabled,
         dropsEnabled,
         burstEnabled,
         snowEnabled,
@@ -2784,21 +3044,27 @@
 
     function applySettingsSnapshot(s, label = 'Custom Slot') {
       if (!s) return;
+      secondaryColor = s.secondaryColor || '#38bdf8';
+      document.documentElement.style.setProperty('--secondary', secondaryColor);
       applyTheme(s.primaryColor || '#00ff66', true);
       applyCustomBg(s.customBgColor || '#050608');
-      rainSpeed = s.rainSpeed ?? 1.0;
-      pulseStrength = s.pulseStrength ?? 1.2;
+      rainSpeed = s.rainSpeed ?? 0.7;
+      pulseStrength = s.pulseStrength ?? 1.1;
       textScale = s.textScale ?? 1.0;
       baseGlow = s.baseGlow ?? 10;
-      lyricVisualStyle = s.lyricVisualStyle || 'matrix_scatter';
+      lyricVisualStyle = s.lyricVisualStyle || 'tk_fade';
       lyricPosition = s.lyricPosition || 'center';
-      glyphMode = s.glyphMode || 'code';
+      glyphMode = s.glyphMode || 'dots';
       edgeMode = s.edgeMode || 'top';
       albumLayout = s.albumLayout || 'fullscreen';
       microAnimStyle = s.microAnimStyle || 'heart';
+      selectedMoodProfile = s.selectedMoodProfile || 'auto';
 
       setLyricsVisibility(s.lyricsVisible !== undefined ? Boolean(s.lyricsVisible) : true);
       photoAutoAdaptEnabled = s.photoAutoAdaptEnabled !== undefined ? Boolean(s.photoAutoAdaptEnabled) : true;
+      autoMoodEnabled = s.autoMoodEnabled !== undefined ? Boolean(s.autoMoodEnabled) : true;
+      bokehEnabled = s.bokehEnabled !== undefined ? Boolean(s.bokehEnabled) : true;
+      petalsEnabled = Boolean(s.petalsEnabled);
       setDropsState(Boolean(s.dropsEnabled));
       setBurstState(Boolean(s.burstEnabled));
       snowEnabled = Boolean(s.snowEnabled);
@@ -2820,10 +3086,14 @@
       document.body.classList.toggle('slowed-reverb-mode', slowedReverbEnabled);
       document.getElementById('btnQuickSlowed').classList.toggle('on', slowedReverbEnabled);
       document.getElementById('btnQuickSad').classList.toggle('on', sadMode);
+      document.getElementById('btnQuickAutoMood').classList.toggle('on', autoMoodEnabled);
       sceneStampEl.classList.toggle('active', sceneStampEnabled);
       animeGrainEl.classList.toggle('active', sceneStampEnabled);
 
       setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
+      setToggleUi('btnToggleAutoMood', autoMoodEnabled);
+      setToggleUi('btnToggleBokeh', bokehEnabled);
+      setToggleUi('btnTogglePetals', petalsEnabled);
       setToggleUi('btnToggleSnow', snowEnabled);
       setToggleUi('btnToggleBeatBars', beatBarsEnabled);
       setToggleUi('btnToggleMicroAnim', microAnimEnabled);
@@ -2837,6 +3107,7 @@
       setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
       setToggleUi('btnToggleSceneStamp', sceneStampEnabled);
 
+      document.getElementById('moodProfileSelect').value = selectedMoodProfile;
       document.getElementById('speedRange').value = rainSpeed;
       document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
       document.getElementById('pulseRange').value = pulseStrength;
@@ -2940,7 +3211,7 @@
         const x = i * fontSize;
         const y = drops[i] * fontSize;
         ctx.fillStyle = primaryColor;
-        ctx.globalAlpha = (sadMode ? 0.13 : 0.22) + glowEnergy * 0.12;
+        ctx.globalAlpha = (sadMode ? 0.13 : 0.20) + glowEnergy * 0.10;
         ctx.fillText(text, x, y);
         ctx.globalAlpha = 1;
 
@@ -3023,6 +3294,33 @@
       document.getElementById('spotifyDrawer').classList.remove('open');
     });
 
+    document.getElementById('btnQuickAutoMood').addEventListener('click', () => setAutoMoodEnabled(!autoMoodEnabled));
+    document.getElementById('btnToggleAutoMood').addEventListener('click', () => setAutoMoodEnabled(!autoMoodEnabled));
+
+    document.getElementById('moodProfileSelect').addEventListener('change', (e) => {
+      selectedMoodProfile = e.target.value;
+      if (selectedMoodProfile === 'auto') {
+        lastMoodSignature = '';
+        runAutoMoodIfNeeded(document.getElementById('trackInfo').textContent, lyrics);
+      } else {
+        applyMoodProfile(selectedMoodProfile, true);
+      }
+    });
+
+    document.getElementById('btnToggleBokeh').addEventListener('click', () => {
+      bokehEnabled = !bokehEnabled;
+      setToggleUi('btnToggleBokeh', bokehEnabled);
+      if (bokehEnabled) for (let i = 0; i < 12; i++) spawnBokehOrb(true);
+      setStatus(`Bokeh Orbs ${bokehEnabled ? 'ON' : 'OFF'}`);
+    });
+
+    document.getElementById('btnTogglePetals').addEventListener('click', () => {
+      petalsEnabled = !petalsEnabled;
+      setToggleUi('btnTogglePetals', petalsEnabled);
+      if (petalsEnabled) for (let i = 0; i < 14; i++) spawnPetal(true);
+      setStatus(`Drifting Petals ${petalsEnabled ? 'ON' : 'OFF'}`);
+    });
+
     document.getElementById('btnQuickSlowed').addEventListener('click', () => setSlowedReverbMode(!slowedReverbEnabled));
     document.getElementById('btnQuickSad').addEventListener('click', () => setSadMode(!sadMode));
     document.getElementById('btnQuickLyrics').addEventListener('click', () => setLyricsVisibility(!lyricsVisible));
@@ -3091,8 +3389,10 @@
       audioEl.play();
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
       estimateTempoFromSeed(cleanName);
+      lastMoodSignature = '';
+      runAutoMoodIfNeeded(cleanName, []);
       document.getElementById('trackInfo').textContent = cleanName;
-      dockSubInfoEl.textContent = slowedReverbEnabled ? 'Local MP3 • Slowed & Reverb' : 'Local MP3';
+      dockSubInfoEl.textContent = slowedReverbEnabled ? 'Local MP3 • Slowed & Reverb (0.90x)' : `Local MP3 • Mood: ${activeDetectedMood.toUpperCase()}`;
       await fetchSyncedLyrics(cleanName, '');
     });
 
@@ -3138,10 +3438,6 @@
     });
 
     document.getElementById('btnToggleBurst').addEventListener('click', () => {
-      setBurstState(!burstEnabled);
-      setStatus(`Burst Mode ${burstEnabled ? 'ON' : 'OFF'}`);
-    });
-    document.getElementById('btnQuickBurst').addEventListener('click', () => {
       setBurstState(!burstEnabled);
       setStatus(`Burst Mode ${burstEnabled ? 'ON' : 'OFF'}`);
     });
@@ -3471,8 +3767,9 @@
     if (localStorage.getItem('sp_client_id')) {
       document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
     }
+    for (let i = 0; i < 14; i++) spawnBokehOrb(true);
+    applyMoodProfile('chill', false);
     updateBpmDisplay(autoBeatEnabled);
-    applyTheme(primaryColor, true);
     applyLyricPosition();
     applyEdgeMode();
     resize();
