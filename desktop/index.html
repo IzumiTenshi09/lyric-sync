@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#00ff66" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Matrix Lyrics Sync v3.2 — Mood & Studio UI</title>
+  <title>Matrix Lyrics Sync v3.3 — Mood &amp; Studio UI</title>
   <style>
     :root {
       --primary: #00ff66;
       --secondary: #38bdf8;
       --bg: #050608;
       --surface: rgba(13, 16, 22, 0.72);
-      --surface-elevated: rgba(18, 22, 30, 0.88);
+      --surface-elevated: rgba(18, 22, 30, 0.90);
       --border: rgba(255, 255, 255, 0.11);
       --border-accent: color-mix(in srgb, var(--primary) 42%, transparent);
       --text-main: #f4f6fa;
@@ -37,6 +37,19 @@
       width: 100vw;
       user-select: none;
       transition: background 0.55s ease, color 0.35s ease;
+    }
+
+    /* Fix Native Dropdown Option Contrast */
+    select,
+    select option,
+    select optgroup {
+      background-color: #0e1219;
+      color: #f4f6fa;
+    }
+    select option:checked,
+    select option:hover {
+      background-color: #1e293b;
+      color: #ffffff;
     }
 
     /* Realistic Sad Mode Atmosphere */
@@ -123,13 +136,14 @@
       display: block;
     }
 
-    /* Ambient Beat Glow Layer */
+    /* Ambient Beat & Aurora Horizon Layer */
     #ambientGlow {
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 25% 75%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 65%),
-        radial-gradient(circle at 78% 28%, color-mix(in srgb, var(--secondary) 18%, transparent), transparent 65%);
+        radial-gradient(circle at 22% 76%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 64%),
+        radial-gradient(circle at 78% 26%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 64%),
+        radial-gradient(ellipse at 50% 105%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 58%);
       opacity: var(--ambient-opacity);
       pointer-events: none;
       z-index: 1;
@@ -178,7 +192,7 @@
       text-align: center;
       pointer-events: none;
       transition: top 0.35s ease, bottom 0.35s ease, transform 0.25s ease, opacity 0.25s ease;
-      padding: 12px 18px;
+      padding: 14px 22px;
     }
     #tiktokLyricStage.hidden-lyrics {
       opacity: 0 !important;
@@ -501,7 +515,7 @@
     }
     #animeGrainOverlay.active { display: block; }
 
-    /* Minimal Top Bar (Apple/Spotify Studio Inspired) */
+    /* Minimal Top Bar */
     .hud-top {
       position: fixed;
       top: 14px;
@@ -600,7 +614,7 @@
     }
     input[type="file"] { display: none; }
 
-    /* Floating Apple/Spotify Style Now-Playing Dock */
+    /* Floating Now-Playing Dock */
     .now-playing-dock {
       position: fixed;
       bottom: 16px;
@@ -971,7 +985,7 @@
         </select>
       </div>
       <div class="hint" id="moodStatusHint">
-        Auto Mood matches colors, bokeh/petals, rain &amp; lyric style to the song — you can override any setting manually anytime.
+        Auto Mood matches colors, bokeh/petals, fireflies, rain &amp; lyric style to the song — you can override any setting manually anytime.
       </div>
 
       <div class="section-tag">Mood &amp; Tempo Modes</div>
@@ -996,10 +1010,14 @@
         <button class="toggle-btn" id="btnToggleSceneStamp">OFF</button>
       </div>
 
-      <div class="section-tag">Bokeh, Petals, Weather &amp; FX</div>
+      <div class="section-tag">Bokeh, Petals, Fireflies &amp; Weather</div>
       <div class="field-row">
         <span>🫧 Warm Bokeh Orbs</span>
         <button class="toggle-btn on" id="btnToggleBokeh">ON</button>
+      </div>
+      <div class="field-row">
+        <span>✨ Soft Floating Fireflies</span>
+        <button class="toggle-btn on" id="btnToggleFireflies">ON</button>
       </div>
       <div class="field-row">
         <span>🌸 Drifting Petals</span>
@@ -1262,7 +1280,7 @@
     </div>
   </div>
 
-  <!-- Floating Apple/Spotify Style Now-Playing Dock -->
+  <!-- Floating Now-Playing Dock -->
   <div class="now-playing-dock">
     <div class="dock-main-row">
       <div class="dock-track-meta">
@@ -1271,7 +1289,7 @@
           <img id="dockThumbImg" alt="Track Art" />
         </div>
         <div class="dock-titles">
-          <div id="trackInfo">v3.2 Studio Ready</div>
+          <div id="trackInfo">v3.3 Studio Ready</div>
           <div class="dock-sub" id="dockSubInfo">Auto Mood ON • Connect Spotify, load MP3, or run Demo</div>
         </div>
       </div>
@@ -1349,12 +1367,15 @@
     let activeDetectedMood = 'chill';
     let lastMoodSignature = '';
 
-    // Bokeh & Petals Layers
+    // Bokeh, Fireflies & Petals Layers
     let bokehEnabled = true;
+    let firefliesEnabled = true;
     let petalsEnabled = false;
     let bokehOrbs = [];
+    let firefliesList = [];
     let petalsList = [];
     let lastBokehSpawn = 0;
+    let lastFireflySpawn = 0;
     let lastPetalSpawn = 0;
 
     // Slowed & Reverb (tuned to 0.90x so it feels natural, not overly dragged)
@@ -1514,7 +1535,6 @@
 
       if (audioCtx && lowpassNode && reverbGainNode && reverbFeedbackNode) {
         const now = audioCtx.currentTime;
-        // Warmer cutoff (2650Hz) & gentle reverb so tracks don't sound muffled or dragged
         lowpassNode.frequency.setTargetAtTime(slowedReverbEnabled ? 2650 : 20000, now, 0.08);
         reverbGainNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.24 : 0.0, now, 0.08);
         reverbFeedbackNode.gain.setTargetAtTime(slowedReverbEnabled ? 0.30 : 0.0, now, 0.08);
@@ -1575,6 +1595,7 @@
         lyricVisualStyle = 'tk_fade';
         glyphMode = 'dots';
         bokehEnabled = true;
+        firefliesEnabled = true;
         petalsEnabled = false;
         setMistState(true);
         setDropsState(true);
@@ -1587,6 +1608,7 @@
         lyricVisualStyle = 'tk_float';
         glyphMode = 'dots';
         bokehEnabled = true;
+        firefliesEnabled = true;
         petalsEnabled = true;
         setMistState(false);
       } else if (moodKey === 'energetic') {
@@ -1598,10 +1620,10 @@
         lyricVisualStyle = 'tk_neon';
         glyphMode = 'code';
         bokehEnabled = false;
+        firefliesEnabled = false;
         petalsEnabled = false;
         setMistState(false);
       } else {
-        // Chill night / warm bokeh vibe
         primaryColor = '#fbbf24';
         secondaryColor = '#38bdf8';
         applyCustomBg('#070605');
@@ -1610,6 +1632,7 @@
         lyricVisualStyle = 'tk_blur';
         glyphMode = 'dots';
         bokehEnabled = true;
+        firefliesEnabled = true;
         petalsEnabled = false;
         setMistState(false);
       }
@@ -1620,6 +1643,7 @@
       syncWaterDropPaletteFromTheme();
 
       setToggleUi('btnToggleBokeh', bokehEnabled);
+      setToggleUi('btnToggleFireflies', firefliesEnabled);
       setToggleUi('btnTogglePetals', petalsEnabled);
       document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
       document.getElementById('glyphSelect').value = glyphMode;
@@ -1630,6 +1654,9 @@
 
       if (bokehEnabled && bokehOrbs.length < 14) {
         for (let i = 0; i < 14; i++) spawnBokehOrb(true);
+      }
+      if (firefliesEnabled && firefliesList.length < 24) {
+        for (let i = 0; i < 24; i++) spawnFirefly(true);
       }
       if (petalsEnabled && petalsList.length < 16) {
         for (let i = 0; i < 16; i++) spawnPetal(true);
@@ -1670,7 +1697,7 @@
       }
     }
 
-    // ---------------- BOKEH & PETALS ----------------
+    // ---------------- BOKEH, FIREFLIES & PETALS ----------------
     function spawnBokehOrb(randomY = false) {
       if (bokehOrbs.length > 26) return;
       bokehOrbs.push({
@@ -1682,6 +1709,20 @@
         phase: Math.random() * Math.PI * 2,
         alpha: 0.08 + Math.random() * 0.14,
         warm: Math.random() > 0.35
+      });
+    }
+
+    function spawnFirefly(randomPos = false) {
+      if (firefliesList.length > 48) return;
+      firefliesList.push({
+        x: Math.random() * dropCanvas.width,
+        y: randomPos ? Math.random() * dropCanvas.height : dropCanvas.height + 10,
+        radius: 1.4 + Math.random() * 2.2,
+        vy: -(0.25 + Math.random() * 0.55),
+        vx: (Math.random() - 0.5) * 0.5,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.025 + Math.random() * 0.035,
+        alpha: 0.35 + Math.random() * 0.5
       });
     }
 
@@ -2171,6 +2212,11 @@
         lastBokehSpawn = now;
       }
 
+      if (firefliesEnabled && now - lastFireflySpawn > 280) {
+        spawnFirefly(false);
+        lastFireflySpawn = now;
+      }
+
       if (petalsEnabled && now - lastPetalSpawn > 320) {
         spawnPetal(false);
         lastPetalSpawn = now;
@@ -2222,7 +2268,29 @@
         if (bo.y < -pulseR - 20) bokehOrbs.splice(i, 1);
       }
 
-      // 2. Drifting Petals
+      // 2. Soft Floating Fireflies
+      for (let i = firefliesList.length - 1; i >= 0; i--) {
+        const ff = firefliesList[i];
+        ff.twinklePhase += ff.twinkleSpeed;
+        ff.x += ff.vx + Math.sin(ff.twinklePhase * 0.7) * 0.35;
+        ff.y += ff.vy;
+
+        const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(ff.twinklePhase));
+        const glowRadius = ff.radius * (2.6 + glowEnergy * 1.2);
+        const fGrad = dctx.createRadialGradient(ff.x, ff.y, 0.2, ff.x, ff.y, glowRadius);
+        fGrad.addColorStop(0, `rgba(255, 244, 196, ${ff.alpha * pulse})`);
+        fGrad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${ff.alpha * pulse * 0.55})`);
+        fGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+
+        dctx.fillStyle = fGrad;
+        dctx.beginPath();
+        dctx.arc(ff.x, ff.y, glowRadius, 0, Math.PI * 2);
+        dctx.fill();
+
+        if (ff.y < -20) firefliesList.splice(i, 1);
+      }
+
+      // 3. Drifting Petals
       for (let i = petalsList.length - 1; i >= 0; i--) {
         const pt = petalsList[i];
         pt.swayPhase += 0.03;
@@ -2243,7 +2311,7 @@
         if (pt.y > dropCanvas.height + 25) petalsList.splice(i, 1);
       }
 
-      // 3. Snowflakes
+      // 4. Snowflakes
       for (let i = snowflakes.length - 1; i >= 0; i--) {
         const sf = snowflakes[i];
         sf.swayPhase += sf.swaySpeed;
@@ -2258,7 +2326,7 @@
         if (sf.y > dropCanvas.height + 15) snowflakes.splice(i, 1);
       }
 
-      // 4. Waterdrops, Ripples & Splashes
+      // 5. Waterdrops, Ripples & Splashes
       for (let i = waterDrops.length - 1; i >= 0; i--) {
         const d = waterDrops[i];
         d.vy += d.gravity;
@@ -2322,7 +2390,7 @@
         if (s.alpha < 0.04) waterSplashes.splice(i, 1);
       }
 
-      // 5. Micro-Animations
+      // 6. Micro-Animations
       for (let i = floatingHearts.length - 1; i >= 0; i--) {
         const h = floatingHearts[i];
         h.wobble += 0.06;
@@ -3022,6 +3090,7 @@
         autoMoodEnabled,
         selectedMoodProfile,
         bokehEnabled,
+        firefliesEnabled,
         petalsEnabled,
         dropsEnabled,
         burstEnabled,
@@ -3064,6 +3133,7 @@
       photoAutoAdaptEnabled = s.photoAutoAdaptEnabled !== undefined ? Boolean(s.photoAutoAdaptEnabled) : true;
       autoMoodEnabled = s.autoMoodEnabled !== undefined ? Boolean(s.autoMoodEnabled) : true;
       bokehEnabled = s.bokehEnabled !== undefined ? Boolean(s.bokehEnabled) : true;
+      firefliesEnabled = s.firefliesEnabled !== undefined ? Boolean(s.firefliesEnabled) : true;
       petalsEnabled = Boolean(s.petalsEnabled);
       setDropsState(Boolean(s.dropsEnabled));
       setBurstState(Boolean(s.burstEnabled));
@@ -3093,6 +3163,7 @@
       setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
       setToggleUi('btnToggleAutoMood', autoMoodEnabled);
       setToggleUi('btnToggleBokeh', bokehEnabled);
+      setToggleUi('btnToggleFireflies', firefliesEnabled);
       setToggleUi('btnTogglePetals', petalsEnabled);
       setToggleUi('btnToggleSnow', snowEnabled);
       setToggleUi('btnToggleBeatBars', beatBarsEnabled);
@@ -3314,6 +3385,13 @@
       setStatus(`Bokeh Orbs ${bokehEnabled ? 'ON' : 'OFF'}`);
     });
 
+    document.getElementById('btnToggleFireflies').addEventListener('click', () => {
+      firefliesEnabled = !firefliesEnabled;
+      setToggleUi('btnToggleFireflies', firefliesEnabled);
+      if (firefliesEnabled) for (let i = 0; i < 20; i++) spawnFirefly(true);
+      setStatus(`Floating Fireflies ${firefliesEnabled ? 'ON' : 'OFF'}`);
+    });
+
     document.getElementById('btnTogglePetals').addEventListener('click', () => {
       petalsEnabled = !petalsEnabled;
       setToggleUi('btnTogglePetals', petalsEnabled);
@@ -3508,7 +3586,6 @@
       setStatus(`Parallax ${parallaxEnabled ? 'ON' : 'OFF'}`);
     });
 
-    // Presets
     function applyPreset(name) {
       sadMode = false;
       chillNightMode = false;
@@ -3580,7 +3657,6 @@
     document.getElementById('btnPresetSynth').addEventListener('click', () => applyPreset('synth'));
     document.getElementById('btnPresetGolden').addEventListener('click', () => applyPreset('golden'));
 
-    // Beat & Tempo Controls
     document.getElementById('btnToggleAutoBeat').addEventListener('click', (e) => {
       autoBeatEnabled = !autoBeatEnabled;
       beatIntervals = [];
@@ -3631,7 +3707,6 @@
       document.getElementById('lblDecay').textContent = glowDecay.toFixed(2);
     });
 
-    // Theme & Visual Controls
     document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value, false));
     document.getElementById('customColorPicker').addEventListener('input', (e) => applyTheme(e.target.value, true));
     document.getElementById('customBgPicker').addEventListener('input', (e) => applyCustomBg(e.target.value));
@@ -3768,6 +3843,7 @@
       document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
     }
     for (let i = 0; i < 14; i++) spawnBokehOrb(true);
+    for (let i = 0; i < 24; i++) spawnFirefly(true);
     applyMoodProfile('chill', false);
     updateBpmDisplay(autoBeatEnabled);
     applyLyricPosition();
