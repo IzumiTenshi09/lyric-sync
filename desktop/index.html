@@ -6,14 +6,14 @@
   <meta name="theme-color" content="#00ff66" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Matrix Lyrics Sync v3.3 — Mood &amp; Studio UI</title>
+  <title>Matrix Lyrics Sync v4.0 — Mood, Analytics &amp; Playlist Studio</title>
   <style>
     :root {
       --primary: #00ff66;
       --secondary: #38bdf8;
       --bg: #050608;
       --surface: rgba(13, 16, 22, 0.72);
-      --surface-elevated: rgba(18, 22, 30, 0.90);
+      --surface-elevated: rgba(18, 22, 30, 0.92);
       --border: rgba(255, 255, 255, 0.11);
       --border-accent: color-mix(in srgb, var(--primary) 42%, transparent);
       --text-main: #f4f6fa;
@@ -39,7 +39,6 @@
       transition: background 0.55s ease, color 0.35s ease;
     }
 
-    /* Fix Native Dropdown Option Contrast */
     select,
     select option,
     select optgroup {
@@ -52,7 +51,6 @@
       color: #ffffff;
     }
 
-    /* Realistic Sad Mode Atmosphere */
     body.sad-mode {
       filter: contrast(1.06) saturate(0.92);
     }
@@ -78,7 +76,6 @@
       filter: saturate(1.1) contrast(1.03) brightness(0.94);
     }
 
-    /* Bass Drop Pulse */
     body.bass-active #canvas,
     body.bass-active #tiktokLyricStage,
     body.bass-active #albumArtBg,
@@ -86,7 +83,6 @@
       transform: scale(1.018);
     }
 
-    /* Fullscreen Album Art / Custom Image & Video Background */
     #albumArtBg, #customVideoBg {
       position: fixed;
       inset: -24px;
@@ -106,13 +102,12 @@
       opacity: var(--album-opacity);
     }
 
-    /* Compact Album Art Card */
     #compactArtCard {
       position: fixed;
-      bottom: 92px;
+      bottom: 102px;
       left: 20px;
-      width: 76px;
-      height: 76px;
+      width: 74px;
+      height: 74px;
       border-radius: 16px;
       border: 1px solid var(--border);
       background: var(--surface-elevated);
@@ -121,7 +116,6 @@
       z-index: 11;
       display: none;
       pointer-events: none;
-      transition: opacity 0.4s ease, transform 0.3s ease;
     }
     #compactArtCard.visible { display: block; }
     #compactArtCard img,
@@ -132,11 +126,8 @@
       display: none;
     }
     #compactArtCard img.active,
-    #compactArtCard video.active {
-      display: block;
-    }
+    #compactArtCard video.active { display: block; }
 
-    /* Ambient Beat & Aurora Horizon Layer */
     #ambientGlow {
       position: fixed;
       inset: 0;
@@ -150,7 +141,6 @@
       transition: opacity 0.1s linear, background 0.6s ease;
     }
 
-    /* Sad Mode Drifting Mist Layer */
     #mistLayer {
       position: fixed;
       inset: 0;
@@ -181,7 +171,6 @@
       pointer-events: none;
     }
 
-    /* TikTok & Modern Kinetic Lyrics Stage */
     #tiktokLyricStage {
       position: fixed;
       left: 50%;
@@ -198,25 +187,11 @@
       opacity: 0 !important;
       visibility: hidden;
     }
-    #tiktokLyricStage.pos-center {
-      top: 50%;
-      bottom: auto;
-      transform: translate(-50%, -50%);
-    }
-    #tiktokLyricStage.pos-bottom-lg {
-      top: auto;
-      bottom: 118px;
-      transform: translateX(-50%);
-    }
-    #tiktokLyricStage.pos-bottom-sm {
-      top: auto;
-      bottom: 92px;
-      transform: translateX(-50%);
-      max-width: min(86vw, 760px);
-    }
+    #tiktokLyricStage.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+    #tiktokLyricStage.pos-bottom-lg { top: auto; bottom: 124px; transform: translateX(-50%); }
+    #tiktokLyricStage.pos-bottom-sm { top: auto; bottom: 98px; transform: translateX(-50%); max-width: min(86vw, 760px); }
 
     #tiktokMainText {
-      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       font-weight: 800;
       font-size: clamp(24px, 4.4vw, 56px);
       line-height: 1.24;
@@ -226,9 +201,7 @@
       display: inline-block;
       transition: all 0.25s ease;
     }
-    #tiktokLyricStage.pos-bottom-lg #tiktokMainText {
-      font-size: clamp(20px, 3.4vw, 42px);
-    }
+    #tiktokLyricStage.pos-bottom-lg #tiktokMainText { font-size: clamp(20px, 3.4vw, 42px); }
     #tiktokLyricStage.pos-bottom-sm #tiktokMainText {
       font-size: clamp(14px, 1.8vw, 21px);
       font-weight: 600;
@@ -244,11 +217,8 @@
       color: var(--text-muted);
       letter-spacing: 0.6px;
     }
-    #tiktokLyricStage.pos-bottom-sm #tiktokNextText {
-      display: none;
-    }
+    #tiktokLyricStage.pos-bottom-sm #tiktokNextText { display: none; }
 
-    /* 10 TikTok Animation Keyframes & Styles */
     .tk-neon #tiktokMainText {
       color: #fff;
       text-shadow: 0 0 8px #fff, 0 0 20px var(--primary), 0 0 42px var(--primary);
@@ -258,7 +228,6 @@
       from { transform: scale(0.99); }
       to { transform: scale(1.03); }
     }
-
     .tk-karaoke .tk-word {
       display: inline-block;
       margin: 0 5px;
@@ -266,43 +235,28 @@
       transform: translateY(3px) scale(0.96);
       transition: all 0.16s ease;
     }
-    .tk-karaoke .tk-word.passed {
-      opacity: 0.85;
-      color: #e2e8f0;
-      transform: translateY(0) scale(1);
-    }
+    .tk-karaoke .tk-word.passed { opacity: 0.85; color: #e2e8f0; transform: translateY(0) scale(1); }
     .tk-karaoke .tk-word.active {
       opacity: 1;
       color: var(--primary);
       transform: translateY(-4px) scale(1.12);
       text-shadow: 0 0 18px var(--primary);
     }
-
-    .tk-fade-anim {
-      animation: tkFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .tk-fade-anim { animation: tkFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     @keyframes tkFadeUp {
       from { opacity: 0; transform: translateY(18px) scale(0.97); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-
-    .tk-wave .tk-char {
-      display: inline-block;
-      animation: tkWaveChar 1.4s ease-in-out infinite;
-    }
+    .tk-wave .tk-char { display: inline-block; animation: tkWaveChar 1.4s ease-in-out infinite; }
     @keyframes tkWaveChar {
       0%, 100% { transform: translateY(0); }
       50% { transform: translateY(-7px); color: var(--primary); }
     }
-
-    .tk-zoom-anim {
-      animation: tkZoomIn 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-    }
+    .tk-zoom-anim { animation: tkZoomIn 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
     @keyframes tkZoomIn {
       from { opacity: 0; transform: scale(0.65); filter: blur(6px); }
       to { opacity: 1; transform: scale(1); filter: blur(0); }
     }
-
     .tk-glitch #tiktokMainText {
       animation: tkGlitch 0.35s steps(2, end);
       text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff, 0 0 16px var(--primary);
@@ -314,15 +268,11 @@
       75% { transform: translate(-2px, -1px); }
       100% { transform: translate(0); }
     }
-
-    .tk-blur-anim {
-      animation: tkBlurReveal 0.55s ease-out;
-    }
+    .tk-blur-anim { animation: tkBlurReveal 0.55s ease-out; }
     @keyframes tkBlurReveal {
       from { opacity: 0; filter: blur(14px); letter-spacing: 5px; }
       to { opacity: 1; filter: blur(0); letter-spacing: -0.02em; }
     }
-
     .tk-subtitle #tiktokMainText {
       background: var(--surface);
       border-left: 3px solid var(--primary);
@@ -331,19 +281,15 @@
       backdrop-filter: blur(14px);
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
-
-    .tk-float #tiktokMainText {
-      animation: tkFloatSlow 3.2s ease-in-out infinite alternate;
-    }
+    .tk-float #tiktokMainText { animation: tkFloatSlow 3.2s ease-in-out infinite alternate; }
     @keyframes tkFloatSlow {
       from { transform: translateY(-4px); }
       to { transform: translateY(6px); }
     }
 
-    /* Bottom Beat Visualizer Bars */
     #beatBarsWrap {
       position: fixed;
-      bottom: 92px;
+      bottom: 98px;
       left: 50%;
       transform: translateX(-50%);
       width: min(70vw, 520px);
@@ -354,16 +300,11 @@
       opacity: 0.85;
     }
     #beatBarsWrap.active { display: block; }
-    #beatBarsCanvas {
-      position: static;
-      width: 100%;
-      height: 100%;
-    }
+    #beatBarsCanvas { position: static; width: 100%; height: 100%; }
 
-    /* Word-by-Word Karaoke Highlight Bar */
     #karaokeBar {
       position: fixed;
-      bottom: 152px;
+      bottom: 158px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 9;
@@ -381,504 +322,229 @@
       pointer-events: none;
     }
     #karaokeBar.active { display: block; }
-    .k-word {
-      opacity: 0.42;
-      transition: opacity 0.14s ease, color 0.14s ease, text-shadow 0.14s ease;
-      margin: 0 3px;
-    }
+    .k-word { opacity: 0.42; transition: all 0.14s ease; margin: 0 3px; }
     .k-word.passed { opacity: 0.78; }
-    .k-word.current {
-      opacity: 1;
-      color: var(--primary);
-      font-weight: 700;
-      text-shadow: 0 0 12px var(--primary);
-    }
+    .k-word.current { opacity: 1; color: var(--primary); font-weight: 700; text-shadow: 0 0 12px var(--primary); }
 
-    /* Dynamic Screen Edge Glow Modes */
     #topEdgeLine {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 2px;
-      background: var(--primary);
-      box-shadow: 0 0 var(--edge-glow, 12px) var(--primary);
-      z-index: 8;
-      pointer-events: none;
+      position: fixed; top: 0; left: 0; width: 100%; height: 2px;
+      background: var(--primary); box-shadow: 0 0 var(--edge-glow, 12px) var(--primary);
+      z-index: 8; pointer-events: none;
     }
     #progressEdgeBar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      height: 2px;
-      width: var(--progress-pct);
-      background: var(--primary);
-      box-shadow: 0 0 var(--edge-glow, 14px) var(--primary);
-      z-index: 8;
-      pointer-events: none;
-      display: none;
-      transition: width 0.2s linear;
+      position: fixed; top: 0; left: 0; height: 2px; width: var(--progress-pct);
+      background: var(--primary); box-shadow: 0 0 var(--edge-glow, 14px) var(--primary);
+      z-index: 8; pointer-events: none; display: none; transition: width 0.2s linear;
     }
     #perimeterFrame {
-      position: fixed;
-      inset: 0;
+      position: fixed; inset: 0;
       border: 1.5px solid color-mix(in srgb, var(--primary) 55%, transparent);
       box-shadow: inset 0 0 var(--edge-glow, 16px) color-mix(in srgb, var(--primary) 45%, transparent);
-      z-index: 8;
-      pointer-events: none;
-      display: none;
+      z-index: 8; pointer-events: none; display: none;
     }
-
-    /* Optional Scanline CRT Overlay */
     #crtOverlay {
-      position: fixed;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.26) 3px,
-        rgba(0, 0, 0, 0.26) 4px
-      );
-      pointer-events: none;
-      z-index: 7;
-      display: none;
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0,0,0,0.26) 3px, rgba(0,0,0,0.26) 4px);
+      pointer-events: none; z-index: 7; display: none;
     }
     #crtOverlay.active { display: block; }
 
-    /* Love Easter Egg Toast */
     #loveBanner {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%) scale(0.92);
-      background: rgba(24, 8, 18, 0.88);
-      border: 1px solid rgba(255, 92, 138, 0.55);
-      color: #ffb3c9;
-      padding: 9px 20px;
-      border-radius: 999px;
-      font-size: 13px;
-      backdrop-filter: blur(16px);
-      box-shadow: 0 10px 30px rgba(255, 92, 138, 0.35);
-      z-index: 25;
-      opacity: 0;
-      pointer-events: none;
+      position: fixed; top: 72px; left: 50%; transform: translateX(-50%) scale(0.92);
+      background: rgba(24, 8, 18, 0.88); border: 1px solid rgba(255, 92, 138, 0.55);
+      color: #ffb3c9; padding: 9px 20px; border-radius: 999px; font-size: 13px;
+      backdrop-filter: blur(16px); z-index: 25; opacity: 0; pointer-events: none;
       transition: opacity 0.35s ease, transform 0.35s ease;
     }
-    #loveBanner.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
+    #loveBanner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-    /* Anime / Story Mode — Scene & Vibe Stamp */
     #sceneStamp {
-      position: fixed;
-      top: 72px;
-      left: 20px;
-      z-index: 9;
-      pointer-events: none;
-      display: none;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--primary);
-      backdrop-filter: blur(16px);
-      padding: 9px 14px;
-      border-radius: 12px;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      position: fixed; top: 72px; left: 20px; z-index: 9; pointer-events: none; display: none;
+      background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--primary);
+      backdrop-filter: blur(16px); padding: 9px 14px; border-radius: 12px;
     }
     #sceneStamp.active { display: block; }
     body.zen-mode #sceneStamp { opacity: 0 !important; }
-    #sceneStampTop {
-      font-size: 10px;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--primary);
-    }
-    #sceneStampSub {
-      margin-top: 2px;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: 0.02em;
-    }
+    #sceneStampTop { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary); }
+    #sceneStampSub { margin-top: 2px; font-size: 12px; font-weight: 700; color: var(--text-main); }
+
     #animeGrainOverlay {
-      position: fixed;
-      inset: 0;
-      z-index: 3;
-      pointer-events: none;
-      display: none;
-      opacity: 0.06;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.65) 0.6px, transparent 0.6px);
+      position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none; opacity: 0.06;
+      background-image: radial-gradient(rgba(255,255,255,0.65) 0.6px, transparent 0.6px);
       background-size: 4px 4px;
     }
     #animeGrainOverlay.active { display: block; }
 
-    /* Minimal Top Bar */
+    /* Top Bar */
     .hud-top {
-      position: fixed;
-      top: 14px;
-      left: 20px;
-      right: 20px;
-      z-index: 15;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      pointer-events: none;
-      transition: opacity 0.35s ease;
+      position: fixed; top: 14px; left: 20px; right: 20px; z-index: 15;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      pointer-events: none; transition: opacity 0.35s ease;
     }
-    body.hud-hidden .hud-top,
-    body.hud-hidden .now-playing-dock {
-      opacity: 0;
-      pointer-events: none;
-    }
-    body.zen-mode .hud-top,
-    body.zen-mode .now-playing-dock,
-    body.zen-mode .drawer {
-      opacity: 0 !important;
-      pointer-events: none !important;
-    }
+    body.hud-hidden .hud-top, body.hud-hidden .now-playing-dock { opacity: 0; pointer-events: none; }
+    body.zen-mode .hud-top, body.zen-mode .now-playing-dock, body.zen-mode .drawer { opacity: 0 !important; pointer-events: none !important; }
 
     .brand-status-pill {
-      pointer-events: auto;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(18px) saturate(150%);
-      padding: 8px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      max-width: 44vw;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      pointer-events: auto; display: flex; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(18px) saturate(150%);
+      padding: 8px 14px; border-radius: 999px; font-size: 12px; max-width: 38vw;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
     .live-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--primary);
-      box-shadow: 0 0 10px var(--primary);
-      flex-shrink: 0;
+      width: 7px; height: 7px; border-radius: 50%; background: var(--primary);
+      box-shadow: 0 0 10px var(--primary); flex-shrink: 0;
     }
-    #statusBar {
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      font-size: 11.5px;
-    }
+    #statusBar { color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 11.5px; }
 
-    .action-group {
-      pointer-events: auto;
-      display: flex;
-      gap: 7px;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
+    .action-group { pointer-events: auto; display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
 
     button, .file-btn, select {
-      background: var(--surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      border-radius: 999px;
-      cursor: pointer;
-      font-size: 12px;
-      font-weight: 500;
-      letter-spacing: -0.01em;
-      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-      backdrop-filter: blur(16px);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      background: var(--surface); color: var(--text-main); border: 1px solid var(--border);
+      padding: 7px 11px; border-radius: 999px; cursor: pointer; font-size: 11.5px; font-weight: 500;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); backdrop-filter: blur(16px);
+      display: inline-flex; align-items: center; gap: 5px;
     }
     button:hover, .file-btn:hover, select:hover {
-      background: rgba(255, 255, 255, 0.1);
-      border-color: rgba(255, 255, 255, 0.24);
-      transform: translateY(-1px);
+      background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.24); transform: translateY(-1px);
     }
     button.active, button.on, .quick-toggle.on {
-      background: color-mix(in srgb, var(--primary) 20%, rgba(12, 16, 22, 0.9));
-      color: var(--primary);
-      border-color: var(--border-accent);
-      font-weight: 600;
+      background: color-mix(in srgb, var(--primary) 20%, rgba(12,16,22,0.9));
+      color: var(--primary); border-color: var(--border-accent); font-weight: 600;
       box-shadow: 0 0 16px color-mix(in srgb, var(--primary) 22%, transparent);
     }
-    select {
-      border-radius: 10px;
-      padding: 6px 10px;
-    }
+    select { border-radius: 10px; padding: 6px 10px; }
     input[type="file"] { display: none; }
 
     /* Floating Now-Playing Dock */
     .now-playing-dock {
-      position: fixed;
-      bottom: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(94vw, 880px);
-      z-index: 14;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(22px) saturate(160%);
-      border-radius: 22px;
-      padding: 10px 16px 12px;
-      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      transition: opacity 0.35s ease, transform 0.35s ease;
+      position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%);
+      width: min(95vw, 940px); z-index: 14; background: var(--surface);
+      border: 1px solid var(--border); backdrop-filter: blur(22px) saturate(160%);
+      border-radius: 22px; padding: 10px 16px 12px; box-shadow: 0 18px 46px rgba(0,0,0,0.55);
+      display: flex; flex-direction: column; gap: 8px;
     }
-    .dock-main-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .dock-track-meta {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      min-width: 0;
-      flex: 1;
-    }
+    .dock-main-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .dock-track-meta { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
     .dock-thumb {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      flex-shrink: 0;
-      overflow: hidden;
+      width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border); display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0; overflow: hidden;
     }
-    .dock-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-    }
+    .dock-thumb img { width: 100%; height: 100%; object-fit: cover; display: none; }
     .dock-thumb img.has-img { display: block; }
-    .dock-titles {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-    #trackInfo {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-main);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dock-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dock-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .dock-progress-track {
-      width: 100%;
-      height: 3px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      overflow: hidden;
-    }
-    .dock-progress-fill {
-      height: 100%;
-      width: var(--progress-pct);
-      background: var(--primary);
-      border-radius: 999px;
-      transition: width 0.2s linear;
-    }
+    .dock-titles { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    #trackInfo { font-size: 12.5px; font-weight: 600; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-controls { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+    .dock-progress-track { width: 100%; height: 3px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .dock-progress-fill { height: 100%; width: var(--progress-pct); background: var(--primary); border-radius: 999px; transition: width 0.2s linear; }
 
-    /* Slide-Out Drawer Panels */
+    /* Drawers */
     .drawer {
-      position: fixed;
-      top: 64px;
-      right: 20px;
-      width: 374px;
-      max-width: calc(100vw - 40px);
-      max-height: calc(100vh - 110px);
-      overflow-y: auto;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      z-index: 20;
-      backdrop-filter: blur(24px) saturate(160%);
-      box-shadow: 0 20px 54px rgba(0, 0, 0, 0.72);
-      display: none;
-      flex-direction: column;
-      gap: 14px;
+      position: fixed; top: 64px; right: 20px; width: 400px; max-width: calc(100vw - 40px);
+      max-height: calc(100vh - 110px); overflow-y: auto; background: var(--surface-elevated);
+      border: 1px solid var(--border); border-radius: 20px; padding: 18px; z-index: 20;
+      backdrop-filter: blur(24px) saturate(160%); box-shadow: 0 20px 54px rgba(0,0,0,0.72);
+      display: none; flex-direction: column; gap: 13px;
     }
     .drawer.open { display: flex; }
     .drawer::-webkit-scrollbar { width: 5px; }
-    .drawer::-webkit-scrollbar-thumb {
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
-    }
+    .drawer::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 999px; }
 
     .drawer h3 {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 14px; font-weight: 700; padding-bottom: 10px;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
     }
-    .close-btn {
-      padding: 4px 9px;
-      font-size: 11px;
-    }
+    .close-btn { padding: 4px 9px; font-size: 11px; }
 
-    /* Segmented Tabs inside Customize Drawer */
     .drawer-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background: rgba(255, 255, 255, 0.05);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
+      background: rgba(255,255,255,0.05); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
     }
     .drawer-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      border-radius: 9px;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      justify-content: center;
-      backdrop-filter: none;
+      border: none; background: transparent; color: var(--text-muted); border-radius: 9px;
+      padding: 6px 8px; font-size: 11.5px; justify-content: center; backdrop-filter: none;
     }
-    .drawer-tab:hover {
-      background: rgba(255, 255, 255, 0.06);
-      color: var(--text-main);
-      transform: none;
-    }
-    .drawer-tab.active-tab {
-      background: rgba(255, 255, 255, 0.14);
-      color: var(--text-main);
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-    }
-    .tab-pane {
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-    .tab-pane.active-pane {
-      display: flex;
-    }
+    .drawer-tab.active-tab { background: rgba(255,255,255,0.14); color: var(--text-main); font-weight: 600; }
+    .tab-pane { display: none; flex-direction: column; gap: 11px; }
+    .tab-pane.active-pane { display: flex; }
 
     .section-tag {
-      font-size: 10.5px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      margin-top: 2px;
+      font-size: 10.5px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.08em; color: var(--text-muted); margin-top: 2px;
     }
+    .field { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+    .field-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+    .preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .preset-btn { font-size: 11px; padding: 7px 8px; border-radius: 10px; justify-content: center; }
 
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 12px;
+    input[type="text"], input[type="email"] {
+      width: 100%; background: rgba(0,0,0,0.45); border: 1px solid var(--border);
+      color: var(--text-main); padding: 8px 11px; border-radius: 10px; font-size: 12px; outline: none;
     }
-    .field-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-    }
-
-    .preset-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-    }
-    .preset-btn {
-      font-size: 11px;
-      padding: 7px 8px;
-      border-radius: 10px;
-      justify-content: center;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      background: rgba(0, 0, 0, 0.45);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 8px 11px;
-      border-radius: 10px;
-      font-size: 12px;
-      outline: none;
-    }
-    input[type="text"]:focus {
-      border-color: var(--border-accent);
-    }
-
-    input[type="color"] {
-      width: 34px;
-      height: 28px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: transparent;
-      cursor: pointer;
-      padding: 0;
-    }
-
-    input[type="range"] {
-      width: 100%;
-      accent-color: var(--primary);
-      cursor: pointer;
-    }
-
-    .toggle-btn {
-      min-width: 62px;
-      justify-content: center;
-      font-size: 11px;
-      padding: 5px 10px;
-    }
+    input[type="color"] { width: 34px; height: 28px; border: 1px solid var(--border); border-radius: 8px; background: transparent; cursor: pointer; padding: 0; }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .toggle-btn { min-width: 62px; justify-content: center; font-size: 11px; padding: 5px 10px; }
 
     .hint {
-      font-size: 11px;
-      color: var(--text-muted);
-      line-height: 1.5;
-      background: rgba(255, 255, 255, 0.04);
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+      font-size: 11px; color: var(--text-muted); line-height: 1.5;
+      background: rgba(255,255,255,0.04); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border);
     }
 
-    @media (max-width: 720px) {
+    /* Analytics & Playlist Cards */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .kpi-box {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 12px; padding: 10px;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .kpi-val { font-size: 15px; font-weight: 700; color: var(--primary); }
+    .kpi-lbl { font-size: 10.5px; color: var(--text-muted); }
+    .chart-card {
+      background: rgba(0,0,0,0.32); border: 1px solid var(--border); border-radius: 14px; padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .chart-title { font-size: 11px; font-weight: 600; color: var(--text-main); }
+    .chart-canvas { position: static; width: 100%; height: 118px; border-radius: 8px; }
+
+    .rec-list {
+      max-height: 170px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;
+      background: rgba(0,0,0,0.28); border: 1px solid var(--border); border-radius: 12px; padding: 8px;
+    }
+    .rec-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      font-size: 11.5px; padding: 6px 8px; border-radius: 8px; background: rgba(255,255,255,0.03);
+    }
+    .rec-item small { color: var(--text-muted); display: block; font-size: 10.5px; }
+
+    /* Wrap Up Modal */
+    #wrapUpModal {
+      position: fixed; inset: 0; z-index: 40; background: rgba(2, 4, 8, 0.78);
+      backdrop-filter: blur(14px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    #wrapUpModal.open { display: flex; }
+    .wrapup-card {
+      width: min(94vw, 560px); background: var(--surface-elevated); border: 1px solid var(--border-accent);
+      border-radius: 24px; padding: 22px; box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .wrapup-badge {
+      display: inline-flex; align-self: flex-start; padding: 4px 10px; border-radius: 999px;
+      font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+      background: color-mix(in srgb, var(--primary) 18%, transparent); color: var(--primary);
+    }
+    .wrapup-highlights { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .wrapup-stat {
+      background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 14px; padding: 12px;
+    }
+    .wrapup-stat strong { display: block; font-size: 16px; color: var(--primary); margin-top: 3px; }
+    .wrapup-stat span { font-size: 11px; color: var(--text-muted); }
+
+    @media (max-width: 760px) {
       .brand-status-pill { max-width: 92vw; }
       .hud-top { flex-direction: column; align-items: stretch; }
       .action-group { justify-content: flex-start; }
       .dock-main-row { flex-direction: column; align-items: stretch; gap: 8px; }
-      .dock-controls { justify-content: space-between; flex-wrap: wrap; }
-      .now-playing-dock { border-radius: 18px; bottom: 10px; }
+      .dock-controls { justify-content: flex-start; }
     }
   </style>
 </head>
@@ -898,7 +564,6 @@
     <div id="sceneStampSub">QUIET RAIN</div>
   </div>
 
-  <!-- TikTok / Clean Kinetic Lyrics Stage -->
   <div id="tiktokLyricStage" class="pos-center" style="display:none;">
     <div id="tiktokMainText">MATRIX LYRICS SYNC</div>
     <div id="tiktokNextText"></div>
@@ -912,24 +577,26 @@
     <video id="compactArtVideo" muted loop playsinline></video>
   </div>
 
-  <!-- Minimal Top HUD -->
+  <!-- Top Bar -->
   <div class="hud-top">
     <div class="brand-status-pill">
       <span class="live-dot"></span>
-      <span id="statusBar">Ready — Auto Mood &amp; Studio Active</span>
+      <span id="statusBar">v4.0 Ready — Auto Mood, Analytics &amp; Playlists</span>
     </div>
     <div class="action-group">
-      <button id="btnSpotifyPanel">🟢 Spotify</button>
+      <button id="btnSpotifyPanel">🟢 Spotify &amp; Playlists</button>
+      <button id="btnYtmPanel">▶️ YT Music</button>
+      <button id="btnStatsPanel">📊 Stats &amp; Wrap Up</button>
       <label class="file-btn">🎵 MP3<input type="file" id="audioInput" accept="audio/*" /></label>
       <button id="btnDemo">▶ Demo</button>
       <button id="btnCustomize">⚙ Studio</button>
     </div>
   </div>
 
-  <!-- Spotify Live Connect Drawer -->
+  <!-- Spotify + Algorithm Playlist Drawer -->
   <div class="drawer" id="spotifyDrawer">
     <h3>
-      <span>Spotify Live Sync</span>
+      <span>Spotify Sync &amp; Algorithm</span>
       <button class="close-btn" onclick="document.getElementById('spotifyDrawer').classList.remove('open')">✕</button>
     </h3>
     <div class="field">
@@ -937,7 +604,7 @@
       <input type="text" id="clientIdInput" placeholder="Paste Client ID from developer.spotify.com" />
     </div>
     <div class="field">
-      <label>Your Redirect URI (Add in Spotify Dashboard)</label>
+      <label>Redirect URI</label>
       <div class="field-row">
         <input type="text" id="redirectUriBox" readonly />
         <button id="btnCopyUri">Copy</button>
@@ -947,10 +614,107 @@
       <button id="btnConnectSpotify" style="flex:1; justify-content:center; font-weight:600;">Connect Spotify</button>
       <button id="btnDisconnectSpotify" style="display:none;">Logout</button>
     </div>
+    <div class="field-row">
+      <button id="btnSpPrev">⏮ Prev</button>
+      <button id="btnSpPlayPause">⏯ Play/Pause</button>
+      <button id="btnSpNext">⏭ Next</button>
+    </div>
+
+    <div class="section-tag">Smart Algorithm Playlist Builder</div>
+    <div class="field-row">
+      <span>🎯 Vibe / Context</span>
+      <select id="algoVibeSelect">
+        <option value="smart-time">Smart Auto (Time + Taste)</option>
+        <option value="chill">Late Night / Chill</option>
+        <option value="melancholic">Rainy / Melancholic</option>
+        <option value="romantic">Romantic / Dreamy</option>
+        <option value="energetic">High Energy / Focus</option>
+      </select>
+    </div>
+    <div class="field-row">
+      <span>📝 New Playlist Name</span>
+      <input type="text" id="newPlaylistNameInput" placeholder="e.g. Midnight Coding & Bokeh" style="width:58%;" />
+    </div>
+    <div class="field-row">
+      <button id="btnGenerateAlgoList" style="flex:1; justify-content:center;">✨ Generate Suggestions</button>
+      <button id="btnCreateSpotifyPlaylist" style="flex:1; justify-content:center; font-weight:600;">➕ Create on Spotify</button>
+    </div>
+    <div class="rec-list" id="algoRecList">
+      <div class="hint" style="border:none; padding:4px;">Connect Spotify and click <b>Generate Suggestions</b> to build a playlist from your top artists, recent history, and current time/mood.</div>
+    </div>
+  </div>
+
+  <!-- YouTube Music & Google Sync Drawer -->
+  <div class="drawer" id="ytmDrawer">
+    <h3>
+      <span>YouTube Music &amp; Google Sync</span>
+      <button class="close-btn" onclick="document.getElementById('ytmDrawer').classList.remove('open')">✕</button>
+    </h3>
+
+    <div class="section-tag">Google Account / Cloud Profile Backup</div>
+    <div class="field-row">
+      <input type="email" id="googleProfileEmail" placeholder="Google email for local/cloud profile backup" />
+      <button id="btnSaveGoogleProfile">Save</button>
+    </div>
+    <div class="field-row">
+      <button id="btnExportBackup" style="flex:1; justify-content:center;">⬇️ Export JSON Backup</button>
+      <label class="file-btn" style="flex:1; justify-content:center;">⬆️ Import JSON<input type="file" id="importBackupInput" accept="application/json" /></label>
+    </div>
+
+    <div class="section-tag">YouTube Music Sync &amp; Lyric Lookup</div>
+    <div class="field">
+      <label>Track Title &amp; Artist to Sync Lyrics / Launch YT Music</label>
+      <input type="text" id="ytmQueryInput" placeholder="e.g. Nethu Nonidana Ra Seethe or Iris Goo Goo Dolls" />
+    </div>
+    <div class="field-row">
+      <button id="btnYtmSyncLyrics" style="flex:1; justify-content:center;">🎵 Sync Lyrics</button>
+      <button id="btnOpenYtMusic" style="flex:1; justify-content:center; font-weight:600;">▶️ Open YT Music</button>
+    </div>
     <div class="hint">
-      1. Copy the Redirect URI above and save it in your Spotify Developer Dashboard.<br/>
-      2. Paste your Client ID and click <b>Connect Spotify</b>.<br/>
-      3. Play any song on Spotify — lyrics, auto mood, bokeh/petals &amp; album cover sync automatically!
+      <b>Ad-Free Playback Tip:</b> Browser extensions like <b>Brave Shields</b> or <b>uBlock Origin</b> (or an active <b>YouTube Music</b> subscription) block video/audio ads cleanly before audio reaches your screen. Direct third-party password login is skipped for your account security.
+    </div>
+  </div>
+
+  <!-- Analytics & Wrap Up Drawer -->
+  <div class="drawer" id="statsDrawer">
+    <h3>
+      <span>Listening Analytics &amp; Wrap Up</span>
+      <button class="close-btn" onclick="document.getElementById('statsDrawer').classList.remove('open')">✕</button>
+    </h3>
+
+    <div class="kpi-grid">
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiTotalMins">0m</div>
+        <div class="kpi-lbl">Total Listened</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiTodayMins">0m</div>
+        <div class="kpi-lbl">Today Time</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-val" id="kpiPeakHour">--:--</div>
+        <div class="kpi-lbl">Peak Hour</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <button id="btnOpenWrapUp" style="flex:1; justify-content:center; font-weight:600;">🎁 View My Wrap Up</button>
+      <button id="btnResetStats">🗑 Reset</button>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">🕒 Listening Minutes by Hour of Day (00h–23h)</div>
+      <canvas id="hourChartCanvas" class="chart-canvas"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">🎭 Music Mood / Type Distribution</div>
+      <canvas id="moodChartCanvas" class="chart-canvas"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-title">📅 Last 7 Days Listening Trend</div>
+      <canvas id="weekChartCanvas" class="chart-canvas"></canvas>
     </div>
   </div>
 
@@ -969,7 +733,11 @@
 
     <!-- TAB 1: MOOD & FX -->
     <div class="tab-pane active-pane" id="tabMood">
-      <div class="section-tag">Smart Mood Engine</div>
+      <div class="section-tag">Master FX &amp; Smart Mood</div>
+      <div class="field-row">
+        <span>🎛️ Master Ambient FX (All Layers)</span>
+        <button class="toggle-btn on" id="btnToggleMasterFx">ON</button>
+      </div>
       <div class="field-row">
         <span>✨ Auto Song Mood</span>
         <button class="toggle-btn on" id="btnToggleAutoMood">ON</button>
@@ -985,10 +753,19 @@
         </select>
       </div>
       <div class="hint" id="moodStatusHint">
-        Auto Mood matches colors, bokeh/petals, fireflies, rain &amp; lyric style to the song — you can override any setting manually anytime.
+        Toggle individual animations ON/OFF below or use Master Ambient FX to switch all particles on/off at once.
       </div>
 
-      <div class="section-tag">Mood &amp; Tempo Modes</div>
+      <div class="section-tag">Mood, Sleep Timer &amp; Tempo</div>
+      <div class="field-row">
+        <span>⏰ Sleep Timer</span>
+        <select id="sleepTimerSelect">
+          <option value="0">Off</option>
+          <option value="15">15 Minutes</option>
+          <option value="30">30 Minutes</option>
+          <option value="60">60 Minutes</option>
+        </select>
+      </div>
       <div class="field-row">
         <span>🎧 Slowed &amp; Reverb (0.90x Tempo)</span>
         <button class="toggle-btn" id="btnToggleSlowedReverb">OFF</button>
@@ -1010,7 +787,7 @@
         <button class="toggle-btn" id="btnToggleSceneStamp">OFF</button>
       </div>
 
-      <div class="section-tag">Bokeh, Petals, Fireflies &amp; Weather</div>
+      <div class="section-tag">Individual Animation Layers (ON / OFF)</div>
       <div class="field-row">
         <span>🫧 Warm Bokeh Orbs</span>
         <button class="toggle-btn on" id="btnToggleBokeh">ON</button>
@@ -1131,16 +908,16 @@
       <div class="field">
         <div class="field-row">
           <span>Manual / Detected BPM</span>
-          <span id="lblBpm">120 BPM (Auto)</span>
+          <span id="lblBpm">112 BPM (Auto)</span>
         </div>
         <div class="field-row">
-          <input type="range" id="bpmRange" min="60" max="185" step="1" value="120" />
+          <input type="range" id="bpmRange" min="60" max="185" step="1" value="112" />
           <button id="btnTapTempo">Tap</button>
         </div>
       </div>
       <div class="field">
-        <div class="field-row"><span>Beat Pulse Strength</span><span id="lblPulse">1.2x</span></div>
-        <input type="range" id="pulseRange" min="0.2" max="2.5" step="0.1" value="1.2" />
+        <div class="field-row"><span>Beat Pulse Strength</span><span id="lblPulse">1.1x</span></div>
+        <input type="range" id="pulseRange" min="0.2" max="2.5" step="0.1" value="1.1" />
       </div>
       <div class="field">
         <div class="field-row"><span>Glow Fade Smoothness</span><span id="lblDecay">0.88</span></div>
@@ -1184,8 +961,8 @@
       <div class="field-row">
         <span>Custom Glow &amp; BG</span>
         <div style="display:flex; gap:6px; align-items:center;">
-          <input type="color" id="customColorPicker" value="#00ff66" title="Primary Glow Color" />
-          <input type="color" id="customBgPicker" value="#050608" title="Background Color" />
+          <input type="color" id="customColorPicker" value="#00ff66" />
+          <input type="color" id="customBgPicker" value="#050608" />
           <button id="btnResetBg" title="Reset Background">↺</button>
         </div>
       </div>
@@ -1208,8 +985,8 @@
         <input type="range" id="scaleRange" min="0.6" max="1.6" step="0.1" value="1.0" />
       </div>
       <div class="field">
-        <div class="field-row"><span>Rain Speed</span><span id="lblSpeed">1.0x</span></div>
-        <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="1.0" />
+        <div class="field-row"><span>Rain Speed</span><span id="lblSpeed">0.7x</span></div>
+        <input type="range" id="speedRange" min="0.2" max="2.5" step="0.1" value="0.7" />
       </div>
       <div class="field">
         <div class="field-row"><span>Base Glow Intensity</span><span id="lblGlow">10</span></div>
@@ -1225,7 +1002,7 @@
         <span>Custom Image / Video</span>
         <div style="display:flex; gap:6px;">
           <label class="file-btn">🖼️ Upload<input type="file" id="customMediaInput" accept="image/*,video/*" /></label>
-          <button id="btnClearCustomMedia" title="Reset to Spotify Cover">↺</button>
+          <button id="btnClearCustomMedia" title="Reset Backdrop">↺</button>
         </div>
       </div>
       <div class="field-row">
@@ -1262,8 +1039,8 @@
         <button class="toggle-btn on" id="btnToggleAmbient">ON</button>
       </div>
       <div class="field">
-        <div class="field-row"><span>Ambient Brightness</span><span id="lblAmbient">25%</span></div>
-        <input type="range" id="ambientRange" min="0" max="0.85" step="0.05" value="0.25" />
+        <div class="field-row"><span>Ambient Brightness</span><span id="lblAmbient">28%</span></div>
+        <input type="range" id="ambientRange" min="0" max="0.85" step="0.05" value="0.28" />
       </div>
       <div class="field-row">
         <span>🧭 Depth Parallax Tilt</span>
@@ -1280,7 +1057,40 @@
     </div>
   </div>
 
-  <!-- Floating Now-Playing Dock -->
+  <!-- Wrap Up Summary Modal -->
+  <div id="wrapUpModal">
+    <div class="wrapup-card">
+      <div class="wrapup-badge">✨ Your Listening Wrap Up</div>
+      <h3 style="border:none; padding:0; font-size:18px;" id="wrapUpTitle">Solo Night &amp; Mood Summary</h3>
+      <div class="wrapup-highlights">
+        <div class="wrapup-stat">
+          <span>Total Listening Time</span>
+          <strong id="wuTotalTime">0m</strong>
+        </div>
+        <div class="wrapup-stat">
+          <span>Top Music Mood</span>
+          <strong id="wuTopMood">Chill Night</strong>
+        </div>
+        <div class="wrapup-stat">
+          <span>Peak Listening Window</span>
+          <strong id="wuPeakWindow">--:--</strong>
+        </div>
+        <div class="wrapup-stat">
+          <span>Tracked Sessions / Days</span>
+          <strong id="wuDaysActive">1 Day</strong>
+        </div>
+      </div>
+      <div class="hint" id="wrapUpStoryText">
+        Keep playing tracks on Spotify, YouTube Music sync, MP3, or Demo to build your listening profile and generate tailored playlists.
+      </div>
+      <div class="field-row">
+        <button id="btnWrapUpMakePlaylist" style="flex:1; justify-content:center; font-weight:600;">🎧 Build Matching Playlist</button>
+        <button id="btnCloseWrapUp">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Dock -->
   <div class="now-playing-dock">
     <div class="dock-main-row">
       <div class="dock-track-meta">
@@ -1289,17 +1099,17 @@
           <img id="dockThumbImg" alt="Track Art" />
         </div>
         <div class="dock-titles">
-          <div id="trackInfo">v3.3 Studio Ready</div>
-          <div class="dock-sub" id="dockSubInfo">Auto Mood ON • Connect Spotify, load MP3, or run Demo</div>
+          <div id="trackInfo">v4.0 Studio Ready</div>
+          <div class="dock-sub" id="dockSubInfo">Auto Mood ON • Analytics &amp; Playlist Studio Ready</div>
         </div>
       </div>
       <div class="dock-controls">
-        <button id="btnQuickAutoMood" class="quick-toggle on" title="Toggle Auto Song Mood">✨ Auto Mood</button>
-        <button id="btnQuickSlowed" class="quick-toggle" title="Toggle Slowed & Reverb">🎧 Slowed</button>
-        <button id="btnQuickSad" class="quick-toggle" title="Toggle Sad Mode">🌧️ Sad</button>
-        <button id="btnQuickLyrics" class="quick-toggle on" title="Show/Hide Lyrics">💬 Lyrics</button>
-        <button id="btnQuickZen" class="quick-toggle" title="Hide All UI">🧘 Zen</button>
-        <button id="btnQuickDrops" class="quick-toggle" title="Toggle Water Drops">💧 Drops</button>
+        <button id="btnQuickAutoMood" class="quick-toggle on">✨ Auto Mood</button>
+        <button id="btnQuickSlowed" class="quick-toggle">🎧 Slowed</button>
+        <button id="btnQuickSad" class="quick-toggle">🌧️ Sad</button>
+        <button id="btnQuickLyrics" class="quick-toggle on">💬 Lyrics</button>
+        <button id="btnQuickZen" class="quick-toggle">🧘 Zen</button>
+        <button id="btnQuickWrapUp" class="quick-toggle">🎁 Wrap Up</button>
       </div>
     </div>
     <div class="dock-progress-track">
@@ -1344,7 +1154,7 @@
     const perimeterFrameEl = document.getElementById('perimeterFrame');
     const crtEl = document.getElementById('crtOverlay');
 
-    // Visual & Sync State
+    // Core State
     let primaryColor = '#00ff66';
     let secondaryColor = '#38bdf8';
     let customBgColor = '#050608';
@@ -1361,13 +1171,13 @@
     let baseGlow = 10;
     let syncOffset = 0;
 
-    // Smart Auto Song Mood State
+    // Auto Mood & Master Ambient FX State
     let autoMoodEnabled = true;
     let selectedMoodProfile = 'auto';
     let activeDetectedMood = 'chill';
     let lastMoodSignature = '';
+    let masterFxEnabled = true;
 
-    // Bokeh, Fireflies & Petals Layers
     let bokehEnabled = true;
     let firefliesEnabled = true;
     let petalsEnabled = false;
@@ -1378,7 +1188,6 @@
     let lastFireflySpawn = 0;
     let lastPetalSpawn = 0;
 
-    // Slowed & Reverb (tuned to 0.90x so it feels natural, not overly dragged)
     let slowedReverbEnabled = false;
     const SLOWED_TEMPO_FACTOR = 0.90;
     let sadMode = false;
@@ -1396,23 +1205,15 @@
     let ghostEchoEnabled = false;
     let keywordFxEnabled = true;
     let parallaxEnabled = true;
+    let sleepTimerId = null;
 
-    const ANIME_SCENES = [
-      'QUIET RAIN',
-      'WARM BOKEH',
-      'MIDNIGHT DRIFT',
-      'SOFT PETALS',
-      'SOLO HORIZON',
-      'VELVET PULSE'
-    ];
+    const ANIME_SCENES = ['QUIET RAIN', 'WARM BOKEH', 'MIDNIGHT DRIFT', 'SOFT PETALS', 'SOLO HORIZON', 'VELVET PULSE'];
 
-    // Pointer & Secret Keyboard Buffer ("i love you")
     let pointerNormX = 0;
     let pointerNormY = 0;
     let secretKeyBuffer = '';
     let loveAuraUntil = 0;
 
-    // Album Layout & Custom Media Override
     let albumLayout = 'fullscreen';
     let customMediaUrl = '';
     let customMediaType = '';
@@ -1420,18 +1221,15 @@
     let ghostAlpha = 0;
     let lastTriggeredKeyword = '';
 
-    // Snowflakes State
     let snowEnabled = false;
     let snowflakes = [];
     let lastSnowSpawn = 0;
 
-    // Micro-Animations State
     let floatingHearts = [];
     let pulseRings = [];
     let teardropParticles = [];
     let lastMicroSpawn = 0;
 
-    // Realistic Waterdrop & Burst State
     let dropsEnabled = false;
     let burstEnabled = false;
     let waterDrops = [];
@@ -1442,7 +1240,6 @@
     let syncedDropRgb = { r: 56, g: 189, b: 248 };
     let syncedHighlightRgb = { r: 210, g: 242, b: 255 };
 
-    // Tempo, Auto Beat Detector & Beat Glow State
     let beatGlowEnabled = true;
     let autoBeatEnabled = true;
     let bpm = 112;
@@ -1456,15 +1253,8 @@
     let lastBeatStep = -1;
     let tapTimes = [];
 
-    // Web Audio Analyser & Tuned Slowed/Reverb Nodes for Local MP3
-    let audioCtx = null;
-    let analyser = null;
-    let freqData = null;
-    let audioSourceNode = null;
-    let lowpassNode = null;
-    let reverbGainNode = null;
-    let reverbDelayNode = null;
-    let reverbFeedbackNode = null;
+    let audioCtx = null, analyser = null, freqData = null, audioSourceNode = null;
+    let lowpassNode = null, reverbGainNode = null, reverbDelayNode = null, reverbFeedbackNode = null;
 
     let albumEnabled = true;
     let currentAlbumUrl = '';
@@ -1486,7 +1276,6 @@
     const fontSize = 14;
     let decryptProgress = 1;
 
-    // Spotify & Playback Progress State
     const REDIRECT_URI = window.location.origin + window.location.pathname;
     document.getElementById('redirectUriBox').value = REDIRECT_URI;
     let spotifyToken = localStorage.getItem('sp_access_token') || '';
@@ -1497,7 +1286,164 @@
     let spLastFetchTime = 0;
     let spIsPlaying = false;
     let mode = 'idle';
+    let generatedAlgoTracks = [];
 
+    // ---------------- LISTENING ACTIVITY & ANALYTICS TRACKER ----------------
+    function getTodayKey() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadAnalyticsData() {
+      const fallback = {
+        totalSeconds: 0,
+        byHourSeconds: Array(24).fill(0),
+        byMoodSeconds: { chill: 0, melancholic: 0, romantic: 0, energetic: 0 },
+        byDaySeconds: {}
+      };
+      try {
+        const raw = JSON.parse(localStorage.getItem('mls_analytics_v4') || 'null');
+        if (!raw) return fallback;
+        return {
+          totalSeconds: raw.totalSeconds || 0,
+          byHourSeconds: Array.isArray(raw.byHourSeconds) && raw.byHourSeconds.length === 24 ? raw.byHourSeconds : Array(24).fill(0),
+          byMoodSeconds: Object.assign({ chill: 0, melancholic: 0, romantic: 0, energetic: 0 }, raw.byMoodSeconds || {}),
+          byDaySeconds: raw.byDaySeconds || {}
+        };
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    let analyticsData = loadAnalyticsData();
+    let lastTickPerf = performance.now();
+
+    function saveAnalyticsData() {
+      localStorage.setItem('mls_analytics_v4', JSON.stringify(analyticsData));
+    }
+
+    function recordListeningSeconds(deltaSec) {
+      if (deltaSec <= 0 || deltaSec > 5) return;
+      const nowDate = new Date();
+      const hr = nowDate.getHours();
+      const dayKey = getTodayKey();
+      const moodKey = ['chill', 'melancholic', 'romantic', 'energetic'].includes(activeDetectedMood) ? activeDetectedMood : 'chill';
+
+      analyticsData.totalSeconds += deltaSec;
+      analyticsData.byHourSeconds[hr] = (analyticsData.byHourSeconds[hr] || 0) + deltaSec;
+      analyticsData.byMoodSeconds[moodKey] = (analyticsData.byMoodSeconds[moodKey] || 0) + deltaSec;
+      analyticsData.byDaySeconds[dayKey] = (analyticsData.byDaySeconds[dayKey] || 0) + deltaSec;
+    }
+
+    function getTopMoodLabel() {
+      const entries = Object.entries(analyticsData.byMoodSeconds);
+      entries.sort((a, b) => b[1] - a[1]);
+      const map = {
+        chill: 'Chill Night',
+        melancholic: 'Melancholic / Sad',
+        romantic: 'Romantic / Petals',
+        energetic: 'High Energy'
+      };
+      return entries[0][1] > 0 ? (map[entries[0][0]] || 'Chill Night') : 'Chill Night';
+    }
+
+    function getPeakHourLabel() {
+      let maxVal = -1;
+      let maxHr = -1;
+      for (let h = 0; h < 24; h++) {
+        if ((analyticsData.byHourSeconds[h] || 0) > maxVal) {
+          maxVal = analyticsData.byHourSeconds[h] || 0;
+          maxHr = h;
+        }
+      }
+      if (maxHr < 0 || maxVal <= 0) return '--:--';
+      return `${String(maxHr).padStart(2, '0')}:00`;
+    }
+
+    function renderBarChart(canvasId, labels, values, barColor) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const g = c.getContext('2d');
+      const w = c.width = c.clientWidth || 340;
+      const h = c.height = c.clientHeight || 118;
+      g.clearRect(0, 0, w, h);
+
+      const maxV = Math.max(1, ...values);
+      const padBottom = 18;
+      const padTop = 10;
+      const usableH = h - padBottom - padTop;
+      const count = values.length;
+      const gap = count > 14 ? 3 : 8;
+      const barW = Math.max(4, (w - 20 - gap * (count - 1)) / count);
+
+      values.forEach((val, idx) => {
+        const bh = Math.max(2, (val / maxV) * usableH);
+        const x = 10 + idx * (barW + gap);
+        const y = padTop + (usableH - bh);
+
+        g.fillStyle = barColor;
+        g.globalAlpha = 0.35 + 0.65 * (val / maxV);
+        g.beginPath();
+        g.roundRect(x, y, barW, bh, 3);
+        g.fill();
+
+        if (labels[idx]) {
+          g.globalAlpha = 0.75;
+          g.fillStyle = '#cbd5e1';
+          g.font = '9px Inter, sans-serif';
+          g.textAlign = 'center';
+          g.fillText(labels[idx], x + barW / 2, h - 4);
+        }
+      });
+      g.globalAlpha = 1;
+    }
+
+    function refreshStatsDashboard() {
+      const totalMins = Math.round(analyticsData.totalSeconds / 60);
+      const todaySec = analyticsData.byDaySeconds[getTodayKey()] || 0;
+      const todayMins = Math.round(todaySec / 60);
+
+      document.getElementById('kpiTotalMins').textContent = `${totalMins}m`;
+      document.getElementById('kpiTodayMins').textContent = `${todayMins}m`;
+      document.getElementById('kpiPeakHour').textContent = getPeakHourLabel();
+
+      const hourLabels = Array.from({ length: 24 }, (_, h) => (h % 4 === 0 ? `${String(h).padStart(2, '0')}h` : ''));
+      const hourMins = analyticsData.byHourSeconds.map(s => Math.round(s / 60));
+      renderBarChart('hourChartCanvas', hourLabels, hourMins, primaryColor);
+
+      const moodKeys = ['chill', 'melancholic', 'romantic', 'energetic'];
+      const moodLabels = ['Chill', 'Sad', 'Love', 'Energy'];
+      const moodMins = moodKeys.map(k => Math.round((analyticsData.byMoodSeconds[k] || 0) / 60));
+      renderBarChart('moodChartCanvas', moodLabels, moodMins, secondaryColor);
+
+      const last7Labels = [];
+      const last7Mins = [];
+      for (let i = 6; i >= 0; i--) {
+        const dt = new Date();
+        dt.setDate(dt.getDate() - i);
+        const key = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        last7Labels.push(`${dt.getMonth() + 1}/${dt.getDate()}`);
+        last7Mins.push(Math.round((analyticsData.byDaySeconds[key] || 0) / 60));
+      }
+      renderBarChart('weekChartCanvas', last7Labels, last7Mins, primaryColor);
+    }
+
+    function openWrapUpModal() {
+      const totalMins = Math.round(analyticsData.totalSeconds / 60);
+      const topMood = getTopMoodLabel();
+      const peakHr = getPeakHourLabel();
+      const activeDays = Object.keys(analyticsData.byDaySeconds).filter(k => (analyticsData.byDaySeconds[k] || 0) > 0).length || 1;
+
+      document.getElementById('wuTotalTime').textContent = `${totalMins} min`;
+      document.getElementById('wuTopMood').textContent = topMood;
+      document.getElementById('wuPeakWindow').textContent = peakHr;
+      document.getElementById('wuDaysActive').textContent = `${activeDays} ${activeDays === 1 ? 'Day' : 'Days'}`;
+      document.getElementById('wrapUpStoryText').textContent =
+        `You have logged ${totalMins} minutes across ${activeDays} day(s), leaning most into ${topMood} vibes with peak activity around ${peakHr}.`;
+      document.getElementById('wrapUpModal').classList.add('open');
+    }
+
+    // ---------------- MASTER FX & VISUAL HELPERS ----------------
     const GLYPHS = {
       code: '{}[]()<>;:/*+-=01$&%#@',
       matrix: 'ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789',
@@ -1506,10 +1452,7 @@
       blocks: '█▓▒░▪▫'
     };
 
-    function isTikTokMode() {
-      return lyricVisualStyle.startsWith('tk_');
-    }
-
+    function isTikTokMode() { return lyricVisualStyle.startsWith('tk_'); }
     function getEffectiveLyricTime(rawSec) {
       const scaledSec = slowedReverbEnabled ? rawSec * SLOWED_TEMPO_FACTOR : rawSec;
       return Math.max(0, scaledSec + syncOffset);
@@ -1525,6 +1468,39 @@
         dockThumbImgEl.classList.remove('has-img');
         dockThumbFallbackEl.style.display = 'inline';
       }
+    }
+
+    function setMasterFxEnabled(enabled) {
+      masterFxEnabled = Boolean(enabled);
+      setToggleUi('btnToggleMasterFx', masterFxEnabled);
+
+      bokehEnabled = masterFxEnabled;
+      firefliesEnabled = masterFxEnabled;
+      petalsEnabled = false;
+      dropsEnabled = masterFxEnabled && sadMode;
+      burstEnabled = masterFxEnabled && sadMode;
+      snowEnabled = false;
+      if (!masterFxEnabled) {
+        setMistState(false);
+        bokehOrbs = [];
+        firefliesList = [];
+        petalsList = [];
+        waterDrops = [];
+        waterRipples = [];
+        waterSplashes = [];
+        snowflakes = [];
+      } else {
+        for (let i = 0; i < 14; i++) spawnBokehOrb(true);
+        for (let i = 0; i < 24; i++) spawnFirefly(true);
+      }
+
+      setToggleUi('btnToggleBokeh', bokehEnabled);
+      setToggleUi('btnToggleFireflies', firefliesEnabled);
+      setToggleUi('btnTogglePetals', petalsEnabled);
+      setToggleUi('btnToggleDrops', dropsEnabled);
+      setToggleUi('btnToggleBurst', burstEnabled);
+      setToggleUi('btnToggleSnow', snowEnabled);
+      setStatus(masterFxEnabled ? 'Master Ambient FX ON' : 'Master Ambient FX OFF');
     }
 
     function applyAudioSlowedAndReverb() {
@@ -1546,95 +1522,46 @@
       document.body.classList.toggle('slowed-reverb-mode', slowedReverbEnabled);
       setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
       document.getElementById('btnQuickSlowed').classList.toggle('on', slowedReverbEnabled);
-
       applyAudioSlowedAndReverb();
-
       if (slowedReverbEnabled) {
         rainSpeed = Math.min(rainSpeed, 0.65);
         document.getElementById('speedRange').value = rainSpeed;
         document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-        if (mode === 'spotify') {
-          dockSubInfoEl.textContent = 'Slowed ON • Spotify visual + 0.90x lyric tempo (Spotify app audio stays 1.0x)';
-          setStatus('🎧 Spotify Visual + Lyric Slowed (0.90x)');
-        } else {
-          dockSubInfoEl.textContent = 'Slowed & Reverb ON • 0.90x natural tempo';
-          setStatus('🎧 Slowed & Reverb ON (0.90x)');
-        }
+        setStatus(mode === 'spotify' ? '🎧 Spotify Visual + Lyric Slowed (0.90x)' : '🎧 Slowed & Reverb ON (0.90x)');
       } else {
-        dockSubInfoEl.textContent = `Mood: ${activeDetectedMood.toUpperCase()} • Ready`;
         setStatus('Slowed & Reverb OFF');
       }
       updateBpmDisplay(autoBeatEnabled);
     }
 
-    // ---------------- AUTO SONG MOOD ENGINE ----------------
     function classifySongMood(titleText = '', lyricsSample = '') {
       const hay = `${titleText} ${lyricsSample}`.toLowerCase();
-
-      if (/\b(sad|cry|tears|lonely|alone|hurt|broken|goodbye|miss|pain|sorrow|dark|rain|cold)\b/.test(hay)) {
-        return 'melancholic';
-      }
-      if (/\b(love|heart|kiss|darling|dream|soul|forever|rose|petals|night|moon|star|hand)\b/.test(hay)) {
-        return 'romantic';
-      }
-      if (/\b(fire|burn|fight|bass|drop|power|fast|run|beat|wild|king|nightcore|party|pump)\b/.test(hay)) {
-        return 'energetic';
-      }
+      if (/\b(sad|cry|tears|lonely|alone|hurt|broken|goodbye|miss|pain|sorrow|dark|rain|cold)\b/.test(hay)) return 'melancholic';
+      if (/\b(love|heart|kiss|darling|dream|soul|forever|rose|petals|night|moon|star|hand)\b/.test(hay)) return 'romantic';
+      if (/\b(fire|burn|fight|bass|drop|power|fast|run|beat|wild|king|nightcore|party|pump)\b/.test(hay)) return 'energetic';
       return 'chill';
     }
 
     function applyMoodProfile(moodKey, announce = true) {
       activeDetectedMood = moodKey;
-
       if (moodKey === 'melancholic') {
-        primaryColor = '#7dd3fc';
-        secondaryColor = '#60a5fa';
-        applyCustomBg('#030711');
-        rainSpeed = slowedReverbEnabled ? 0.5 : 0.6;
-        pulseStrength = 0.75;
-        lyricVisualStyle = 'tk_fade';
-        glyphMode = 'dots';
-        bokehEnabled = true;
-        firefliesEnabled = true;
-        petalsEnabled = false;
-        setMistState(true);
-        setDropsState(true);
+        primaryColor = '#7dd3fc'; secondaryColor = '#60a5fa'; applyCustomBg('#030711');
+        rainSpeed = slowedReverbEnabled ? 0.5 : 0.6; pulseStrength = 0.75; lyricVisualStyle = 'tk_fade'; glyphMode = 'dots';
+        bokehEnabled = masterFxEnabled; firefliesEnabled = masterFxEnabled; petalsEnabled = false;
+        setMistState(masterFxEnabled); setDropsState(masterFxEnabled);
       } else if (moodKey === 'romantic') {
-        primaryColor = '#f472b6';
-        secondaryColor = '#fbbf24';
-        applyCustomBg('#090409');
-        rainSpeed = slowedReverbEnabled ? 0.55 : 0.75;
-        pulseStrength = 0.95;
-        lyricVisualStyle = 'tk_float';
-        glyphMode = 'dots';
-        bokehEnabled = true;
-        firefliesEnabled = true;
-        petalsEnabled = true;
+        primaryColor = '#f472b6'; secondaryColor = '#fbbf24'; applyCustomBg('#090409');
+        rainSpeed = slowedReverbEnabled ? 0.55 : 0.75; pulseStrength = 0.95; lyricVisualStyle = 'tk_float'; glyphMode = 'dots';
+        bokehEnabled = masterFxEnabled; firefliesEnabled = masterFxEnabled; petalsEnabled = masterFxEnabled;
         setMistState(false);
       } else if (moodKey === 'energetic') {
-        primaryColor = '#00ff66';
-        secondaryColor = '#00e5ff';
-        applyCustomBg('#050608');
-        rainSpeed = slowedReverbEnabled ? 0.9 : 1.35;
-        pulseStrength = 1.55;
-        lyricVisualStyle = 'tk_neon';
-        glyphMode = 'code';
-        bokehEnabled = false;
-        firefliesEnabled = false;
-        petalsEnabled = false;
-        setMistState(false);
+        primaryColor = '#00ff66'; secondaryColor = '#00e5ff'; applyCustomBg('#050608');
+        rainSpeed = slowedReverbEnabled ? 0.9 : 1.35; pulseStrength = 1.55; lyricVisualStyle = 'tk_neon'; glyphMode = 'code';
+        bokehEnabled = false; firefliesEnabled = false; petalsEnabled = false; setMistState(false);
       } else {
-        primaryColor = '#fbbf24';
-        secondaryColor = '#38bdf8';
-        applyCustomBg('#070605');
-        rainSpeed = slowedReverbEnabled ? 0.5 : 0.65;
-        pulseStrength = 0.9;
-        lyricVisualStyle = 'tk_blur';
-        glyphMode = 'dots';
-        bokehEnabled = true;
-        firefliesEnabled = true;
-        petalsEnabled = false;
-        setMistState(false);
+        primaryColor = '#fbbf24'; secondaryColor = '#38bdf8'; applyCustomBg('#070605');
+        rainSpeed = slowedReverbEnabled ? 0.5 : 0.65; pulseStrength = 0.9; lyricVisualStyle = 'tk_blur'; glyphMode = 'dots';
+        bokehEnabled = masterFxEnabled; firefliesEnabled = masterFxEnabled; petalsEnabled = false; setMistState(false);
       }
 
       document.documentElement.style.setProperty('--primary', primaryColor);
@@ -1652,18 +1579,12 @@
       document.getElementById('pulseRange').value = pulseStrength;
       document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
 
-      if (bokehEnabled && bokehOrbs.length < 14) {
-        for (let i = 0; i < 14; i++) spawnBokehOrb(true);
-      }
-      if (firefliesEnabled && firefliesList.length < 24) {
-        for (let i = 0; i < 24; i++) spawnFirefly(true);
-      }
-      if (petalsEnabled && petalsList.length < 16) {
-        for (let i = 0; i < 16; i++) spawnPetal(true);
-      }
+      if (bokehEnabled && bokehOrbs.length < 14) for (let i = 0; i < 14; i++) spawnBokehOrb(true);
+      if (firefliesEnabled && firefliesList.length < 24) for (let i = 0; i < 24; i++) spawnFirefly(true);
+      if (petalsEnabled && petalsList.length < 16) for (let i = 0; i < 16; i++) spawnPetal(true);
 
       buildTextTargets(currentLine, false);
-      moodStatusHintEl.textContent = `Active Mood: ${moodKey.toUpperCase()} — Auto Mood ${autoMoodEnabled ? 'ON' : 'OFF'}. You can override any toggle or slider anytime.`;
+      moodStatusHintEl.textContent = `Active Mood: ${moodKey.toUpperCase()} — Auto Mood ${autoMoodEnabled ? 'ON' : 'OFF'}.`;
       if (announce) {
         dockSubInfoEl.textContent = `Auto Mood: ${moodKey.toUpperCase()}`;
         setStatus(`✨ Mood: ${moodKey.toUpperCase()}`);
@@ -1676,8 +1597,7 @@
       const sig = `${titleText}|${sample.slice(0, 120)}`;
       if (sig === lastMoodSignature) return;
       lastMoodSignature = sig;
-      const detected = classifySongMood(titleText, sample);
-      applyMoodProfile(detected, true);
+      applyMoodProfile(classifySongMood(titleText, sample), true);
     }
 
     function setAutoMoodEnabled(enabled) {
@@ -1692,12 +1612,10 @@
           applyMoodProfile(selectedMoodProfile, true);
         }
       } else {
-        moodStatusHintEl.textContent = 'Auto Mood OFF — Manual settings locked until you turn Auto Mood back ON.';
         setStatus('Auto Mood OFF (Manual Mode)');
       }
     }
 
-    // ---------------- BOKEH, FIREFLIES & PETALS ----------------
     function spawnBokehOrb(randomY = false) {
       if (bokehOrbs.length > 26) return;
       bokehOrbs.push({
@@ -1748,10 +1666,8 @@
       document.body.appendChild(probe);
       const computed = getComputedStyle(probe).color;
       document.body.removeChild(probe);
-
       const m = computed.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
-      if (m) return { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) };
-      return { r: 56, g: 189, b: 248 };
+      return m ? { r: Number(m[1]), g: Number(m[2]), b: Number(m[3]) } : { r: 56, g: 189, b: 248 };
     }
 
     function syncWaterDropPaletteFromTheme() {
@@ -1760,7 +1676,6 @@
       const r = Math.min(255, Math.round(base.r * 0.72 + 70));
       const g = Math.min(255, Math.round(base.g * 0.72 + 70));
       const b = Math.min(255, Math.round(base.b * 0.72 + 70));
-
       syncedDropRgb = { r, g, b };
       syncedHighlightRgb = {
         r: Math.min(255, Math.round(r * 0.45 + 140)),
@@ -1769,9 +1684,7 @@
       };
     }
 
-    function setStatus(msg) {
-      document.getElementById('statusBar').textContent = msg;
-    }
+    function setStatus(msg) { document.getElementById('statusBar').textContent = msg; }
 
     function updateBpmDisplay(isAuto = false) {
       const lbl = document.getElementById('lblBpm');
@@ -1784,12 +1697,8 @@
     function estimateTempoFromSeed(seedStr) {
       if (!seedStr || !autoBeatEnabled) return;
       let hash = 0;
-      for (let i = 0; i < seedStr.length; i++) {
-        hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
-        hash |= 0;
-      }
-      const normalized = Math.abs(hash) % 66;
-      bpm = 84 + normalized;
+      for (let i = 0; i < seedStr.length; i++) hash = ((hash << 5) - hash) + seedStr.charCodeAt(i);
+      bpm = 84 + (Math.abs(hash) % 66);
       lastBeatStep = -1;
       updateBpmDisplay(true);
     }
@@ -1801,7 +1710,6 @@
         if (dt >= 324 && dt <= 1000) {
           beatIntervals.push(dt);
           if (beatIntervals.length > 10) beatIntervals.shift();
-
           if (beatIntervals.length >= 3) {
             const avgInterval = beatIntervals.reduce((a, b) => a + b, 0) / beatIntervals.length;
             const detected = Math.min(185, Math.max(60, Math.round(60000 / avgInterval)));
@@ -1852,7 +1760,6 @@
       qBtn.classList.toggle('on', lyricsVisible);
       qBtn.textContent = lyricsVisible ? '💬 Lyrics' : '🙈 Lyrics';
       tiktokStageEl.classList.toggle('hidden-lyrics', !lyricsVisible);
-      setStatus(lyricsVisible ? 'Lyrics ON' : 'Lyrics Hidden');
     }
 
     function applyLyricPosition() {
@@ -1862,17 +1769,10 @@
     }
 
     function renderTikTokLyricLine(forceAnimate = false) {
-      if (!isTikTokMode()) {
-        tiktokStageEl.style.display = 'none';
-        return;
-      }
+      if (!isTikTokMode()) { tiktokStageEl.style.display = 'none'; return; }
       tiktokStageEl.style.display = 'block';
       tiktokStageEl.classList.toggle('hidden-lyrics', !lyricsVisible);
-
-      tiktokStageEl.classList.remove(
-        'tk-neon', 'tk-karaoke', 'tk-wave', 'tk-glitch', 'tk-subtitle', 'tk-float'
-      );
-
+      tiktokStageEl.classList.remove('tk-neon', 'tk-karaoke', 'tk-wave', 'tk-glitch', 'tk-subtitle', 'tk-float');
       if (lyricVisualStyle === 'tk_neon') tiktokStageEl.classList.add('tk-neon');
       else if (lyricVisualStyle === 'tk_karaoke') tiktokStageEl.classList.add('tk-karaoke');
       else if (lyricVisualStyle === 'tk_wave') tiktokStageEl.classList.add('tk-wave');
@@ -1898,7 +1798,6 @@
         else if (lyricVisualStyle === 'tk_zoom') tiktokMainEl.classList.add('tk-zoom-anim');
         else if (lyricVisualStyle === 'tk_blur') tiktokMainEl.classList.add('tk-blur-anim');
       }
-
       tiktokNextEl.textContent = nextLine ? `NEXT: ${nextLine}` : '';
     }
 
@@ -1906,7 +1805,6 @@
       if (!isTikTokMode() || !lyricsVisible) return;
       const span = Math.max(0.7, lineEndTime - lineStartTime);
       const progress = Math.min(1, Math.max(0, (currentSec - lineStartTime) / span));
-
       if (lyricVisualStyle === 'tk_karaoke') {
         const wordEls = tiktokMainEl.querySelectorAll('.tk-word');
         if (!wordEls.length) return;
@@ -1929,29 +1827,21 @@
 
     function formatStampClock(sec) {
       const safeSec = Math.max(0, Math.floor(sec));
-      const mins = String(Math.floor(safeSec / 60)).padStart(2, '0');
-      const rem = String(safeSec % 60).padStart(2, '0');
-      return `${mins}:${rem}`;
+      return `${String(Math.floor(safeSec / 60)).padStart(2, '0')}:${String(safeSec % 60).padStart(2, '0')}`;
     }
 
     function updateSceneStamp(currentSec, now, force = false) {
       if (!sceneStampEnabled) return;
       if (!force && now - lastStampTextUpdate < 450) return;
       lastStampTextUpdate = now;
-
       const sceneIdx = Math.floor(Math.max(0, currentSec) / 28) % ANIME_SCENES.length;
       if (sceneIdx !== lastSceneIndex) {
         lastSceneIndex = sceneIdx;
         sceneStampEl.style.transform = 'translateY(-4px)';
         setTimeout(() => { sceneStampEl.style.transform = 'translateY(0)'; }, 180);
       }
-
-      const sceneNum = String(sceneIdx + 1).padStart(2, '0');
-      const vibeLabel = sadMode
-        ? 'RAIN & TEARS'
-        : (slowedReverbEnabled ? 'SLOWED ECHO' : (chillNightMode ? 'LATE NIGHT DESK' : ANIME_SCENES[sceneIdx]));
-
-      sceneStampTopEl.textContent = `SCENE ${sceneNum} // ${formatStampClock(currentSec)}`;
+      const vibeLabel = sadMode ? 'RAIN & TEARS' : (slowedReverbEnabled ? 'SLOWED ECHO' : (chillNightMode ? 'LATE NIGHT DESK' : ANIME_SCENES[sceneIdx]));
+      sceneStampTopEl.textContent = `SCENE ${String(sceneIdx + 1).padStart(2, '0')} // ${formatStampClock(currentSec)}`;
       sceneStampSubEl.textContent = vibeLabel;
     }
 
@@ -1960,13 +1850,7 @@
       setToggleUi('btnToggleSceneStamp', sceneStampEnabled);
       sceneStampEl.classList.toggle('active', sceneStampEnabled);
       animeGrainEl.classList.toggle('active', sceneStampEnabled);
-
-      if (sceneStampEnabled) {
-        updateSceneStamp(0, performance.now(), true);
-        setStatus('🎞️ Anime Scene Stamp ON');
-      } else {
-        setStatus('Anime Scene Stamp OFF');
-      }
+      if (sceneStampEnabled) updateSceneStamp(0, performance.now(), true);
     }
 
     function setSadMode(enabled) {
@@ -1974,33 +1858,14 @@
       document.body.classList.toggle('sad-mode', sadMode);
       setToggleUi('btnToggleSad', sadMode);
       document.getElementById('btnQuickSad').classList.toggle('on', sadMode);
-
       if (sadMode) {
-        applyTheme('#7dd3fc', true);
-        applyCustomBg('#02060c');
-        rainSpeed = 0.45;
-        pulseStrength = 0.65;
-        transitionMode = 'smooth';
-        glyphMode = 'dots';
-        ghostEchoEnabled = true;
-        microAnimEnabled = true;
-        microAnimStyle = 'teardrop';
-        setMistState(true);
-        setDropsState(true);
-        setBurstState(true);
-        setToggleUi('btnToggleGhostEcho', true);
-        setToggleUi('btnToggleMicroAnim', true);
-        document.getElementById('microAnimStyleSelect').value = 'teardrop';
-        document.getElementById('speedRange').value = rainSpeed;
-        document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-        document.getElementById('pulseRange').value = pulseStrength;
-        document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
-        document.getElementById('glyphSelect').value = glyphMode;
+        applyTheme('#7dd3fc', true); applyCustomBg('#02060c');
+        rainSpeed = 0.45; pulseStrength = 0.65; transitionMode = 'smooth'; glyphMode = 'dots';
+        ghostEchoEnabled = true; microAnimEnabled = true; microAnimStyle = 'teardrop';
+        setMistState(masterFxEnabled); setDropsState(masterFxEnabled); setBurstState(masterFxEnabled);
         for (let i = 0; i < 12; i++) spawnTeardrop();
-        setStatus('🌧️ Realistic Sad Mode ON');
       } else {
         applyCustomBg('#050608');
-        setStatus('Sad Mode OFF');
       }
     }
 
@@ -2008,17 +1873,8 @@
       chillNightMode = Boolean(enabled);
       document.body.classList.toggle('chill-night-mode', chillNightMode);
       setToggleUi('btnToggleChillNight', chillNightMode);
-      if (chillNightMode) {
-        applyTheme('#f59e0b', false);
-        applyCustomBg('#090603');
-        rainSpeed = 0.45;
-        document.getElementById('speedRange').value = rainSpeed;
-        document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-        setStatus('🌙 Chill Night Desk Mode ON');
-      } else {
-        applyCustomBg('#050608');
-        setStatus('Chill Night Desk Mode OFF');
-      }
+      if (chillNightMode) { applyTheme('#f59e0b', false); applyCustomBg('#090603'); rainSpeed = 0.45; }
+      else applyCustomBg('#050608');
     }
 
     function setZenMode(enabled) {
@@ -2026,106 +1882,45 @@
       document.body.classList.toggle('zen-mode', zenMode);
       setToggleUi('btnToggleZen', zenMode);
       document.getElementById('btnQuickZen').classList.toggle('on', zenMode);
-      setStatus(zenMode ? '🧘 Zen Mode ON (Esc to exit)' : 'Zen Mode OFF');
     }
 
-    function setDropsState(enabled) {
-      dropsEnabled = Boolean(enabled);
-      setToggleUi('btnToggleDrops', dropsEnabled);
-      document.getElementById('btnQuickDrops').classList.toggle('on', dropsEnabled);
-    }
-
+    function setDropsState(enabled) { dropsEnabled = Boolean(enabled); setToggleUi('btnToggleDrops', dropsEnabled); }
     function triggerBurstWave(count = 16) {
       for (let i = 0; i < count; i++) {
         setTimeout(() => {
           if (!burstEnabled && !dropsEnabled) return;
-          spawnWaterDrop(
-            Math.random() * dropCanvas.width,
-            -25,
-            dropCanvas.height * (0.18 + Math.random() * 0.72)
-          );
+          spawnWaterDrop(Math.random() * dropCanvas.width, -25, dropCanvas.height * (0.18 + Math.random() * 0.72));
         }, i * 38);
       }
     }
-
-    function setBurstState(enabled) {
-      burstEnabled = Boolean(enabled);
-      setToggleUi('btnToggleBurst', burstEnabled);
-      if (burstEnabled) triggerBurstWave(18);
-    }
+    function setBurstState(enabled) { burstEnabled = Boolean(enabled); setToggleUi('btnToggleBurst', burstEnabled); if (burstEnabled) triggerBurstWave(18); }
 
     function triggerLoveEasterEgg() {
       loveAuraUntil = performance.now() + 6500;
       loveBannerEl.classList.add('show');
       setTimeout(() => loveBannerEl.classList.remove('show'), 4200);
-
       for (let i = 0; i < 24; i++) {
-        setTimeout(() => {
-          spawnFloatingHeart(
-            dropCanvas.width * (0.12 + Math.random() * 0.76),
-            dropCanvas.height * (0.45 + Math.random() * 0.45),
-            0.9 + Math.random() * 0.7
-          );
-        }, i * 95);
+        setTimeout(() => spawnFloatingHeart(dropCanvas.width * (0.12 + Math.random() * 0.76), dropCanvas.height * (0.45 + Math.random() * 0.45), 0.9 + Math.random() * 0.7), i * 95);
       }
       spawnPulseRing(dropCanvas.width * 0.5, dropCanvas.height * 0.5);
-      setTimeout(() => spawnPulseRing(dropCanvas.width * 0.5, dropCanvas.height * 0.5), 350);
-      setStatus('💖 "I Love You" Romantic Aura');
     }
 
     function spawnSnowflake() {
       if (snowflakes.length > 130) return;
-      snowflakes.push({
-        x: Math.random() * dropCanvas.width,
-        y: -15,
-        radius: 1.6 + Math.random() * 3.2,
-        vy: 0.9 + Math.random() * 1.6,
-        vx: (Math.random() - 0.5) * 0.8,
-        swayPhase: Math.random() * Math.PI * 2,
-        swaySpeed: 0.015 + Math.random() * 0.02,
-        alpha: 0.45 + Math.random() * 0.45
-      });
+      snowflakes.push({ x: Math.random() * dropCanvas.width, y: -15, radius: 1.6 + Math.random() * 3.2, vy: 0.9 + Math.random() * 1.6, vx: (Math.random() - 0.5) * 0.8, swayPhase: Math.random() * Math.PI * 2, swaySpeed: 0.015 + Math.random() * 0.02, alpha: 0.45 + Math.random() * 0.45 });
     }
-
     function spawnFloatingHeart(x = null, y = null, scale = 1) {
       if (floatingHearts.length > 45) return;
-      const hx = x ?? (dropCanvas.width * (0.2 + Math.random() * 0.6));
-      const hy = y ?? (dropCanvas.height * (0.58 + Math.random() * 0.22));
-      floatingHearts.push({
-        x: hx,
-        y: hy,
-        vy: -(1.2 + Math.random() * 1.3),
-        vx: (Math.random() - 0.5) * 0.95,
-        scale: 0.55 * scale,
-        targetScale: (1.15 + Math.random() * 0.45) * scale,
-        alpha: 0.96,
-        wobble: Math.random() * Math.PI * 2
-      });
+      floatingHearts.push({ x: x ?? (dropCanvas.width * (0.2 + Math.random() * 0.6)), y: y ?? (dropCanvas.height * (0.58 + Math.random() * 0.22)), vy: -(1.2 + Math.random() * 1.3), vx: (Math.random() - 0.5) * 0.95, scale: 0.55 * scale, targetScale: (1.15 + Math.random() * 0.45) * scale, alpha: 0.96, wobble: Math.random() * Math.PI * 2 });
     }
-
     function spawnPulseRing(x = null, y = null) {
       if (pulseRings.length > 24) return;
-      pulseRings.push({
-        x: x ?? (dropCanvas.width * (0.25 + Math.random() * 0.5)),
-        y: y ?? (dropCanvas.height * (0.35 + Math.random() * 0.35)),
-        radius: 8,
-        maxRadius: 110 + Math.random() * 65,
-        alpha: 0.82
-      });
+      pulseRings.push({ x: x ?? (dropCanvas.width * (0.25 + Math.random() * 0.5)), y: y ?? (dropCanvas.height * (0.35 + Math.random() * 0.35)), radius: 8, maxRadius: 110 + Math.random() * 65, alpha: 0.82 });
     }
-
     function spawnTeardrop(x = null, y = null) {
       if (teardropParticles.length > 55) return;
-      teardropParticles.push({
-        x: x ?? (dropCanvas.width * (0.12 + Math.random() * 0.76)),
-        y: y ?? (dropCanvas.height * (0.08 + Math.random() * 0.28)),
-        vy: 1.9 + Math.random() * 2.1,
-        vx: (Math.random() - 0.5) * 0.4,
-        size: 5 + Math.random() * 4.5,
-        alpha: 0.86
-      });
+      teardropParticles.push({ x: x ?? (dropCanvas.width * (0.12 + Math.random() * 0.76)), y: y ?? (dropCanvas.height * (0.08 + Math.random() * 0.28)), vy: 1.9 + Math.random() * 2.1, vx: (Math.random() - 0.5) * 0.4, size: 5 + Math.random() * 4.5, alpha: 0.86 });
     }
-
     function triggerMicroAnimation(styleOverride = null, x = null, y = null) {
       const st = styleOverride || microAnimStyle;
       if (st === 'pulse') spawnPulseRing(x, y);
@@ -2134,305 +1929,127 @@
     }
 
     function drawHeartShape(c, x, y, size, color, alpha) {
-      c.save();
-      c.translate(x, y);
-      c.scale(size, size);
-      c.globalAlpha = Math.max(0, alpha);
-      c.fillStyle = color;
-      c.shadowColor = color;
-      c.shadowBlur = 16;
-      c.beginPath();
-      c.moveTo(0, 8);
-      c.bezierCurveTo(-14, -6, -24, 6, 0, 24);
-      c.bezierCurveTo(24, 6, 14, -6, 0, 8);
-      c.closePath();
-      c.fill();
-      c.restore();
+      c.save(); c.translate(x, y); c.scale(size, size); c.globalAlpha = Math.max(0, alpha);
+      c.fillStyle = color; c.shadowColor = color; c.shadowBlur = 16;
+      c.beginPath(); c.moveTo(0, 8); c.bezierCurveTo(-14, -6, -24, 6, 0, 24); c.bezierCurveTo(24, 6, 14, -6, 0, 8); c.closePath(); c.fill(); c.restore();
     }
-
     function drawTeardropShape(c, x, y, size, color, alpha) {
-      c.save();
-      c.translate(x, y);
-      c.globalAlpha = Math.max(0, alpha);
-      c.fillStyle = color;
-      c.shadowColor = color;
-      c.shadowBlur = 10;
-      c.beginPath();
-      c.moveTo(0, -size * 1.4);
-      c.bezierCurveTo(size, 0, size, size * 1.1, 0, size * 1.1);
-      c.bezierCurveTo(-size, size * 1.1, -size, 0, 0, -size * 1.4);
-      c.closePath();
-      c.fill();
-      c.restore();
+      c.save(); c.translate(x, y); c.globalAlpha = Math.max(0, alpha);
+      c.fillStyle = color; c.shadowColor = color; c.shadowBlur = 10;
+      c.beginPath(); c.moveTo(0, -size * 1.4); c.bezierCurveTo(size, 0, size, size * 1.1, 0, size * 1.1); c.bezierCurveTo(-size, size * 1.1, -size, 0, 0, -size * 1.4); c.closePath(); c.fill(); c.restore();
     }
 
     function spawnWaterDrop(x = Math.random() * dropCanvas.width, y = -25, targetY = null) {
       if (waterDrops.length > 95) return;
-      waterDrops.push({
-        x,
-        y,
-        targetY: targetY ?? (dropCanvas.height * (0.18 + Math.random() * 0.72)),
-        vy: 5.5 + Math.random() * 4.2,
-        gravity: 0.24 + Math.random() * 0.14,
-        length: 14 + Math.random() * 14,
-        thickness: 1.3 + Math.random() * 1.1,
-        alpha: 0.52 + Math.random() * 0.33
-      });
+      waterDrops.push({ x, y, targetY: targetY ?? (dropCanvas.height * (0.18 + Math.random() * 0.72)), vy: 5.5 + Math.random() * 4.2, gravity: 0.24 + Math.random() * 0.14, length: 14 + Math.random() * 14, thickness: 1.3 + Math.random() * 1.1, alpha: 0.52 + Math.random() * 0.33 });
     }
-
     function spawnWaterRipple(x, y, scale = 1) {
       if (waterRipples.length > 75) return;
-      const maxRadius = (34 + Math.random() * 22) * scale;
-      waterRipples.push({ x, y, radius: 2, maxRadius, alpha: 0.78 });
+      waterRipples.push({ x, y, radius: 2, maxRadius: (34 + Math.random() * 22) * scale, alpha: 0.78 });
     }
-
     function spawnWaterSplashes(x, y, count = 3) {
       if (waterSplashes.length > 100) return;
       for (let i = 0; i < count; i++) {
         const angle = -Math.PI * (0.15 + Math.random() * 0.7);
         const speed = 1.3 + Math.random() * 2.4;
-        waterSplashes.push({
-          x,
-          y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          gravity: 0.16,
-          radius: 1.2 + Math.random() * 1.1,
-          alpha: 0.8
-        });
+        waterSplashes.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, gravity: 0.16, radius: 1.2 + Math.random() * 1.1, alpha: 0.8 });
       }
     }
 
     function updateAndDrawOverlayEffects(now) {
       syncWaterDropPaletteFromTheme();
       dctx.clearRect(0, 0, dropCanvas.width, dropCanvas.height);
+      if (!masterFxEnabled) return;
 
-      if (bokehEnabled && now - lastBokehSpawn > 650) {
-        spawnBokehOrb(false);
-        lastBokehSpawn = now;
-      }
-
-      if (firefliesEnabled && now - lastFireflySpawn > 280) {
-        spawnFirefly(false);
-        lastFireflySpawn = now;
-      }
-
-      if (petalsEnabled && now - lastPetalSpawn > 320) {
-        spawnPetal(false);
-        lastPetalSpawn = now;
-      }
-
-      if (dropsEnabled && now - lastDropSpawn > (sadMode ? 130 : 195)) {
-        spawnWaterDrop();
-        lastDropSpawn = now;
-      }
-
-      if (burstEnabled && now - lastBurstWave > (sadMode ? 1700 : 2300)) {
-        triggerBurstWave(12);
-        lastBurstWave = now;
-      }
-
-      if (snowEnabled && now - lastSnowSpawn > 110) {
-        spawnSnowflake();
-        lastSnowSpawn = now;
-      }
-
-      if (microAnimEnabled && now - lastMicroSpawn > (sadMode ? 1200 : 1900) && (glowEnergy > 0.32 || sadMode)) {
-        triggerMicroAnimation();
-        lastMicroSpawn = now;
-      }
+      if (bokehEnabled && now - lastBokehSpawn > 650) { spawnBokehOrb(false); lastBokehSpawn = now; }
+      if (firefliesEnabled && now - lastFireflySpawn > 280) { spawnFirefly(false); lastFireflySpawn = now; }
+      if (petalsEnabled && now - lastPetalSpawn > 320) { spawnPetal(false); lastPetalSpawn = now; }
+      if (dropsEnabled && now - lastDropSpawn > (sadMode ? 130 : 195)) { spawnWaterDrop(); lastDropSpawn = now; }
+      if (burstEnabled && now - lastBurstWave > (sadMode ? 1700 : 2300)) { triggerBurstWave(12); lastBurstWave = now; }
+      if (snowEnabled && now - lastSnowSpawn > 110) { spawnSnowflake(); lastSnowSpawn = now; }
+      if (microAnimEnabled && now - lastMicroSpawn > (sadMode ? 1200 : 1900) && (glowEnergy > 0.32 || sadMode)) { triggerMicroAnimation(); lastMicroSpawn = now; }
 
       const { r, g, b } = syncedDropRgb;
       const { r: hr, g: hg, b: hb } = syncedHighlightRgb;
       const inLoveAura = now < loveAuraUntil;
 
-      // 1. Bokeh Orbs
       for (let i = bokehOrbs.length - 1; i >= 0; i--) {
-        const bo = bokehOrbs[i];
-        bo.phase += 0.015;
-        bo.x += bo.vx + Math.sin(bo.phase) * 0.25;
-        bo.y += bo.vy * (0.6 + glowEnergy * 0.45);
-
+        const bo = bokehOrbs[i]; bo.phase += 0.015; bo.x += bo.vx + Math.sin(bo.phase) * 0.25; bo.y += bo.vy * (0.6 + glowEnergy * 0.45);
         const orbColor = bo.warm ? '255, 196, 120' : `${r}, ${g}, ${b}`;
         const pulseR = bo.radius * (1 + glowEnergy * 0.08);
         const grad = dctx.createRadialGradient(bo.x, bo.y, 1, bo.x, bo.y, pulseR);
         grad.addColorStop(0, `rgba(${orbColor}, ${bo.alpha * 1.15})`);
         grad.addColorStop(0.65, `rgba(${orbColor}, ${bo.alpha * 0.4})`);
         grad.addColorStop(1, `rgba(${orbColor}, 0)`);
-
-        dctx.fillStyle = grad;
-        dctx.beginPath();
-        dctx.arc(bo.x, bo.y, pulseR, 0, Math.PI * 2);
-        dctx.fill();
-
+        dctx.fillStyle = grad; dctx.beginPath(); dctx.arc(bo.x, bo.y, pulseR, 0, Math.PI * 2); dctx.fill();
         if (bo.y < -pulseR - 20) bokehOrbs.splice(i, 1);
       }
 
-      // 2. Soft Floating Fireflies
       for (let i = firefliesList.length - 1; i >= 0; i--) {
-        const ff = firefliesList[i];
-        ff.twinklePhase += ff.twinkleSpeed;
-        ff.x += ff.vx + Math.sin(ff.twinklePhase * 0.7) * 0.35;
-        ff.y += ff.vy;
-
+        const ff = firefliesList[i]; ff.twinklePhase += ff.twinkleSpeed; ff.x += ff.vx + Math.sin(ff.twinklePhase * 0.7) * 0.35; ff.y += ff.vy;
         const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(ff.twinklePhase));
         const glowRadius = ff.radius * (2.6 + glowEnergy * 1.2);
         const fGrad = dctx.createRadialGradient(ff.x, ff.y, 0.2, ff.x, ff.y, glowRadius);
         fGrad.addColorStop(0, `rgba(255, 244, 196, ${ff.alpha * pulse})`);
         fGrad.addColorStop(0.45, `rgba(${r}, ${g}, ${b}, ${ff.alpha * pulse * 0.55})`);
         fGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-
-        dctx.fillStyle = fGrad;
-        dctx.beginPath();
-        dctx.arc(ff.x, ff.y, glowRadius, 0, Math.PI * 2);
-        dctx.fill();
-
+        dctx.fillStyle = fGrad; dctx.beginPath(); dctx.arc(ff.x, ff.y, glowRadius, 0, Math.PI * 2); dctx.fill();
         if (ff.y < -20) firefliesList.splice(i, 1);
       }
 
-      // 3. Drifting Petals
       for (let i = petalsList.length - 1; i >= 0; i--) {
-        const pt = petalsList[i];
-        pt.swayPhase += 0.03;
-        pt.angle += pt.spin;
-        pt.x += pt.vx + Math.sin(pt.swayPhase) * 0.75;
-        pt.y += pt.vy;
-
-        dctx.save();
-        dctx.translate(pt.x, pt.y);
-        dctx.rotate(pt.angle);
-        dctx.globalAlpha = pt.alpha;
-        dctx.fillStyle = primaryColor;
-        dctx.beginPath();
-        dctx.ellipse(0, 0, pt.size, pt.size * 0.55, 0, 0, Math.PI * 2);
-        dctx.fill();
-        dctx.restore();
-
+        const pt = petalsList[i]; pt.swayPhase += 0.03; pt.angle += pt.spin; pt.x += pt.vx + Math.sin(pt.swayPhase) * 0.75; pt.y += pt.vy;
+        dctx.save(); dctx.translate(pt.x, pt.y); dctx.rotate(pt.angle); dctx.globalAlpha = pt.alpha; dctx.fillStyle = primaryColor;
+        dctx.beginPath(); dctx.ellipse(0, 0, pt.size, pt.size * 0.55, 0, 0, Math.PI * 2); dctx.fill(); dctx.restore();
         if (pt.y > dropCanvas.height + 25) petalsList.splice(i, 1);
       }
 
-      // 4. Snowflakes
       for (let i = snowflakes.length - 1; i >= 0; i--) {
-        const sf = snowflakes[i];
-        sf.swayPhase += sf.swaySpeed;
-        sf.x += sf.vx + Math.sin(sf.swayPhase) * 0.55;
-        sf.y += sf.vy;
-
-        dctx.fillStyle = `rgba(235, 248, 255, ${sf.alpha})`;
-        dctx.beginPath();
-        dctx.arc(sf.x, sf.y, sf.radius, 0, Math.PI * 2);
-        dctx.fill();
-
+        const sf = snowflakes[i]; sf.swayPhase += sf.swaySpeed; sf.x += sf.vx + Math.sin(sf.swayPhase) * 0.55; sf.y += sf.vy;
+        dctx.fillStyle = `rgba(235, 248, 255, ${sf.alpha})`; dctx.beginPath(); dctx.arc(sf.x, sf.y, sf.radius, 0, Math.PI * 2); dctx.fill();
         if (sf.y > dropCanvas.height + 15) snowflakes.splice(i, 1);
       }
 
-      // 5. Waterdrops, Ripples & Splashes
       for (let i = waterDrops.length - 1; i >= 0; i--) {
-        const d = waterDrops[i];
-        d.vy += d.gravity;
-        d.y += d.vy;
-
+        const d = waterDrops[i]; d.vy += d.gravity; d.y += d.vy;
         const tailY = Math.max(0, d.y - d.length);
         const grad = dctx.createLinearGradient(d.x, tailY, d.x, d.y);
-        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`);
-        grad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${d.alpha * 0.7})`);
-        grad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, ${d.alpha})`);
-
-        dctx.strokeStyle = grad;
-        dctx.lineWidth = d.thickness;
-        dctx.lineCap = 'round';
-        dctx.beginPath();
-        dctx.moveTo(d.x, tailY);
-        dctx.lineTo(d.x, d.y);
-        dctx.stroke();
-
-        dctx.fillStyle = `rgba(${hr}, ${hg}, ${hb}, ${d.alpha})`;
-        dctx.beginPath();
-        dctx.arc(d.x, d.y, d.thickness * 0.85, 0, Math.PI * 2);
-        dctx.fill();
-
-        if (d.y >= d.targetY) {
-          spawnWaterRipple(d.x, d.targetY, 1);
-          spawnWaterSplashes(d.x, d.targetY, 3);
-          waterDrops.splice(i, 1);
-        }
+        grad.addColorStop(0, `rgba(${r}, ${g}, ${b}, 0)`); grad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${d.alpha * 0.7})`); grad.addColorStop(1, `rgba(${hr}, ${hg}, ${hb}, ${d.alpha})`);
+        dctx.strokeStyle = grad; dctx.lineWidth = d.thickness; dctx.lineCap = 'round';
+        dctx.beginPath(); dctx.moveTo(d.x, tailY); dctx.lineTo(d.x, d.y); dctx.stroke();
+        if (d.y >= d.targetY) { spawnWaterRipple(d.x, d.targetY, 1); spawnWaterSplashes(d.x, d.targetY, 3); waterDrops.splice(i, 1); }
       }
 
       for (let i = waterRipples.length - 1; i >= 0; i--) {
-        const rip = waterRipples[i];
-        rip.radius += 1.25;
-        rip.alpha *= 0.955;
-
-        const rx = rip.radius * 1.45;
-        const ry = rip.radius * 0.52;
-
-        dctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${rip.alpha * 0.85})`;
-        dctx.lineWidth = 1.4;
-        dctx.beginPath();
-        dctx.ellipse(rip.x, rip.y, rx, ry, 0, 0, Math.PI * 2);
-        dctx.stroke();
-
+        const rip = waterRipples[i]; rip.radius += 1.25; rip.alpha *= 0.955;
+        dctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${rip.alpha * 0.85})`; dctx.lineWidth = 1.4;
+        dctx.beginPath(); dctx.ellipse(rip.x, rip.y, rip.radius * 1.45, rip.radius * 0.52, 0, 0, Math.PI * 2); dctx.stroke();
         if (rip.alpha < 0.03 || rip.radius >= rip.maxRadius) waterRipples.splice(i, 1);
       }
 
       for (let i = waterSplashes.length - 1; i >= 0; i--) {
-        const s = waterSplashes[i];
-        s.vy += s.gravity;
-        s.x += s.vx;
-        s.y += s.vy;
-        s.alpha *= 0.93;
-
-        dctx.fillStyle = `rgba(${hr}, ${hg}, ${hb}, ${s.alpha})`;
-        dctx.beginPath();
-        dctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
-        dctx.fill();
-
+        const s = waterSplashes[i]; s.vy += s.gravity; s.x += s.vx; s.y += s.vy; s.alpha *= 0.93;
+        dctx.fillStyle = `rgba(${hr}, ${hg}, ${hb}, ${s.alpha})`; dctx.beginPath(); dctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); dctx.fill();
         if (s.alpha < 0.04) waterSplashes.splice(i, 1);
       }
 
-      // 6. Micro-Animations
       for (let i = floatingHearts.length - 1; i >= 0; i--) {
-        const h = floatingHearts[i];
-        h.wobble += 0.06;
-        h.x += h.vx + Math.sin(h.wobble) * 0.65;
-        h.y += h.vy;
-        h.scale += (h.targetScale - h.scale) * 0.12;
-        h.alpha *= 0.988;
-
-        const heartColor = (inLoveAura || sadMode) ? '#ff5c8a' : primaryColor;
-        drawHeartShape(dctx, h.x, h.y, h.scale, heartColor, h.alpha);
-
+        const h = floatingHearts[i]; h.wobble += 0.06; h.x += h.vx + Math.sin(h.wobble) * 0.65; h.y += h.vy;
+        h.scale += (h.targetScale - h.scale) * 0.12; h.alpha *= 0.988;
+        drawHeartShape(dctx, h.x, h.y, h.scale, (inLoveAura || sadMode) ? '#ff5c8a' : primaryColor, h.alpha);
         if (h.alpha < 0.03 || h.y < -40) floatingHearts.splice(i, 1);
       }
 
       for (let i = pulseRings.length - 1; i >= 0; i--) {
-        const pr = pulseRings[i];
-        pr.radius += 1.65;
-        pr.alpha *= 0.962;
-
-        dctx.save();
-        dctx.strokeStyle = inLoveAura ? '#ff5c8a' : primaryColor;
-        dctx.globalAlpha = Math.max(0, pr.alpha);
-        dctx.lineWidth = 1.8;
-        dctx.shadowColor = inLoveAura ? '#ff5c8a' : primaryColor;
-        dctx.shadowBlur = 12;
-        dctx.beginPath();
-        dctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
-        dctx.stroke();
-        dctx.restore();
-
+        const pr = pulseRings[i]; pr.radius += 1.65; pr.alpha *= 0.962;
+        dctx.save(); dctx.strokeStyle = inLoveAura ? '#ff5c8a' : primaryColor; dctx.globalAlpha = Math.max(0, pr.alpha);
+        dctx.lineWidth = 1.8; dctx.beginPath(); dctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2); dctx.stroke(); dctx.restore();
         if (pr.alpha < 0.03 || pr.radius >= pr.maxRadius) pulseRings.splice(i, 1);
       }
 
       for (let i = teardropParticles.length - 1; i >= 0; i--) {
-        const td = teardropParticles[i];
-        td.vy += 0.035;
-        td.x += td.vx;
-        td.y += td.vy;
-        td.alpha *= 0.989;
-
+        const td = teardropParticles[i]; td.vy += 0.035; td.x += td.vx; td.y += td.vy; td.alpha *= 0.989;
         drawTeardropShape(dctx, td.x, td.y, td.size, sadMode ? '#93c5fd' : primaryColor, td.alpha);
-
         if (td.alpha < 0.03 || td.y > dropCanvas.height + 25) teardropParticles.splice(i, 1);
       }
     }
@@ -2441,32 +2058,20 @@
       const show = karaokeEnabled && lyricsVisible && Boolean(currentLine) && currentLine !== 'MATRIX LYRICS SYNC';
       karaokeBarEl.classList.toggle('active', show);
       if (!show) return;
-
       const words = currentLine.split(/\s+/).filter(Boolean);
       if (!words.length) return;
-
       const span = Math.max(0.8, lineEndTime - lineStartTime);
       const progress = Math.min(1, Math.max(0, (currentSec - lineStartTime) / span));
       const activeIndex = Math.min(words.length - 1, Math.floor(progress * words.length));
-
-      karaokeBarEl.innerHTML = words.map((w, idx) => {
-        const cls = idx === activeIndex ? 'k-word current' : (idx < activeIndex ? 'k-word passed' : 'k-word');
-        return `<span class="${cls}">${w}</span>`;
-      }).join('');
+      karaokeBarEl.innerHTML = words.map((w, idx) => `<span class="k-word ${idx === activeIndex ? 'current' : (idx < activeIndex ? 'passed' : '')}">${w}</span>`).join('');
     }
 
     function drawBeatBars(now) {
       beatBarsWrapEl.classList.toggle('active', beatBarsEnabled);
       if (!beatBarsEnabled) return;
-
-      const w = beatBarsCanvas.width;
-      const h = beatBarsCanvas.height;
+      const w = beatBarsCanvas.width, h = beatBarsCanvas.height;
       bctx.clearRect(0, 0, w, h);
-
-      const barCount = 36;
-      const gap = 4;
-      const barWidth = Math.max(3, (w - gap * (barCount - 1)) / barCount);
-
+      const barCount = 36, gap = 4, barWidth = Math.max(3, (w - gap * (barCount - 1)) / barCount);
       for (let i = 0; i < barCount; i++) {
         let level = 0.12;
         if (mode === 'local' && !audioEl.paused && analyser && freqData) {
@@ -2477,14 +2082,9 @@
           const centerBoost = 1 - Math.abs((i - barCount / 2) / (barCount / 2)) * 0.35;
           level = Math.min(1, (0.14 + glowEnergy * 0.58 * wave) * centerBoost);
         }
-
         const barHeight = Math.max(4, level * (h - 8));
-        const x = i * (barWidth + gap);
-        const y = h - barHeight;
-
-        bctx.fillStyle = primaryColor;
-        bctx.globalAlpha = 0.45 + level * 0.5;
-        bctx.fillRect(x, y, barWidth, barHeight);
+        bctx.fillStyle = primaryColor; bctx.globalAlpha = 0.45 + level * 0.5;
+        bctx.fillRect(i * (barWidth + gap), h - barHeight, barWidth, barHeight);
       }
       bctx.globalAlpha = 1;
     }
@@ -2497,50 +2097,22 @@
 
     function analyzeCanvasColorsAndAdapt(canvasEl, isUploadedPhoto = false) {
       try {
-        const x = canvasEl.getContext('2d');
-        const data = x.getImageData(0, 0, canvasEl.width, canvasEl.height).data;
+        const data = canvasEl.getContext('2d').getImageData(0, 0, canvasEl.width, canvasEl.height).data;
         let r = 0, g = 0, b = 0, lumSum = 0, count = 0;
-
         for (let i = 0; i < data.length; i += 4) {
           const pr = data[i], pg = data[i + 1], pb = data[i + 2];
-          const lum = 0.299 * pr + 0.587 * pg + 0.114 * pb;
-          lumSum += lum;
-          if (lum > 35 && lum < 240) {
-            r += pr; g += pg; b += pb; count++;
-          }
+          lumSum += 0.299 * pr + 0.587 * pg + 0.114 * pb;
+          if (0.299 * pr + 0.587 * pg + 0.114 * pb > 35 && 0.299 * pr + 0.587 * pg + 0.114 * pb < 240) { r += pr; g += pg; b += pb; count++; }
         }
-
         if (count > 0) {
           const avgLum = lumSum / (data.length / 4);
-          r = Math.min(255, Math.round((r / count) * 1.25));
-          g = Math.min(255, Math.round((g / count) * 1.25));
-          b = Math.min(255, Math.round((b / count) * 1.25));
-          const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
-
+          const hex = '#' + [r, g, b].map(v => Math.min(255, Math.round((v / count) * 1.25)).toString(16).padStart(2, '0')).join('');
           applyTheme(hex, false);
-
           if (isUploadedPhoto && photoAutoAdaptEnabled) {
             const autoOpacity = avgLum < 90 ? 0.52 : 0.40;
             const autoBlur = avgLum < 90 ? 6 : 9;
-            rainSpeed = avgLum < 95 ? 0.65 : 1.05;
-            baseGlow = avgLum < 95 ? 14 : 9;
-
             document.documentElement.style.setProperty('--album-opacity', autoOpacity);
-            document.getElementById('albumOpacityRange').value = autoOpacity;
-            document.getElementById('lblAlbumOpacity').textContent = `${Math.round(autoOpacity * 100)}%`;
-
             document.documentElement.style.setProperty('--album-blur', `${autoBlur}px`);
-            document.getElementById('albumBlurRange').value = autoBlur;
-            document.getElementById('lblAlbumBlur').textContent = `${autoBlur}px`;
-
-            document.getElementById('speedRange').value = rainSpeed;
-            document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-            document.getElementById('glowRange').value = baseGlow;
-            document.getElementById('lblGlow').textContent = `${baseGlow}`;
-
-            setStatus(`📸 Adapted theme (${hex}) to photo`);
-          } else {
-            setStatus(`Theme matched (${hex})`);
           }
         }
       } catch (_) {}
@@ -2550,13 +2122,9 @@
       if (!url) return;
       if (!isUploadedPhoto && (!autoAlbumColor || sadMode || chillNightMode)) return;
       if (isUploadedPhoto && !photoAutoAdaptEnabled) return;
-
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
+      const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => {
-        const c = document.createElement('canvas');
-        c.width = 28;
-        c.height = 28;
+        const c = document.createElement('canvas'); c.width = 28; c.height = 28;
         c.getContext('2d').drawImage(img, 0, 0, 28, 28);
         analyzeCanvasColorsAndAdapt(c, isUploadedPhoto);
       };
@@ -2569,42 +2137,25 @@
       const showCompact = albumEnabled && (albumLayout === 'compact' || albumLayout === 'both') && (hasCustomMedia || Boolean(currentAlbumUrl));
 
       if (showFull && hasCustomMedia && customMediaType === 'video') {
-        albumBgEl.classList.remove('active');
-        customVideoBgEl.src = customMediaUrl;
-        customVideoBgEl.classList.add('active');
-        customVideoBgEl.play().catch(() => {});
+        albumBgEl.classList.remove('active'); customVideoBgEl.src = customMediaUrl; customVideoBgEl.classList.add('active'); customVideoBgEl.play().catch(() => {});
       } else {
-        customVideoBgEl.classList.remove('active');
-        customVideoBgEl.pause();
+        customVideoBgEl.classList.remove('active'); customVideoBgEl.pause();
         const bgUrl = hasCustomMedia ? customMediaUrl : currentAlbumUrl;
         if (showFull && bgUrl) {
-          albumBgEl.style.backgroundImage = `url("${bgUrl}")`;
-          albumBgEl.classList.add('active');
+          albumBgEl.style.backgroundImage = `url("${bgUrl}")`; albumBgEl.classList.add('active');
           if (!hasCustomMedia && autoAlbumColor) extractDominantColorFromImage(bgUrl, false);
-        } else {
-          albumBgEl.classList.remove('active');
-        }
+        } else albumBgEl.classList.remove('active');
       }
 
       compactArtCardEl.classList.toggle('visible', showCompact);
       if (showCompact) {
         if (hasCustomMedia && customMediaType === 'video') {
-          compactArtImgEl.classList.remove('active');
-          compactArtVideoEl.src = customMediaUrl;
-          compactArtVideoEl.classList.add('active');
-          compactArtVideoEl.play().catch(() => {});
+          compactArtImgEl.classList.remove('active'); compactArtVideoEl.src = customMediaUrl; compactArtVideoEl.classList.add('active'); compactArtVideoEl.play().catch(() => {});
         } else {
-          compactArtVideoEl.classList.remove('active');
-          compactArtVideoEl.pause();
-          const cardUrl = hasCustomMedia ? customMediaUrl : currentAlbumUrl;
-          compactArtImgEl.src = cardUrl;
-          compactArtImgEl.classList.add('active');
+          compactArtVideoEl.classList.remove('active'); compactArtVideoEl.pause();
+          compactArtImgEl.src = hasCustomMedia ? customMediaUrl : currentAlbumUrl; compactArtImgEl.classList.add('active');
         }
-      } else {
-        compactArtImgEl.classList.remove('active');
-        compactArtVideoEl.classList.remove('active');
       }
-
       updateDockThumb();
     }
 
@@ -2613,125 +2164,68 @@
         const AudioContextClass = window.AudioContext || window.webkitAudioContext;
         audioCtx = new AudioContextClass();
         audioSourceNode = audioCtx.createMediaElementSource(audioEl);
+        lowpassNode = audioCtx.createBiquadFilter(); lowpassNode.type = 'lowpass'; lowpassNode.frequency.value = slowedReverbEnabled ? 2650 : 20000;
+        analyser = audioCtx.createAnalyser(); analyser.fftSize = 256; freqData = new Uint8Array(analyser.frequencyBinCount);
+        reverbDelayNode = audioCtx.createDelay(1.0); reverbDelayNode.delayTime.value = 0.13;
+        reverbFeedbackNode = audioCtx.createGain(); reverbFeedbackNode.gain.value = slowedReverbEnabled ? 0.30 : 0.0;
+        reverbGainNode = audioCtx.createGain(); reverbGainNode.gain.value = slowedReverbEnabled ? 0.24 : 0.0;
 
-        lowpassNode = audioCtx.createBiquadFilter();
-        lowpassNode.type = 'lowpass';
-        lowpassNode.frequency.value = slowedReverbEnabled ? 2650 : 20000;
-
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 256;
-        freqData = new Uint8Array(analyser.frequencyBinCount);
-
-        reverbDelayNode = audioCtx.createDelay(1.0);
-        reverbDelayNode.delayTime.value = 0.13;
-
-        reverbFeedbackNode = audioCtx.createGain();
-        reverbFeedbackNode.gain.value = slowedReverbEnabled ? 0.30 : 0.0;
-
-        reverbGainNode = audioCtx.createGain();
-        reverbGainNode.gain.value = slowedReverbEnabled ? 0.24 : 0.0;
-
-        audioSourceNode.connect(lowpassNode);
-        lowpassNode.connect(analyser);
-        analyser.connect(audioCtx.destination);
-
-        lowpassNode.connect(reverbDelayNode);
-        reverbDelayNode.connect(reverbFeedbackNode);
-        reverbFeedbackNode.connect(reverbDelayNode);
-        reverbDelayNode.connect(reverbGainNode);
-        reverbGainNode.connect(audioCtx.destination);
-      } else if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+        audioSourceNode.connect(lowpassNode); lowpassNode.connect(analyser); analyser.connect(audioCtx.destination);
+        lowpassNode.connect(reverbDelayNode); reverbDelayNode.connect(reverbFeedbackNode); reverbFeedbackNode.connect(reverbDelayNode); reverbDelayNode.connect(reverbGainNode); reverbGainNode.connect(audioCtx.destination);
+      } else if (audioCtx.state === 'suspended') audioCtx.resume();
       applyAudioSlowedAndReverb();
     }
 
     function updateBeatEnergy(now) {
-      if (!beatGlowEnabled) {
-        glowEnergy = 0;
-        document.body.classList.remove('bass-active');
-        return;
-      }
-
+      if (!beatGlowEnabled) { glowEnergy = 0; document.body.classList.remove('bass-active'); return; }
       const isLocalPlaying = mode === 'local' && !audioEl.paused;
       const isSpotifyPlaying = mode === 'spotify' && spIsPlaying;
       const isDemoPlaying = mode === 'demo';
-
-      if (!isLocalPlaying && !isSpotifyPlaying && !isDemoPlaying) {
-        glowEnergy *= glowDecay;
-        document.body.classList.remove('bass-active');
-        return;
-      }
+      if (!isLocalPlaying && !isSpotifyPlaying && !isDemoPlaying) { glowEnergy *= glowDecay; document.body.classList.remove('bass-active'); return; }
 
       if (isLocalPlaying && analyser && freqData) {
         analyser.getByteFrequencyData(freqData);
-        let bassSum = 0;
-        let lowMidSum = 0;
-        const bassBins = 10;
-        for (let i = 0; i < bassBins; i++) bassSum += freqData[i];
-        for (let i = bassBins; i < 24; i++) lowMidSum += freqData[i];
-
-        const bassAvg = bassSum / (bassBins * 255);
-        const lowMidAvg = lowMidSum / (14 * 255);
-        const combinedEnergy = bassAvg * 0.75 + lowMidAvg * 0.25;
-
-        const transient = bassAvg - prevBassAvg;
-        prevBassAvg = bassAvg;
-
+        let bassSum = 0, lowMidSum = 0;
+        for (let i = 0; i < 10; i++) bassSum += freqData[i];
+        for (let i = 10; i < 24; i++) lowMidSum += freqData[i];
+        const bassAvg = bassSum / (10 * 255), lowMidAvg = lowMidSum / (14 * 255);
+        const transient = bassAvg - prevBassAvg; prevBassAvg = bassAvg;
         if (transient > 0.042 || bassAvg > 0.5) {
           glowEnergy = Math.min(1.65, Math.max(glowEnergy, bassAvg * 1.38 + transient * 3.1));
           if (autoBeatEnabled && transient > 0.05) recordDetectedBeatInterval(now);
-        } else {
-          glowEnergy = Math.max(glowEnergy * glowDecay, combinedEnergy * 0.45);
-        }
+        } else glowEnergy = Math.max(glowEnergy * glowDecay, (bassAvg * 0.75 + lowMidAvg * 0.25) * 0.45);
       } else {
         const activeBpm = slowedReverbEnabled ? Math.max(50, bpm * SLOWED_TEMPO_FACTOR) : bpm;
         const beatMs = 60000 / activeBpm;
-        const elapsedMs = isSpotifyPlaying
-          ? (spProgressMs + (performance.now() - spLastFetchTime) + syncOffset * 1000)
-          : now;
+        const elapsedMs = isSpotifyPlaying ? (spProgressMs + (performance.now() - spLastFetchTime) + syncOffset * 1000) : now;
         const currentBeatIndex = Math.floor(Math.max(0, elapsedMs) / beatMs);
-
         if (currentBeatIndex !== lastBeatStep) {
           lastBeatStep = currentBeatIndex;
-          const isDownbeat = currentBeatIndex % 4 === 0;
-          const rhythmSwings = autoBeatEnabled && (currentBeatIndex % 2 === 1);
-          glowEnergy = isDownbeat ? 1.28 : (rhythmSwings ? 0.98 : 0.86);
-        } else {
-          glowEnergy *= glowDecay;
-        }
+          glowEnergy = (currentBeatIndex % 4 === 0) ? 1.28 : ((autoBeatEnabled && currentBeatIndex % 2 === 1) ? 0.98 : 0.86);
+        } else glowEnergy *= glowDecay;
       }
-
       if (bassPulseEnabled && glowEnergy > 0.95) document.body.classList.add('bass-active');
       else document.body.classList.remove('bass-active');
     }
 
     function applyKeywordTriggers(lineText) {
-      if (!keywordFxEnabled || !lineText) return;
+      if (!keywordFxEnabled || !lineText || !masterFxEnabled) return;
       const lower = lineText.toLowerCase();
       if (lower === lastTriggeredKeyword) return;
-
       if (/\b(rain|tears|cry|alone|sad|night|cold)\b/.test(lower)) {
         lastTriggeredKeyword = lower;
         spawnWaterDrop(null, -20, dropCanvas.height * 0.55);
-        spawnWaterDrop(null, -20, dropCanvas.height * 0.72);
         if (microAnimStyle === 'teardrop' || sadMode) spawnTeardrop();
       } else if (/\b(love|heart|soul|miss|kiss)\b/.test(lower)) {
         lastTriggeredKeyword = lower;
         spawnFloatingHeart(dropCanvas.width * 0.5, dropCanvas.height * 0.65, 1.15);
-      } else if (/\b(snow|winter|frost|ice)\b/.test(lower)) {
-        lastTriggeredKeyword = lower;
-        for (let i = 0; i < 6; i++) spawnSnowflake();
       }
     }
 
     function resize() {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      dropCanvas.width = window.innerWidth;
-      dropCanvas.height = window.innerHeight;
-      beatBarsCanvas.width = beatBarsWrapEl.clientWidth || 520;
-      beatBarsCanvas.height = beatBarsWrapEl.clientHeight || 54;
+      canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+      dropCanvas.width = window.innerWidth; dropCanvas.height = window.innerHeight;
+      beatBarsCanvas.width = beatBarsWrapEl.clientWidth || 520; beatBarsCanvas.height = beatBarsWrapEl.clientHeight || 54;
       columns = Math.floor(canvas.width / fontSize);
       drops = Array(columns).fill(1).map(() => Math.random() * -50);
       buildTextTargets(currentLine, true);
@@ -2739,19 +2233,10 @@
     window.addEventListener('resize', resize);
 
     function buildTextTargets(text, instant = false) {
-      if (isTikTokMode()) {
-        targetPoints = [];
-        particles = [];
-        renderTikTokLyricLine(!instant);
-        return;
-      }
-
+      if (isTikTokMode()) { targetPoints = []; particles = []; renderTikTokLyricLine(!instant); return; }
       tiktokStageEl.style.display = 'none';
-      const off = document.createElement('canvas');
-      const octx = off.getContext('2d');
-      off.width = canvas.width;
-      off.height = canvas.height;
-
+      const off = document.createElement('canvas'); const octx = off.getContext('2d');
+      off.width = canvas.width; off.height = canvas.height;
       const cleanText = (text || '♪').trim();
       const isCompactBottom = lyricPosition === 'bottom-sm';
       const maxWidth = off.width * (isCompactBottom ? 0.72 : 0.82);
@@ -2759,64 +2244,30 @@
       const size = isCompactBottom ? Math.max(18, baseFontPx * 0.44) : (lyricPosition === 'bottom-lg' ? baseFontPx * 0.78 : baseFontPx);
       octx.font = `700 ${size}px 'Inter', 'Segoe UI', system-ui, sans-serif`;
 
-      const words = cleanText.split(' ');
-      const lines = [];
-      let line = '';
+      const words = cleanText.split(' '); const lines = []; let line = '';
       for (const w of words) {
         const test = line ? line + ' ' + w : w;
-        if (octx.measureText(test).width > maxWidth && line) {
-          lines.push(line);
-          line = w;
-        } else {
-          line = test;
-        }
+        if (octx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test;
       }
       if (line) lines.push(line);
 
-      octx.fillStyle = '#fff';
-      octx.textAlign = 'center';
-      octx.textBaseline = 'middle';
+      octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
       const lineHeight = size * 1.25;
-
-      let centerY = off.height / 2;
-      if (lyricPosition === 'bottom-lg') centerY = off.height * 0.72;
-      else if (lyricPosition === 'bottom-sm') centerY = off.height * 0.80;
-
+      let centerY = lyricPosition === 'bottom-lg' ? off.height * 0.72 : (lyricPosition === 'bottom-sm' ? off.height * 0.80 : off.height / 2);
       const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
-
-      lines.forEach((l, i) => {
-        octx.fillText(l, off.width / 2, startY + i * lineHeight);
-      });
+      lines.forEach((l, i) => octx.fillText(l, off.width / 2, startY + i * lineHeight));
 
       const img = octx.getImageData(0, 0, off.width, off.height).data;
-      const step = isCompactBottom ? 4 : 6;
-      const pts = [];
+      const step = isCompactBottom ? 4 : 6; const pts = [];
       for (let y = 0; y < off.height; y += step) {
         for (let x = 0; x < off.width; x += step) {
           if (img[(y * off.width + x) * 4 + 3] > 128) pts.push({ x, y });
         }
       }
       targetPoints = pts;
-
       decryptProgress = (!instant && transitionMode === 'decrypt') ? 0.15 : 1;
-
-      while (particles.length < targetPoints.length) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * -canvas.height,
-          char: randomGlyph()
-        });
-      }
+      while (particles.length < targetPoints.length) particles.push({ x: Math.random() * canvas.width, y: Math.random() * -canvas.height, char: randomGlyph() });
       if (particles.length > targetPoints.length) particles.length = targetPoints.length;
-
-      if (!instant && transitionMode === 'scatter') {
-        for (let i = 0; i < particles.length; i++) {
-          const angle = Math.random() * Math.PI * 2;
-          const speed = 4 + Math.random() * 9;
-          particles[i].x += Math.cos(angle) * speed * 3;
-          particles[i].y += Math.sin(angle) * speed * 3;
-        }
-      }
     }
 
     function randomGlyph() {
@@ -2825,16 +2276,10 @@
     }
 
     function parseLRC(lrcText) {
-      const result = [];
-      const regex = /\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)/;
+      const result = []; const regex = /\[(\d{1,2}):(\d{2}(?:\.\d{1,3})?)\](.*)/;
       for (const rawLine of lrcText.split('\n')) {
         const m = rawLine.match(regex);
-        if (m) {
-          const min = parseInt(m[1], 10);
-          const sec = parseFloat(m[2]);
-          const text = m[3].trim();
-          if (text) result.push({ time: min * 60 + sec, text });
-        }
+        if (m && m[3].trim()) result.push({ time: parseInt(m[1], 10) * 60 + parseFloat(m[2]), text: m[3].trim() });
       }
       return result.sort((a, b) => a.time - b.time);
     }
@@ -2843,26 +2288,23 @@
       setStatus(`Searching lyrics for "${trackName}"...`);
       lyrics = [];
       try {
-        const q = encodeURIComponent(`${trackName} ${artistName}`.trim());
-        const res = await fetch(`https://lrclib.net/api/search?q=${q}`);
+        const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(`${trackName} ${artistName}`.trim())}`);
         const list = await res.json();
         if (Array.isArray(list) && list.length > 0) {
           const match = list.find(item => item.syncedLyrics) || list[0];
           if (match.syncedLyrics) {
             lyrics = parseLRC(match.syncedLyrics);
             runAutoMoodIfNeeded(`${trackName} ${artistName}`, lyrics);
-            setStatus(`Synced ${lyrics.length} lines`);
-            return;
+            setStatus(`Synced ${lyrics.length} lines`); return;
           } else if (match.plainLyrics) {
             const plain = match.plainLyrics.split('\n').filter(Boolean);
             const step = durationSec > 0 ? durationSec / plain.length : 4;
             lyrics = plain.map((t, i) => ({ time: i * step, text: t }));
             runAutoMoodIfNeeded(`${trackName} ${artistName}`, lyrics);
-            setStatus(`Estimated timing loaded`);
-            return;
+            setStatus(`Estimated timing loaded`); return;
           }
         }
-        lyrics = [{ time: 0, text: `${trackName} - ${artistName}` }];
+        lyrics = [{ time: 0, text: `${trackName} - ${artistName}`.trim() }];
         runAutoMoodIfNeeded(`${trackName} ${artistName}`, lyrics);
         setStatus(`Kinetic Title Mode`);
       } catch (_) {
@@ -2876,62 +2318,42 @@
       const t = getEffectiveLyricTime(rawSec);
       if (!lyrics.length) return;
       let activeIdx = 0;
-      for (let i = 0; i < lyrics.length; i++) {
-        if (t >= lyrics[i].time) activeIdx = i;
-        else break;
-      }
-      const activeEntry = lyrics[activeIdx];
-      const nextEntry = lyrics[activeIdx + 1];
+      for (let i = 0; i < lyrics.length; i++) { if (t >= lyrics[i].time) activeIdx = i; else break; }
+      const activeEntry = lyrics[activeIdx], nextEntry = lyrics[activeIdx + 1];
       const line = activeEntry?.text || '♪';
       nextLine = nextEntry?.text || '';
       lineStartTime = activeEntry?.time ?? t;
       lineEndTime = nextEntry?.time ?? (lineStartTime + 4);
-
       if (line !== currentLine) {
-        if (ghostEchoEnabled && currentLine) {
-          ghostLine = currentLine;
-          ghostAlpha = 0.24;
-        }
+        if (ghostEchoEnabled && currentLine) { ghostLine = currentLine; ghostAlpha = 0.24; }
         currentLine = line;
         buildTextTargets(currentLine, false);
         applyKeywordTriggers(currentLine);
       }
-
       updateKaraokeStrip(t);
       updateTikTokDynamicProgress(t);
     }
 
-    // ---------------- SPOTIFY PKCE AUTH ----------------
+    // ---------------- SPOTIFY AUTH, CONTROLS & ALGORITHM PLAYLIST ----------------
     function generateRandomString(len) {
       const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-      const arr = new Uint8Array(len);
-      crypto.getRandomValues(arr);
+      const arr = new Uint8Array(len); crypto.getRandomValues(arr);
       return Array.from(arr, x => chars[x % chars.length]).join('');
     }
-
-    async function sha256(plain) {
-      const encoder = new TextEncoder();
-      return crypto.subtle.digest('SHA-256', encoder.encode(plain));
-    }
-
-    function base64encode(input) {
-      return btoa(String.fromCharCode(...new Uint8Array(input)))
-        .replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
-    }
+    async function sha256(plain) { return crypto.subtle.digest('SHA-256', new TextEncoder().encode(plain)); }
+    function base64encode(input) { return btoa(String.fromCharCode(...new Uint8Array(input))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_'); }
 
     async function startSpotifyLogin() {
       const clientId = document.getElementById('clientIdInput').value.trim();
-      if (!clientId) return alert('Enter Client ID first!');
+      if (!clientId) return alert('Enter Spotify Client ID first!');
       localStorage.setItem('sp_client_id', clientId);
-
       const verifier = generateRandomString(64);
       localStorage.setItem('sp_verifier', verifier);
       const challenge = base64encode(await sha256(verifier));
-
       const params = new URLSearchParams({
         response_type: 'code',
         client_id: clientId,
-        scope: 'user-read-currently-playing user-read-playback-state',
+        scope: 'user-read-currently-playing user-read-playback-state user-read-recently-played user-top-read playlist-modify-public playlist-modify-private user-modify-playback-state',
         code_challenge_method: 'S256',
         code_challenge: challenge,
         redirect_uri: REDIRECT_URI
@@ -2940,25 +2362,14 @@
     }
 
     async function handleSpotifyCallback() {
-      const params = new URLSearchParams(window.location.search);
-      const code = params.get('code');
+      const code = new URLSearchParams(window.location.search).get('code');
       if (!code) return;
-
-      const clientId = localStorage.getItem('sp_client_id');
-      const verifier = localStorage.getItem('sp_verifier');
-      setStatus('Completing Spotify login...');
-
+      const clientId = localStorage.getItem('sp_client_id'), verifier = localStorage.getItem('sp_verifier');
       try {
         const res = await fetch('https://accounts.spotify.com/api/token', {
           method: 'POST',
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-          body: new URLSearchParams({
-            client_id: clientId,
-            grant_type: 'authorization_code',
-            code,
-            redirect_uri: REDIRECT_URI,
-            code_verifier: verifier
-          })
+          body: new URLSearchParams({ client_id: clientId, grant_type: 'authorization_code', code, redirect_uri: REDIRECT_URI, code_verifier: verifier })
         });
         const data = await res.json();
         if (data.access_token) {
@@ -2966,11 +2377,126 @@
           localStorage.setItem('sp_access_token', spotifyToken);
           window.history.replaceState({}, document.title, REDIRECT_URI);
           startSpotifyPolling();
-        } else {
-          setStatus('Spotify Auth Error');
+        }
+      } catch (_) { setStatus('Spotify auth error'); }
+    }
+
+    async function spControlPlayback(endpoint, method = 'POST') {
+      if (!spotifyToken) return setStatus('Connect Spotify first');
+      try {
+        await fetch(`https://api.spotify.com/v1/me/player/${endpoint}`, {
+          method,
+          headers: { Authorization: 'Bearer ' + spotifyToken }
+        });
+        setTimeout(pollSpotifyPlayback, 300);
+      } catch (_) {}
+    }
+
+    async function generateAlgorithmSuggestions() {
+      if (!spotifyToken) {
+        setStatus('Connect Spotify to analyze listening history & taste');
+        return;
+      }
+      setStatus('Analyzing your Spotify taste & history...');
+      try {
+        const [topArtistsRes, topTracksRes, recentRes] = await Promise.all([
+          fetch('https://api.spotify.com/v1/me/top/artists?limit=5&time_range=short_term', { headers: { Authorization: 'Bearer ' + spotifyToken } }),
+          fetch('https://api.spotify.com/v1/me/top/tracks?limit=5&time_range=short_term', { headers: { Authorization: 'Bearer ' + spotifyToken } }),
+          fetch('https://api.spotify.com/v1/me/player/recently-played?limit=10', { headers: { Authorization: 'Bearer ' + spotifyToken } })
+        ]);
+
+        const topArtistsData = topArtistsRes.ok ? await topArtistsRes.json() : { items: [] };
+        const topTracksData = topTracksRes.ok ? await topTracksRes.json() : { items: [] };
+        const recentData = recentRes.ok ? await recentRes.json() : { items: [] };
+
+        const seedArtists = (topArtistsData.items || []).slice(0, 2).map(a => a.id).filter(Boolean);
+        const seedTracks = (topTracksData.items || []).slice(0, 2).map(t => t.id).filter(Boolean);
+
+        const hr = new Date().getHours();
+        const selectedVibe = document.getElementById('algoVibeSelect').value;
+        const effectiveVibe = selectedVibe === 'smart-time'
+          ? (hr >= 22 || hr < 5 ? 'chill' : (hr < 11 ? 'energetic' : activeDetectedMood))
+          : selectedVibe;
+
+        const targetParams = new URLSearchParams({ limit: '15' });
+        if (seedArtists.length) targetParams.set('seed_artists', seedArtists.join(','));
+        if (seedTracks.length) targetParams.set('seed_tracks', seedTracks.join(','));
+        if (!seedArtists.length && !seedTracks.length) targetParams.set('seed_genres', 'ambient,lo-fi,chill');
+
+        if (effectiveVibe === 'chill') { targetParams.set('target_energy', '0.35'); targetParams.set('target_valence', '0.45'); }
+        else if (effectiveVibe === 'melancholic') { targetParams.set('target_energy', '0.28'); targetParams.set('target_valence', '0.22'); }
+        else if (effectiveVibe === 'romantic') { targetParams.set('target_energy', '0.48'); targetParams.set('target_valence', '0.65'); }
+        else if (effectiveVibe === 'energetic') { targetParams.set('target_energy', '0.85'); targetParams.set('target_valence', '0.72'); }
+
+        const recRes = await fetch('https://api.spotify.com/v1/recommendations?' + targetParams.toString(), {
+          headers: { Authorization: 'Bearer ' + spotifyToken }
+        });
+        const recData = recRes.ok ? await recRes.json() : { tracks: [] };
+        generatedAlgoTracks = recData.tracks || [];
+
+        if (!generatedAlgoTracks.length) {
+          generatedAlgoTracks = [
+            ...(topTracksData.items || []),
+            ...(recentData.items || []).map(x => x.track).filter(Boolean)
+          ].slice(0, 12);
+        }
+
+        const listEl = document.getElementById('algoRecList');
+        if (!generatedAlgoTracks.length) {
+          listEl.innerHTML = '<div class="hint">No tracks returned yet — play a few songs on Spotify first.</div>';
+          return;
+        }
+
+        if (!document.getElementById('newPlaylistNameInput').value.trim()) {
+          document.getElementById('newPlaylistNameInput').value = `Matrix ${effectiveVibe.toUpperCase()} Mix`;
+        }
+
+        listEl.innerHTML = generatedAlgoTracks.map(tr => `
+          <div class="rec-item">
+            <div>
+              <b>${tr.name}</b>
+              <small>${(tr.artists || []).map(a => a.name).join(', ')}</small>
+            </div>
+            <span style="font-size:10px; color:var(--primary);">READY</span>
+          </div>
+        `).join('');
+
+        setStatus(`Generated ${generatedAlgoTracks.length} smart tracks (${effectiveVibe})`);
+      } catch (_) {
+        setStatus('Could not load Spotify recommendations');
+      }
+    }
+
+    async function createSpotifyPlaylistFromSuggestions() {
+      if (!spotifyToken || !generatedAlgoTracks.length) {
+        return setStatus('Generate playlist suggestions first');
+      }
+      const title = document.getElementById('newPlaylistNameInput').value.trim() || 'Matrix Studio Mix';
+      setStatus(`Creating "${title}" on Spotify...`);
+      try {
+        const meRes = await fetch('https://api.spotify.com/v1/me', { headers: { Authorization: 'Bearer ' + spotifyToken } });
+        const meData = await meRes.json();
+        const createRes = await fetch(`https://api.spotify.com/v1/users/${encodeURIComponent(meData.id)}/playlists`, {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + spotifyToken, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: title,
+            description: 'Created via Matrix Lyrics Sync v4.0 Smart Algorithm Studio',
+            public: false
+          })
+        });
+        const plData = await createRes.json();
+        const uris = generatedAlgoTracks.map(t => t.uri).filter(Boolean);
+        if (plData.id && uris.length) {
+          await fetch(`https://api.spotify.com/v1/playlists/${encodeURIComponent(plData.id)}/tracks`, {
+            method: 'POST',
+            headers: { Authorization: 'Bearer ' + spotifyToken, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ uris })
+          });
+          setStatus(`✅ Created "${title}" (${uris.length} tracks)`);
         }
       } catch (_) {
-        setStatus('Spotify network error');
+        setStatus('Playlist creation failed — check permissions');
       }
     }
 
@@ -2981,60 +2507,39 @@
           headers: { Authorization: 'Bearer ' + spotifyToken }
         });
         if (res.status === 401) {
-          spotifyToken = '';
-          localStorage.removeItem('sp_access_token');
+          spotifyToken = ''; localStorage.removeItem('sp_access_token');
           if (spotifyPollInterval) clearInterval(spotifyPollInterval);
-          setStatus('Spotify session expired');
-          return;
+          setStatus('Spotify session expired'); return;
         }
-        if (res.status === 204) {
-          setStatus('Spotify connected — Play a track');
-          return;
-        }
+        if (res.status === 204) { setStatus('Spotify connected — Play a track'); return; }
         const data = await res.json();
         if (data && data.item) {
           const nowPerf = performance.now();
-          const estimatedCurrentMs = spIsPlaying
-            ? spProgressMs + (nowPerf - spLastFetchTime)
-            : spProgressMs;
+          const estimatedCurrentMs = spIsPlaying ? spProgressMs + (nowPerf - spLastFetchTime) : spProgressMs;
           const incomingMs = data.progress_ms || 0;
-          const driftMs = Math.abs(incomingMs - estimatedCurrentMs);
-
           mode = 'spotify';
           spIsPlaying = Boolean(data.is_playing);
           spDurationMs = data.item.duration_ms || 1;
-          if (driftMs > 350 || data.item.id !== lastTrackId) {
-            spProgressMs = incomingMs;
-            spLastFetchTime = nowPerf;
+          if (Math.abs(incomingMs - estimatedCurrentMs) > 350 || data.item.id !== lastTrackId) {
+            spProgressMs = incomingMs; spLastFetchTime = nowPerf;
           }
-
           const trackName = data.item.name;
           const artistName = (data.item.artists || []).map(a => a.name).join(', ');
           const albumUrl = data.item.album?.images?.[0]?.url || '';
-          if (albumUrl !== currentAlbumUrl) {
-            currentAlbumUrl = albumUrl;
-            applyAlbumArt();
-          } else if (autoAlbumColor && currentAlbumUrl) {
-            extractDominantColorFromImage(currentAlbumUrl, false);
-          }
+          if (albumUrl !== currentAlbumUrl) { currentAlbumUrl = albumUrl; applyAlbumArt(); }
+          else if (autoAlbumColor && currentAlbumUrl) extractDominantColorFromImage(currentAlbumUrl, false);
 
           document.getElementById('trackInfo').textContent = trackName;
-          dockSubInfoEl.textContent = slowedReverbEnabled
-            ? `${artistName} • Slowed Visual + 0.90x Lyrics`
-            : `${artistName} • Mood: ${activeDetectedMood.toUpperCase()}`;
+          dockSubInfoEl.textContent = slowedReverbEnabled ? `${artistName} • Slowed Visual + 0.90x Lyrics` : `${artistName} • Mood: ${activeDetectedMood.toUpperCase()}`;
 
           if (data.item.id !== lastTrackId) {
-            lastTrackId = data.item.id;
-            beatIntervals = [];
-            lastBeatPeakTime = 0;
+            lastTrackId = data.item.id; beatIntervals = []; lastBeatPeakTime = 0;
             estimateTempoFromSeed(`${trackName} ${artistName} ${data.item.id}`);
             runAutoMoodIfNeeded(`${trackName} ${artistName}`, []);
             await fetchSyncedLyrics(trackName, artistName, Math.floor(spDurationMs / 1000));
           }
         }
-      } catch (_) {
-        setStatus('Retrying Spotify sync...');
-      }
+      } catch (_) {}
     }
 
     function startSpotifyPolling() {
@@ -3044,7 +2549,7 @@
       spotifyPollInterval = setInterval(pollSpotifyPlayback, 1500);
     }
 
-    // ---------------- DEMO BEAT MODE ----------------
+    // ---------------- DEMO & YOUTUBE MUSIC SYNC ----------------
     const DEMO_LYRICS = [
       { time: 0, text: 'WARM NIGHT — SOFT BOKEH & MOOD SYNC' },
       { time: 3, text: 'RAIN FALLS QUIET IN THE NIGHT' },
@@ -3055,13 +2560,9 @@
     let demoStart = 0;
 
     function startDemo() {
-      mode = 'demo';
-      demoStart = performance.now();
-      lyrics = DEMO_LYRICS;
-      currentLine = DEMO_LYRICS[0].text;
-      beatIntervals = [];
-      lastBeatPeakTime = 0;
-      estimateTempoFromSeed('DEMO_BEAT_V3');
+      mode = 'demo'; demoStart = performance.now(); lyrics = DEMO_LYRICS; currentLine = DEMO_LYRICS[0].text;
+      beatIntervals = []; lastBeatPeakTime = 0;
+      estimateTempoFromSeed('DEMO_BEAT_V4');
       lastMoodSignature = '';
       runAutoMoodIfNeeded('Night Bokeh Demo', DEMO_LYRICS);
       buildTextTargets(currentLine, false);
@@ -3070,44 +2571,16 @@
       setStatus(`Demo Running @ ${bpm} BPM`);
     }
 
-    // ---------------- CUSTOM PRESETS (SLOTS 1–3) ----------------
+    // ---------------- PRESETS (SLOTS 1–3) ----------------
     function captureSettingsSnapshot() {
       return {
-        primaryColor,
-        secondaryColor,
-        customBgColor,
-        rainSpeed,
-        pulseStrength,
-        textScale,
-        baseGlow,
-        lyricVisualStyle,
-        lyricPosition,
-        lyricsVisible,
-        glyphMode,
-        edgeMode,
-        albumLayout,
-        photoAutoAdaptEnabled,
-        autoMoodEnabled,
-        selectedMoodProfile,
-        bokehEnabled,
-        firefliesEnabled,
-        petalsEnabled,
-        dropsEnabled,
-        burstEnabled,
-        snowEnabled,
-        mistEnabled,
-        beatBarsEnabled,
-        microAnimEnabled,
-        microAnimStyle,
-        bassPulseEnabled,
-        karaokeEnabled,
-        ghostEchoEnabled,
-        parallaxEnabled,
-        autoBeatEnabled,
-        sadMode,
-        chillNightMode,
-        slowedReverbEnabled,
-        sceneStampEnabled
+        primaryColor, secondaryColor, customBgColor, rainSpeed, pulseStrength, textScale, baseGlow,
+        lyricVisualStyle, lyricPosition, lyricsVisible, glyphMode, edgeMode, albumLayout,
+        photoAutoAdaptEnabled, autoMoodEnabled, selectedMoodProfile, masterFxEnabled,
+        bokehEnabled, firefliesEnabled, petalsEnabled, dropsEnabled, burstEnabled, snowEnabled,
+        mistEnabled, beatBarsEnabled, microAnimEnabled, microAnimStyle, bassPulseEnabled,
+        karaokeEnabled, ghostEchoEnabled, parallaxEnabled, autoBeatEnabled, sadMode, chillNightMode,
+        slowedReverbEnabled, sceneStampEnabled
       };
     }
 
@@ -3117,116 +2590,67 @@
       document.documentElement.style.setProperty('--secondary', secondaryColor);
       applyTheme(s.primaryColor || '#00ff66', true);
       applyCustomBg(s.customBgColor || '#050608');
-      rainSpeed = s.rainSpeed ?? 0.7;
-      pulseStrength = s.pulseStrength ?? 1.1;
-      textScale = s.textScale ?? 1.0;
-      baseGlow = s.baseGlow ?? 10;
-      lyricVisualStyle = s.lyricVisualStyle || 'tk_fade';
-      lyricPosition = s.lyricPosition || 'center';
-      glyphMode = s.glyphMode || 'dots';
-      edgeMode = s.edgeMode || 'top';
-      albumLayout = s.albumLayout || 'fullscreen';
-      microAnimStyle = s.microAnimStyle || 'heart';
-      selectedMoodProfile = s.selectedMoodProfile || 'auto';
+      rainSpeed = s.rainSpeed ?? 0.7; pulseStrength = s.pulseStrength ?? 1.1; textScale = s.textScale ?? 1.0; baseGlow = s.baseGlow ?? 10;
+      lyricVisualStyle = s.lyricVisualStyle || 'tk_fade'; lyricPosition = s.lyricPosition || 'center';
+      glyphMode = s.glyphMode || 'dots'; edgeMode = s.edgeMode || 'top'; albumLayout = s.albumLayout || 'fullscreen';
+      microAnimStyle = s.microAnimStyle || 'heart'; selectedMoodProfile = s.selectedMoodProfile || 'auto';
 
+      masterFxEnabled = s.masterFxEnabled !== undefined ? Boolean(s.masterFxEnabled) : true;
       setLyricsVisibility(s.lyricsVisible !== undefined ? Boolean(s.lyricsVisible) : true);
       photoAutoAdaptEnabled = s.photoAutoAdaptEnabled !== undefined ? Boolean(s.photoAutoAdaptEnabled) : true;
       autoMoodEnabled = s.autoMoodEnabled !== undefined ? Boolean(s.autoMoodEnabled) : true;
       bokehEnabled = s.bokehEnabled !== undefined ? Boolean(s.bokehEnabled) : true;
       firefliesEnabled = s.firefliesEnabled !== undefined ? Boolean(s.firefliesEnabled) : true;
       petalsEnabled = Boolean(s.petalsEnabled);
-      setDropsState(Boolean(s.dropsEnabled));
-      setBurstState(Boolean(s.burstEnabled));
-      snowEnabled = Boolean(s.snowEnabled);
-      setMistState(Boolean(s.mistEnabled));
-      beatBarsEnabled = Boolean(s.beatBarsEnabled);
-      microAnimEnabled = Boolean(s.microAnimEnabled);
-      bassPulseEnabled = Boolean(s.bassPulseEnabled);
-      karaokeEnabled = Boolean(s.karaokeEnabled);
+      setDropsState(Boolean(s.dropsEnabled)); setBurstState(Boolean(s.burstEnabled));
+      snowEnabled = Boolean(s.snowEnabled); setMistState(Boolean(s.mistEnabled));
+      beatBarsEnabled = Boolean(s.beatBarsEnabled); microAnimEnabled = Boolean(s.microAnimEnabled);
+      bassPulseEnabled = Boolean(s.bassPulseEnabled); karaokeEnabled = Boolean(s.karaokeEnabled);
       ghostEchoEnabled = Boolean(s.ghostEchoEnabled);
       parallaxEnabled = s.parallaxEnabled !== undefined ? Boolean(s.parallaxEnabled) : true;
       autoBeatEnabled = s.autoBeatEnabled !== undefined ? Boolean(s.autoBeatEnabled) : true;
-      sadMode = Boolean(s.sadMode);
-      chillNightMode = Boolean(s.chillNightMode);
-      slowedReverbEnabled = Boolean(s.slowedReverbEnabled);
-      sceneStampEnabled = Boolean(s.sceneStampEnabled);
+      sadMode = Boolean(s.sadMode); chillNightMode = Boolean(s.chillNightMode);
+      slowedReverbEnabled = Boolean(s.slowedReverbEnabled); sceneStampEnabled = Boolean(s.sceneStampEnabled);
 
-      document.body.classList.toggle('sad-mode', sadMode);
-      document.body.classList.toggle('chill-night-mode', chillNightMode);
-      document.body.classList.toggle('slowed-reverb-mode', slowedReverbEnabled);
-      document.getElementById('btnQuickSlowed').classList.toggle('on', slowedReverbEnabled);
-      document.getElementById('btnQuickSad').classList.toggle('on', sadMode);
-      document.getElementById('btnQuickAutoMood').classList.toggle('on', autoMoodEnabled);
-      sceneStampEl.classList.toggle('active', sceneStampEnabled);
-      animeGrainEl.classList.toggle('active', sceneStampEnabled);
-
-      setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
-      setToggleUi('btnToggleAutoMood', autoMoodEnabled);
-      setToggleUi('btnToggleBokeh', bokehEnabled);
-      setToggleUi('btnToggleFireflies', firefliesEnabled);
-      setToggleUi('btnTogglePetals', petalsEnabled);
-      setToggleUi('btnToggleSnow', snowEnabled);
-      setToggleUi('btnToggleBeatBars', beatBarsEnabled);
-      setToggleUi('btnToggleMicroAnim', microAnimEnabled);
-      setToggleUi('btnToggleBassPulse', bassPulseEnabled);
-      setToggleUi('btnToggleKaraoke', karaokeEnabled);
-      setToggleUi('btnToggleGhostEcho', ghostEchoEnabled);
-      setToggleUi('btnToggleParallax', parallaxEnabled);
-      setToggleUi('btnToggleAutoBeat', autoBeatEnabled);
-      setToggleUi('btnToggleSad', sadMode);
-      setToggleUi('btnToggleChillNight', chillNightMode);
-      setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
+      setToggleUi('btnToggleMasterFx', masterFxEnabled);
+      setToggleUi('btnToggleBokeh', bokehEnabled); setToggleUi('btnToggleFireflies', firefliesEnabled); setToggleUi('btnTogglePetals', petalsEnabled);
+      setToggleUi('btnToggleSnow', snowEnabled); setToggleUi('btnToggleBeatBars', beatBarsEnabled); setToggleUi('btnToggleMicroAnim', microAnimEnabled);
+      setToggleUi('btnToggleBassPulse', bassPulseEnabled); setToggleUi('btnToggleKaraoke', karaokeEnabled); setToggleUi('btnToggleGhostEcho', ghostEchoEnabled);
+      setToggleUi('btnToggleParallax', parallaxEnabled); setToggleUi('btnToggleAutoBeat', autoBeatEnabled);
+      setToggleUi('btnToggleSad', sadMode); setToggleUi('btnToggleChillNight', chillNightMode); setToggleUi('btnToggleSlowedReverb', slowedReverbEnabled);
       setToggleUi('btnToggleSceneStamp', sceneStampEnabled);
-
-      document.getElementById('moodProfileSelect').value = selectedMoodProfile;
-      document.getElementById('speedRange').value = rainSpeed;
-      document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-      document.getElementById('pulseRange').value = pulseStrength;
-      document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
-      document.getElementById('scaleRange').value = textScale;
-      document.getElementById('lblScale').textContent = `${textScale.toFixed(1)}x`;
-      document.getElementById('glowRange').value = baseGlow;
-      document.getElementById('lblGlow').textContent = `${baseGlow}`;
-      document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
-      document.getElementById('lyricPositionSelect').value = lyricPosition;
-      document.getElementById('glyphSelect').value = glyphMode;
-      document.getElementById('edgeModeSelect').value = edgeMode;
-      document.getElementById('albumLayoutSelect').value = albumLayout;
-      document.getElementById('microAnimStyleSelect').value = microAnimStyle;
-      updateBpmDisplay(autoBeatEnabled);
-
-      applyAudioSlowedAndReverb();
-      applyLyricPosition();
-      applyEdgeMode();
-      applyAlbumArt();
-      buildTextTargets(currentLine, false);
-      if (sceneStampEnabled) updateSceneStamp(0, performance.now(), true);
+      applyAudioSlowedAndReverb(); applyLyricPosition(); applyEdgeMode(); applyAlbumArt(); buildTextTargets(currentLine, false);
       setStatus(`Loaded ${label}`);
     }
 
     function bindPresetSlot(slotNum) {
-      const saveBtn = document.getElementById(`btnSaveSlot${slotNum}`);
-      const loadBtn = document.getElementById(`btnLoadSlot${slotNum}`);
-      const key = `lyric_slot_${slotNum}`;
-
-      saveBtn.addEventListener('click', () => {
-        localStorage.setItem(key, JSON.stringify(captureSettingsSnapshot()));
+      document.getElementById(`btnSaveSlot${slotNum}`).addEventListener('click', () => {
+        localStorage.setItem(`lyric_slot_${slotNum}`, JSON.stringify(captureSettingsSnapshot()));
         setStatus(`Saved Slot ${slotNum}`);
       });
-      loadBtn.addEventListener('click', () => {
-        const raw = localStorage.getItem(key);
+      document.getElementById(`btnLoadSlot${slotNum}`).addEventListener('click', () => {
+        const raw = localStorage.getItem(`lyric_slot_${slotNum}`);
         if (!raw) return setStatus(`Slot ${slotNum} empty`);
         applySettingsSnapshot(JSON.parse(raw), `Slot ${slotNum}`);
       });
     }
 
-    // ---------------- MAIN RENDER LOOP ----------------
+    // ---------------- MAIN LOOP ----------------
     function animate(now) {
-      updateBeatEnergy(now);
+      const dtSec = Math.min(2, (now - lastTickPerf) / 1000);
+      lastTickPerf = now;
 
+      const isActivePlayback = (mode === 'local' && !audioEl.paused) || (mode === 'spotify' && spIsPlaying) || (mode === 'demo');
+      if (isActivePlayback) {
+        recordListeningSeconds(dtSec);
+        if (Math.floor(now / 1000) !== Math.floor((now - dtSec * 1000) / 1000)) {
+          saveAnalyticsData();
+        }
+      }
+
+      updateBeatEnergy(now);
       const dynamicGlow = baseGlow + glowEnergy * 18 * pulseStrength;
       const glowPx = Math.max(0, Math.round(dynamicGlow));
-
       topEdgeLineEl.style.setProperty('--edge-glow', `${glowPx}px`);
       progressEdgeBarEl.style.setProperty('--edge-glow', `${glowPx}px`);
       perimeterFrameEl.style.setProperty('--edge-glow', `${glowPx}px`);
@@ -3234,25 +2658,17 @@
       if (ambientEnabled) {
         const amb = Math.min(0.95, ambientIntensity + glowEnergy * 0.22 * pulseStrength);
         document.documentElement.style.setProperty('--ambient-opacity', amb.toFixed(3));
-      } else {
-        document.documentElement.style.setProperty('--ambient-opacity', '0');
-      }
+      } else document.documentElement.style.setProperty('--ambient-opacity', '0');
 
       if (mode === 'local' && !audioEl.paused) {
         syncLyricByTime(audioEl.currentTime);
         updateSceneStamp(audioEl.currentTime, now);
-        if (audioEl.duration > 0) {
-          const pct = Math.min(100, Math.max(0, (audioEl.currentTime / audioEl.duration) * 100));
-          document.documentElement.style.setProperty('--progress-pct', `${pct.toFixed(2)}%`);
-        }
+        if (audioEl.duration > 0) document.documentElement.style.setProperty('--progress-pct', `${((audioEl.currentTime / audioEl.duration) * 100).toFixed(2)}%`);
       } else if (mode === 'spotify') {
-        const elapsedMs = spIsPlaying
-          ? spProgressMs + (now - spLastFetchTime)
-          : spProgressMs;
+        const elapsedMs = spIsPlaying ? spProgressMs + (now - spLastFetchTime) : spProgressMs;
         syncLyricByTime(elapsedMs / 1000);
         updateSceneStamp(elapsedMs / 1000, now);
-        const pct = Math.min(100, Math.max(0, (elapsedMs / spDurationMs) * 100));
-        document.documentElement.style.setProperty('--progress-pct', `${pct.toFixed(2)}%`);
+        document.documentElement.style.setProperty('--progress-pct', `${Math.min(100, Math.max(0, (elapsedMs / spDurationMs) * 100)).toFixed(2)}%`);
       } else if (mode === 'demo') {
         const elapsed = ((now - demoStart) / 1000) % 15;
         syncLyricByTime(elapsed);
@@ -3266,138 +2682,172 @@
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       if (lyricsVisible && ghostEchoEnabled && ghostLine && ghostAlpha > 0.01) {
-        ctx.save();
-        ctx.font = 'italic 20px Inter, system-ui, sans-serif';
-        ctx.fillStyle = primaryColor;
-        ctx.globalAlpha = ghostAlpha;
-        ctx.textAlign = 'center';
-        ctx.fillText(ghostLine, canvas.width / 2, canvas.height * 0.24);
-        ctx.restore();
+        ctx.save(); ctx.font = 'italic 20px Inter, system-ui, sans-serif'; ctx.fillStyle = primaryColor; ctx.globalAlpha = ghostAlpha; ctx.textAlign = 'center';
+        ctx.fillText(ghostLine, canvas.width / 2, canvas.height * 0.24); ctx.restore();
         ghostAlpha *= sadMode ? 0.992 : 0.982;
       }
 
       ctx.font = `${fontSize}px Consolas, monospace`;
       for (let i = 0; i < columns; i++) {
-        const text = randomGlyph();
-        const x = i * fontSize;
-        const y = drops[i] * fontSize;
-        ctx.fillStyle = primaryColor;
-        ctx.globalAlpha = (sadMode ? 0.13 : 0.20) + glowEnergy * 0.10;
-        ctx.fillText(text, x, y);
-        ctx.globalAlpha = 1;
-
+        const text = randomGlyph(), x = i * fontSize, y = drops[i] * fontSize;
+        ctx.fillStyle = primaryColor; ctx.globalAlpha = (sadMode ? 0.13 : 0.20) + glowEnergy * 0.10;
+        ctx.fillText(text, x, y); ctx.globalAlpha = 1;
         if (y > canvas.height && Math.random() > 0.975) drops[i] = 0;
         drops[i] += 0.65 * rainSpeed;
       }
 
       if (lyricsVisible && !isTikTokMode()) {
-        if (decryptProgress < 1) {
-          decryptProgress = Math.min(1, decryptProgress + (sadMode ? 0.025 : 0.045));
-        }
-
+        if (decryptProgress < 1) decryptProgress = Math.min(1, decryptProgress + (sadMode ? 0.025 : 0.045));
         const revealCount = Math.floor(targetPoints.length * decryptProgress);
-        ctx.shadowBlur = glowPx;
-        ctx.shadowColor = primaryColor;
-
+        ctx.shadowBlur = glowPx; ctx.shadowColor = primaryColor;
         const lerpFactor = sadMode ? 0.09 : 0.16;
         const pxOffset = parallaxEnabled ? pointerNormX * 14 : 0;
         const pyOffset = parallaxEnabled ? pointerNormY * 10 : 0;
 
         for (let i = 0; i < targetPoints.length; i++) {
-          const p = particles[i];
-          const t = targetPoints[i];
-          p.x += (t.x - p.x) * lerpFactor;
-          p.y += (t.y - p.y) * lerpFactor;
-
+          const p = particles[i], t = targetPoints[i];
+          p.x += (t.x - p.x) * lerpFactor; p.y += (t.y - p.y) * lerpFactor;
           if (Math.random() < 0.08) p.char = randomGlyph();
-
-          const drawX = p.x + pxOffset;
-          const drawY = p.y + pyOffset;
-
+          const drawX = p.x + pxOffset, drawY = p.y + pyOffset;
           if (transitionMode === 'decrypt' && i > revealCount) {
-            ctx.fillStyle = primaryColor;
-            ctx.globalAlpha = 0.35;
-            ctx.fillText(randomGlyph(), drawX, drawY);
-            ctx.globalAlpha = 1;
+            ctx.fillStyle = primaryColor; ctx.globalAlpha = 0.35; ctx.fillText(randomGlyph(), drawX, drawY); ctx.globalAlpha = 1;
           } else {
-            ctx.fillStyle = sadMode ? '#e0f2fe' : '#f4f6fa';
-            ctx.fillText(p.char, drawX, drawY);
+            ctx.fillStyle = sadMode ? '#e0f2fe' : '#f4f6fa'; ctx.fillText(p.char, drawX, drawY);
           }
         }
-
         ctx.shadowBlur = 0;
-
-        if (nextLine && lyricPosition === 'center') {
-          ctx.font = '12px Inter, system-ui, sans-serif';
-          ctx.fillStyle = primaryColor;
-          ctx.globalAlpha = 0.65;
-          ctx.textAlign = 'center';
-          const nextY = Math.min(canvas.height - 96, canvas.height * 0.76);
-          ctx.fillText(`NEXT: ${nextLine}`, canvas.width / 2, nextY);
-          ctx.globalAlpha = 1;
-        }
       }
 
       drawBeatBars(now);
       updateAndDrawOverlayEffects(now);
-
       requestAnimationFrame(animate);
     }
 
-    // ---------------- DRAWER TABS & UI EVENTS ----------------
+    // ---------------- DRAWER & ACTION BINDINGS ----------------
+    function closeAllDrawers(exceptId = '') {
+      ['spotifyDrawer', 'ytmDrawer', 'statsDrawer', 'customDrawer'].forEach(id => {
+        if (id !== exceptId) document.getElementById(id).classList.remove('open');
+      });
+    }
+
+    document.getElementById('btnSpotifyPanel').addEventListener('click', () => { closeAllDrawers('spotifyDrawer'); document.getElementById('spotifyDrawer').classList.toggle('open'); });
+    document.getElementById('btnYtmPanel').addEventListener('click', () => { closeAllDrawers('ytmDrawer'); document.getElementById('ytmDrawer').classList.toggle('open'); });
+    document.getElementById('btnStatsPanel').addEventListener('click', () => { closeAllDrawers('statsDrawer'); const d = document.getElementById('statsDrawer'); d.classList.toggle('open'); if (d.classList.contains('open')) refreshStatsDashboard(); });
+    document.getElementById('btnCustomize').addEventListener('click', () => { closeAllDrawers('customDrawer'); document.getElementById('customDrawer').classList.toggle('open'); });
+
+    document.getElementById('btnOpenWrapUp').addEventListener('click', openWrapUpModal);
+    document.getElementById('btnQuickWrapUp').addEventListener('click', openWrapUpModal);
+    document.getElementById('btnCloseWrapUp').addEventListener('click', () => document.getElementById('wrapUpModal').classList.remove('open'));
+    document.getElementById('btnWrapUpMakePlaylist').addEventListener('click', () => {
+      document.getElementById('wrapUpModal').classList.remove('open');
+      closeAllDrawers('spotifyDrawer');
+      document.getElementById('spotifyDrawer').classList.add('open');
+      generateAlgorithmSuggestions();
+    });
+
+    document.getElementById('btnResetStats').addEventListener('click', () => {
+      analyticsData = { totalSeconds: 0, byHourSeconds: Array(24).fill(0), byMoodSeconds: { chill: 0, melancholic: 0, romantic: 0, energetic: 0 }, byDaySeconds: {} };
+      saveAnalyticsData();
+      refreshStatsDashboard();
+      setStatus('Listening stats reset');
+    });
+
+    document.getElementById('btnSpPrev').addEventListener('click', () => spControlPlayback('previous', 'POST'));
+    document.getElementById('btnSpPlayPause').addEventListener('click', () => spControlPlayback(spIsPlaying ? 'pause' : 'play', 'PUT'));
+    document.getElementById('btnSpNext').addEventListener('click', () => spControlPlayback('next', 'POST'));
+    document.getElementById('btnGenerateAlgoList').addEventListener('click', generateAlgorithmSuggestions);
+    document.getElementById('btnCreateSpotifyPlaylist').addEventListener('click', createSpotifyPlaylistFromSuggestions);
+
+    document.getElementById('btnYtmSyncLyrics').addEventListener('click', async () => {
+      const q = document.getElementById('ytmQueryInput').value.trim();
+      if (!q) return;
+      mode = 'demo'; demoStart = performance.now();
+      document.getElementById('trackInfo').textContent = q;
+      dockSubInfoEl.textContent = 'YouTube Music Lyric Sync';
+      await fetchSyncedLyrics(q, '');
+    });
+
+    document.getElementById('btnOpenYtMusic').addEventListener('click', async () => {
+      const q = document.getElementById('ytmQueryInput').value.trim();
+      if (q) {
+        mode = 'demo'; demoStart = performance.now();
+        document.getElementById('trackInfo').textContent = q;
+        dockSubInfoEl.textContent = 'YouTube Music Opened';
+        fetchSyncedLyrics(q, '');
+        window.open(`https://music.youtube.com/search?q=${encodeURIComponent(q)}`, '_blank', 'noopener');
+      } else {
+        window.open('https://music.youtube.com/', '_blank', 'noopener');
+      }
+    });
+
+    document.getElementById('btnSaveGoogleProfile').addEventListener('click', () => {
+      const email = document.getElementById('googleProfileEmail').value.trim();
+      localStorage.setItem('mls_google_profile', email);
+      setStatus(email ? `Saved profile (${email})` : 'Profile cleared');
+    });
+
+    document.getElementById('btnExportBackup').addEventListener('click', () => {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        profile: localStorage.getItem('mls_google_profile') || '',
+        settings: captureSettingsSnapshot(),
+        analytics: analyticsData
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'matrix-lyrics-sync-backup.json';
+      a.click();
+      setStatus('Exported JSON backup');
+    });
+
+    document.getElementById('importBackupInput').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (parsed.settings) applySettingsSnapshot(parsed.settings, 'Backup');
+        if (parsed.analytics) { analyticsData = parsed.analytics; saveAnalyticsData(); refreshStatsDashboard(); }
+        if (parsed.profile) { localStorage.setItem('mls_google_profile', parsed.profile); document.getElementById('googleProfileEmail').value = parsed.profile; }
+        setStatus('Imported backup successfully');
+      } catch (_) { setStatus('Invalid backup file'); }
+    });
+
+    document.getElementById('sleepTimerSelect').addEventListener('change', (e) => {
+      const mins = parseInt(e.target.value, 10);
+      if (sleepTimerId) { clearTimeout(sleepTimerId); sleepTimerId = null; }
+      if (mins > 0) {
+        sleepTimerId = setTimeout(() => {
+          audioEl.pause();
+          spControlPlayback('pause', 'PUT');
+          setZenMode(true);
+          setStatus('⏰ Sleep timer finished');
+        }, mins * 60 * 1000);
+        setStatus(`Sleep timer set: ${mins}m`);
+      } else setStatus('Sleep timer OFF');
+    });
+
     document.querySelectorAll('.drawer-tab').forEach(tabBtn => {
       tabBtn.addEventListener('click', () => {
         document.querySelectorAll('.drawer-tab').forEach(b => b.classList.remove('active-tab'));
         document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active-pane'));
         tabBtn.classList.add('active-tab');
-        const targetId = tabBtn.getAttribute('data-tab');
-        document.getElementById(targetId).classList.add('active-pane');
+        document.getElementById(tabBtn.getAttribute('data-tab')).classList.add('active-pane');
       });
     });
 
-    document.getElementById('btnSpotifyPanel').addEventListener('click', () => {
-      document.getElementById('spotifyDrawer').classList.toggle('open');
-      document.getElementById('customDrawer').classList.remove('open');
-    });
-
-    document.getElementById('btnCustomize').addEventListener('click', () => {
-      document.getElementById('customDrawer').classList.toggle('open');
-      document.getElementById('spotifyDrawer').classList.remove('open');
-    });
-
+    document.getElementById('btnToggleMasterFx').addEventListener('click', () => setMasterFxEnabled(!masterFxEnabled));
     document.getElementById('btnQuickAutoMood').addEventListener('click', () => setAutoMoodEnabled(!autoMoodEnabled));
     document.getElementById('btnToggleAutoMood').addEventListener('click', () => setAutoMoodEnabled(!autoMoodEnabled));
-
     document.getElementById('moodProfileSelect').addEventListener('change', (e) => {
       selectedMoodProfile = e.target.value;
-      if (selectedMoodProfile === 'auto') {
-        lastMoodSignature = '';
-        runAutoMoodIfNeeded(document.getElementById('trackInfo').textContent, lyrics);
-      } else {
-        applyMoodProfile(selectedMoodProfile, true);
-      }
+      if (selectedMoodProfile === 'auto') { lastMoodSignature = ''; runAutoMoodIfNeeded(document.getElementById('trackInfo').textContent, lyrics); }
+      else applyMoodProfile(selectedMoodProfile, true);
     });
 
-    document.getElementById('btnToggleBokeh').addEventListener('click', () => {
-      bokehEnabled = !bokehEnabled;
-      setToggleUi('btnToggleBokeh', bokehEnabled);
-      if (bokehEnabled) for (let i = 0; i < 12; i++) spawnBokehOrb(true);
-      setStatus(`Bokeh Orbs ${bokehEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleFireflies').addEventListener('click', () => {
-      firefliesEnabled = !firefliesEnabled;
-      setToggleUi('btnToggleFireflies', firefliesEnabled);
-      if (firefliesEnabled) for (let i = 0; i < 20; i++) spawnFirefly(true);
-      setStatus(`Floating Fireflies ${firefliesEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnTogglePetals').addEventListener('click', () => {
-      petalsEnabled = !petalsEnabled;
-      setToggleUi('btnTogglePetals', petalsEnabled);
-      if (petalsEnabled) for (let i = 0; i < 14; i++) spawnPetal(true);
-      setStatus(`Drifting Petals ${petalsEnabled ? 'ON' : 'OFF'}`);
-    });
+    document.getElementById('btnToggleBokeh').addEventListener('click', () => { bokehEnabled = !bokehEnabled; setToggleUi('btnToggleBokeh', bokehEnabled); if (bokehEnabled && masterFxEnabled) for (let i = 0; i < 12; i++) spawnBokehOrb(true); });
+    document.getElementById('btnToggleFireflies').addEventListener('click', () => { firefliesEnabled = !firefliesEnabled; setToggleUi('btnToggleFireflies', firefliesEnabled); if (firefliesEnabled && masterFxEnabled) for (let i = 0; i < 20; i++) spawnFirefly(true); });
+    document.getElementById('btnTogglePetals').addEventListener('click', () => { petalsEnabled = !petalsEnabled; setToggleUi('btnTogglePetals', petalsEnabled); if (petalsEnabled && masterFxEnabled) for (let i = 0; i < 14; i++) spawnPetal(true); });
 
     document.getElementById('btnQuickSlowed').addEventListener('click', () => setSlowedReverbMode(!slowedReverbEnabled));
     document.getElementById('btnQuickSad').addEventListener('click', () => setSadMode(!sadMode));
@@ -3417,238 +2867,70 @@
       else if (lyricVisualStyle === 'matrix_smooth') transitionMode = 'smooth';
       else if (lyricVisualStyle === 'matrix_scatter') transitionMode = 'scatter';
       buildTextTargets(currentLine, false);
-      setStatus(`Style: ${e.target.options[e.target.selectedIndex].text}`);
     });
+    document.getElementById('lyricPositionSelect').addEventListener('change', (e) => { lyricPosition = e.target.value; applyLyricPosition(); });
+    document.getElementById('btnTogglePhotoAdapt').addEventListener('click', () => { photoAutoAdaptEnabled = !photoAutoAdaptEnabled; setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled); });
 
-    document.getElementById('lyricPositionSelect').addEventListener('change', (e) => {
-      lyricPosition = e.target.value;
-      applyLyricPosition();
-      setStatus(`Position: ${e.target.options[e.target.selectedIndex].text}`);
-    });
-
-    document.getElementById('btnTogglePhotoAdapt').addEventListener('click', () => {
-      photoAutoAdaptEnabled = !photoAutoAdaptEnabled;
-      setToggleUi('btnTogglePhotoAdapt', photoAutoAdaptEnabled);
-      if (photoAutoAdaptEnabled && customMediaUrl && customMediaType === 'image') {
-        extractDominantColorFromImage(customMediaUrl, true);
-      }
-      setStatus(`Photo Auto-Adapt ${photoAutoAdaptEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    bindPresetSlot(1);
-    bindPresetSlot(2);
-    bindPresetSlot(3);
-
-    document.getElementById('btnCopyUri').addEventListener('click', () => {
-      navigator.clipboard?.writeText(REDIRECT_URI);
-      setStatus('Redirect URI copied');
-    });
-
+    bindPresetSlot(1); bindPresetSlot(2); bindPresetSlot(3);
+    document.getElementById('btnCopyUri').addEventListener('click', () => { navigator.clipboard?.writeText(REDIRECT_URI); setStatus('Redirect URI copied'); });
     document.getElementById('btnConnectSpotify').addEventListener('click', startSpotifyLogin);
-
     document.getElementById('btnDisconnectSpotify').addEventListener('click', () => {
-      spotifyToken = '';
-      localStorage.removeItem('sp_access_token');
+      spotifyToken = ''; localStorage.removeItem('sp_access_token');
       if (spotifyPollInterval) clearInterval(spotifyPollInterval);
       document.getElementById('btnDisconnectSpotify').style.display = 'none';
       setStatus('Disconnected from Spotify');
     });
 
     document.getElementById('audioInput').addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      setupAudioAnalyser();
-      mode = 'local';
-      beatIntervals = [];
-      lastBeatPeakTime = 0;
-      const url = URL.createObjectURL(file);
-      audioEl.src = url;
-      applyAudioSlowedAndReverb();
-      audioEl.play();
+      const file = e.target.files?.[0]; if (!file) return;
+      setupAudioAnalyser(); mode = 'local'; beatIntervals = []; lastBeatPeakTime = 0;
+      audioEl.src = URL.createObjectURL(file); applyAudioSlowedAndReverb(); audioEl.play();
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
-      estimateTempoFromSeed(cleanName);
-      lastMoodSignature = '';
-      runAutoMoodIfNeeded(cleanName, []);
+      estimateTempoFromSeed(cleanName); lastMoodSignature = ''; runAutoMoodIfNeeded(cleanName, []);
       document.getElementById('trackInfo').textContent = cleanName;
-      dockSubInfoEl.textContent = slowedReverbEnabled ? 'Local MP3 • Slowed & Reverb (0.90x)' : `Local MP3 • Mood: ${activeDetectedMood.toUpperCase()}`;
       await fetchSyncedLyrics(cleanName, '');
     });
 
     document.getElementById('customMediaInput').addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
+      const file = e.target.files?.[0]; if (!file) return;
       if (customMediaUrl) URL.revokeObjectURL(customMediaUrl);
       customMediaUrl = URL.createObjectURL(file);
       customMediaType = file.type.startsWith('video/') ? 'video' : 'image';
-      albumEnabled = true;
-      setToggleUi('btnToggleAlbum', true);
-      applyAlbumArt();
-
-      if (customMediaType === 'image' && photoAutoAdaptEnabled) {
-        extractDominantColorFromImage(customMediaUrl, true);
-      } else {
-        setStatus(`Custom ${customMediaType} loaded`);
-      }
+      albumEnabled = true; setToggleUi('btnToggleAlbum', true); applyAlbumArt();
+      if (customMediaType === 'image' && photoAutoAdaptEnabled) extractDominantColorFromImage(customMediaUrl, true);
     });
 
     document.getElementById('btnClearCustomMedia').addEventListener('click', () => {
       if (customMediaUrl) URL.revokeObjectURL(customMediaUrl);
-      customMediaUrl = '';
-      customMediaType = '';
-      applyAlbumArt();
-      setStatus('Reset backdrop');
+      customMediaUrl = ''; customMediaType = ''; applyAlbumArt();
     });
 
-    document.getElementById('albumLayoutSelect').addEventListener('change', (e) => {
-      albumLayout = e.target.value;
-      applyAlbumArt();
-    });
-
+    document.getElementById('albumLayoutSelect').addEventListener('change', (e) => { albumLayout = e.target.value; applyAlbumArt(); });
     document.getElementById('btnDemo').addEventListener('click', startDemo);
-
-    document.getElementById('btnToggleDrops').addEventListener('click', () => {
-      setDropsState(!dropsEnabled);
-      setStatus(`Water Drops ${dropsEnabled ? 'ON' : 'OFF'}`);
-    });
-    document.getElementById('btnQuickDrops').addEventListener('click', () => {
-      setDropsState(!dropsEnabled);
-      setStatus(`Water Drops ${dropsEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleBurst').addEventListener('click', () => {
-      setBurstState(!burstEnabled);
-      setStatus(`Burst Mode ${burstEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleSnow').addEventListener('click', () => {
-      snowEnabled = !snowEnabled;
-      setToggleUi('btnToggleSnow', snowEnabled);
-      if (snowEnabled) for (let i = 0; i < 18; i++) spawnSnowflake();
-      setStatus(`Snowflakes ${snowEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleMist').addEventListener('click', () => {
-      setMistState(!mistEnabled);
-      setStatus(`Drifting Mist ${mistEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleBeatBars').addEventListener('click', () => {
-      beatBarsEnabled = !beatBarsEnabled;
-      setToggleUi('btnToggleBeatBars', beatBarsEnabled);
-      setStatus(`Beat Bars ${beatBarsEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleMicroAnim').addEventListener('click', () => {
-      microAnimEnabled = !microAnimEnabled;
-      setToggleUi('btnToggleMicroAnim', microAnimEnabled);
-      if (microAnimEnabled) triggerMicroAnimation();
-      setStatus(`Micro-Animations ${microAnimEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('microAnimStyleSelect').addEventListener('change', (e) => {
-      microAnimStyle = e.target.value;
-      if (microAnimEnabled) triggerMicroAnimation(microAnimStyle);
-      setStatus(`Micro style: ${microAnimStyle}`);
-    });
-
-    document.getElementById('btnToggleBassPulse').addEventListener('click', () => {
-      bassPulseEnabled = !bassPulseEnabled;
-      setToggleUi('btnToggleBassPulse', bassPulseEnabled);
-      setStatus(`Bass Pulse ${bassPulseEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleKaraoke').addEventListener('click', () => {
-      karaokeEnabled = !karaokeEnabled;
-      setToggleUi('btnToggleKaraoke', karaokeEnabled);
-      karaokeBarEl.classList.toggle('active', karaokeEnabled);
-      setStatus(`Karaoke Strip ${karaokeEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleGhostEcho').addEventListener('click', () => {
-      ghostEchoEnabled = !ghostEchoEnabled;
-      setToggleUi('btnToggleGhostEcho', ghostEchoEnabled);
-      setStatus(`Ghost Echo ${ghostEchoEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleKeywordFx').addEventListener('click', () => {
-      keywordFxEnabled = !keywordFxEnabled;
-      setToggleUi('btnToggleKeywordFx', keywordFxEnabled);
-      setStatus(`Keyword FX ${keywordFxEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleParallax').addEventListener('click', () => {
-      parallaxEnabled = !parallaxEnabled;
-      setToggleUi('btnToggleParallax', parallaxEnabled);
-      if (!parallaxEnabled) {
-        pointerNormX = 0;
-        pointerNormY = 0;
-      }
-      setStatus(`Parallax ${parallaxEnabled ? 'ON' : 'OFF'}`);
-    });
+    document.getElementById('btnToggleDrops').addEventListener('click', () => setDropsState(!dropsEnabled));
+    document.getElementById('btnToggleBurst').addEventListener('click', () => setBurstState(!burstEnabled));
+    document.getElementById('btnToggleSnow').addEventListener('click', () => { snowEnabled = !snowEnabled; setToggleUi('btnToggleSnow', snowEnabled); if (snowEnabled && masterFxEnabled) for (let i = 0; i < 18; i++) spawnSnowflake(); });
+    document.getElementById('btnToggleMist').addEventListener('click', () => setMistState(!mistEnabled));
+    document.getElementById('btnToggleBeatBars').addEventListener('click', () => { beatBarsEnabled = !beatBarsEnabled; setToggleUi('btnToggleBeatBars', beatBarsEnabled); });
+    document.getElementById('btnToggleMicroAnim').addEventListener('click', () => { microAnimEnabled = !microAnimEnabled; setToggleUi('btnToggleMicroAnim', microAnimEnabled); if (microAnimEnabled && masterFxEnabled) triggerMicroAnimation(); });
+    document.getElementById('microAnimStyleSelect').addEventListener('change', (e) => { microAnimStyle = e.target.value; });
+    document.getElementById('btnToggleBassPulse').addEventListener('click', () => { bassPulseEnabled = !bassPulseEnabled; setToggleUi('btnToggleBassPulse', bassPulseEnabled); });
+    document.getElementById('btnToggleKaraoke').addEventListener('click', () => { karaokeEnabled = !karaokeEnabled; setToggleUi('btnToggleKaraoke', karaokeEnabled); karaokeBarEl.classList.toggle('active', karaokeEnabled); });
+    document.getElementById('btnToggleGhostEcho').addEventListener('click', () => { ghostEchoEnabled = !ghostEchoEnabled; setToggleUi('btnToggleGhostEcho', ghostEchoEnabled); });
+    document.getElementById('btnToggleKeywordFx').addEventListener('click', () => { keywordFxEnabled = !keywordFxEnabled; setToggleUi('btnToggleKeywordFx', keywordFxEnabled); });
+    document.getElementById('btnToggleParallax').addEventListener('click', () => { parallaxEnabled = !parallaxEnabled; setToggleUi('btnToggleParallax', parallaxEnabled); if (!parallaxEnabled) { pointerNormX = 0; pointerNormY = 0; } });
 
     function applyPreset(name) {
-      sadMode = false;
-      chillNightMode = false;
-      slowedReverbEnabled = false;
-      setMistState(false);
+      sadMode = false; chillNightMode = false; slowedReverbEnabled = false; setMistState(false);
       document.body.classList.remove('sad-mode', 'chill-night-mode', 'slowed-reverb-mode');
-      setToggleUi('btnToggleSad', false);
-      setToggleUi('btnToggleChillNight', false);
-      setToggleUi('btnToggleSlowedReverb', false);
-      document.getElementById('btnQuickSad').classList.remove('on');
-      document.getElementById('btnQuickSlowed').classList.remove('on');
-      applyCustomBg('#050608');
-      applyAudioSlowedAndReverb();
-
-      if (name === 'matrix') {
-        applyTheme('#00ff66');
-        rainSpeed = 1.0;
-        pulseStrength = 1.2;
-        lyricVisualStyle = 'matrix_scatter';
-        transitionMode = 'scatter';
-        glyphMode = 'code';
-        edgeMode = 'top';
-      } else if (name === 'chill') {
-        applyTheme('#38bdf8');
-        rainSpeed = 0.55;
-        pulseStrength = 0.75;
-        lyricVisualStyle = 'tk_float';
-        glyphMode = 'dots';
-        edgeMode = 'top';
-      } else if (name === 'sharingan') {
-        applyTheme('#ff1e42');
-        rainSpeed = 1.45;
-        pulseStrength = 1.75;
-        lyricVisualStyle = 'tk_glitch';
-        glyphMode = 'matrix';
-        edgeMode = 'perimeter';
-      } else if (name === 'synth') {
-        applyTheme('#b84dff');
-        rainSpeed = 1.3;
-        pulseStrength = 1.5;
-        lyricVisualStyle = 'tk_neon';
-        glyphMode = 'blocks';
-        edgeMode = 'progress';
-      } else if (name === 'golden') {
-        applyTheme('#ffae00');
-        rainSpeed = 0.7;
-        pulseStrength = 0.9;
-        lyricVisualStyle = 'tk_fade';
-        glyphMode = 'code';
-        edgeMode = 'top';
-      }
-
-      document.getElementById('speedRange').value = rainSpeed;
-      document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-      document.getElementById('pulseRange').value = pulseStrength;
-      document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
-      document.getElementById('lyricStyleSelect').value = lyricVisualStyle;
-      document.getElementById('glyphSelect').value = glyphMode;
-      document.getElementById('edgeModeSelect').value = edgeMode;
-      updateBpmDisplay(autoBeatEnabled);
-      applyEdgeMode();
-      buildTextTargets(currentLine, false);
-      setStatus(`Preset: ${name}`);
+      applyCustomBg('#050608'); applyAudioSlowedAndReverb();
+      if (name === 'matrix') { applyTheme('#00ff66'); rainSpeed = 1.0; pulseStrength = 1.2; lyricVisualStyle = 'matrix_scatter'; transitionMode = 'scatter'; glyphMode = 'code'; edgeMode = 'top'; }
+      else if (name === 'chill') { applyTheme('#38bdf8'); rainSpeed = 0.55; pulseStrength = 0.75; lyricVisualStyle = 'tk_float'; glyphMode = 'dots'; edgeMode = 'top'; }
+      else if (name === 'sharingan') { applyTheme('#ff1e42'); rainSpeed = 1.45; pulseStrength = 1.75; lyricVisualStyle = 'tk_glitch'; glyphMode = 'matrix'; edgeMode = 'perimeter'; }
+      else if (name === 'synth') { applyTheme('#b84dff'); rainSpeed = 1.3; pulseStrength = 1.5; lyricVisualStyle = 'tk_neon'; glyphMode = 'blocks'; edgeMode = 'progress'; }
+      else if (name === 'golden') { applyTheme('#ffae00'); rainSpeed = 0.7; pulseStrength = 0.9; lyricVisualStyle = 'tk_fade'; glyphMode = 'code'; edgeMode = 'top'; }
+      document.getElementById('lyricStyleSelect').value = lyricVisualStyle; document.getElementById('glyphSelect').value = glyphMode; document.getElementById('edgeModeSelect').value = edgeMode;
+      applyEdgeMode(); buildTextTargets(currentLine, false);
     }
 
     document.getElementById('btnPresetMatrix').addEventListener('click', () => applyPreset('matrix'));
@@ -3657,140 +2939,40 @@
     document.getElementById('btnPresetSynth').addEventListener('click', () => applyPreset('synth'));
     document.getElementById('btnPresetGolden').addEventListener('click', () => applyPreset('golden'));
 
-    document.getElementById('btnToggleAutoBeat').addEventListener('click', (e) => {
-      autoBeatEnabled = !autoBeatEnabled;
-      beatIntervals = [];
-      lastBeatPeakTime = 0;
-      e.target.classList.toggle('on', autoBeatEnabled);
-      e.target.textContent = autoBeatEnabled ? 'ON' : 'OFF';
-      updateBpmDisplay(autoBeatEnabled);
-      setStatus(`Auto Beat ${autoBeatEnabled ? 'ON' : 'OFF'}`);
-    });
-
-    document.getElementById('btnToggleBeatGlow').addEventListener('click', (e) => {
-      beatGlowEnabled = !beatGlowEnabled;
-      e.target.classList.toggle('on', beatGlowEnabled);
-      e.target.textContent = beatGlowEnabled ? 'ON' : 'OFF';
-    });
-
-    document.getElementById('bpmRange').addEventListener('input', (e) => {
-      bpm = parseInt(e.target.value, 10);
-      autoBeatEnabled = false;
-      setToggleUi('btnToggleAutoBeat', false);
-      updateBpmDisplay(false);
-      if (mode === 'demo') dockSubInfoEl.textContent = `${bpm} BPM • Studio Demo`;
-    });
-
+    document.getElementById('btnToggleAutoBeat').addEventListener('click', (e) => { autoBeatEnabled = !autoBeatEnabled; e.target.classList.toggle('on', autoBeatEnabled); e.target.textContent = autoBeatEnabled ? 'ON' : 'OFF'; updateBpmDisplay(autoBeatEnabled); });
+    document.getElementById('btnToggleBeatGlow').addEventListener('click', (e) => { beatGlowEnabled = !beatGlowEnabled; e.target.classList.toggle('on', beatGlowEnabled); e.target.textContent = beatGlowEnabled ? 'ON' : 'OFF'; });
+    document.getElementById('bpmRange').addEventListener('input', (e) => { bpm = parseInt(e.target.value, 10); autoBeatEnabled = false; setToggleUi('btnToggleAutoBeat', false); updateBpmDisplay(false); });
     document.getElementById('btnTapTempo').addEventListener('click', () => {
-      const t = performance.now();
-      tapTimes = tapTimes.filter(x => t - x < 2500);
-      tapTimes.push(t);
+      const t = performance.now(); tapTimes = tapTimes.filter(x => t - x < 2500); tapTimes.push(t);
       if (tapTimes.length >= 2) {
-        const intervals = [];
-        for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
-        const avgMs = intervals.reduce((a, b) => a + b, 0) / intervals.length;
-        bpm = Math.min(185, Math.max(60, Math.round(60000 / avgMs)));
-        autoBeatEnabled = false;
-        setToggleUi('btnToggleAutoBeat', false);
-        updateBpmDisplay(false);
-        setStatus(`Tap Tempo: ${bpm} BPM`);
+        const intervals = []; for (let i = 1; i < tapTimes.length; i++) intervals.push(tapTimes[i] - tapTimes[i - 1]);
+        bpm = Math.min(185, Math.max(60, Math.round(60000 / (intervals.reduce((a, b) => a + b, 0) / intervals.length))));
+        autoBeatEnabled = false; setToggleUi('btnToggleAutoBeat', false); updateBpmDisplay(false);
       }
     });
-
-    document.getElementById('pulseRange').addEventListener('input', (e) => {
-      pulseStrength = parseFloat(e.target.value);
-      document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`;
-    });
-
-    document.getElementById('decayRange').addEventListener('input', (e) => {
-      glowDecay = parseFloat(e.target.value);
-      document.getElementById('lblDecay').textContent = glowDecay.toFixed(2);
-    });
+    document.getElementById('pulseRange').addEventListener('input', (e) => { pulseStrength = parseFloat(e.target.value); document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`; });
+    document.getElementById('decayRange').addEventListener('input', (e) => { glowDecay = parseFloat(e.target.value); document.getElementById('lblDecay').textContent = glowDecay.toFixed(2); });
 
     document.getElementById('themeSelect').addEventListener('change', (e) => applyTheme(e.target.value, false));
     document.getElementById('customColorPicker').addEventListener('input', (e) => applyTheme(e.target.value, true));
     document.getElementById('customBgPicker').addEventListener('input', (e) => applyCustomBg(e.target.value));
     document.getElementById('btnResetBg').addEventListener('click', () => applyCustomBg('#050608'));
 
-    document.getElementById('btnToggleAutoColor').addEventListener('click', (e) => {
-      autoAlbumColor = !autoAlbumColor;
-      e.target.classList.toggle('on', autoAlbumColor);
-      e.target.textContent = autoAlbumColor ? 'ON' : 'OFF';
-      if (autoAlbumColor && currentAlbumUrl) extractDominantColorFromImage(currentAlbumUrl, false);
-    });
-
-    document.getElementById('glyphSelect').addEventListener('change', (e) => {
-      glyphMode = e.target.value;
-    });
-
-    document.getElementById('scaleRange').addEventListener('input', (e) => {
-      textScale = parseFloat(e.target.value);
-      document.getElementById('lblScale').textContent = `${textScale.toFixed(1)}x`;
-      buildTextTargets(currentLine, true);
-    });
-
-    document.getElementById('speedRange').addEventListener('input', (e) => {
-      rainSpeed = parseFloat(e.target.value);
-      document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`;
-    });
-
-    document.getElementById('glowRange').addEventListener('input', (e) => {
-      baseGlow = parseInt(e.target.value, 10);
-      document.getElementById('lblGlow').textContent = `${baseGlow}`;
-    });
-
-    document.getElementById('edgeModeSelect').addEventListener('change', (e) => {
-      edgeMode = e.target.value;
-      applyEdgeMode();
-    });
-
-    document.getElementById('btnToggleAlbum').addEventListener('click', (e) => {
-      albumEnabled = !albumEnabled;
-      e.target.classList.toggle('on', albumEnabled);
-      e.target.textContent = albumEnabled ? 'ON' : 'OFF';
-      applyAlbumArt();
-    });
-
-    document.getElementById('albumOpacityRange').addEventListener('input', (e) => {
-      const val = parseFloat(e.target.value);
-      document.documentElement.style.setProperty('--album-opacity', val);
-      document.getElementById('lblAlbumOpacity').textContent = `${Math.round(val * 100)}%`;
-    });
-
-    document.getElementById('albumBlurRange').addEventListener('input', (e) => {
-      const val = parseInt(e.target.value, 10);
-      document.documentElement.style.setProperty('--album-blur', `${val}px`);
-      document.getElementById('lblAlbumBlur').textContent = `${val}px`;
-    });
-
-    document.getElementById('btnToggleAmbient').addEventListener('click', (e) => {
-      ambientEnabled = !ambientEnabled;
-      e.target.classList.toggle('on', ambientEnabled);
-      e.target.textContent = ambientEnabled ? 'ON' : 'OFF';
-    });
-
-    document.getElementById('ambientRange').addEventListener('input', (e) => {
-      ambientIntensity = parseFloat(e.target.value);
-      document.getElementById('lblAmbient').textContent = `${Math.round(ambientIntensity * 100)}%`;
-    });
-
-    document.getElementById('btnToggleCrt').addEventListener('click', (e) => {
-      crtEnabled = !crtEnabled;
-      e.target.classList.toggle('on', crtEnabled);
-      e.target.textContent = crtEnabled ? 'ON' : 'OFF';
-      crtEl.classList.toggle('active', crtEnabled);
-    });
-
+    document.getElementById('btnToggleAutoColor').addEventListener('click', (e) => { autoAlbumColor = !autoAlbumColor; e.target.classList.toggle('on', autoAlbumColor); e.target.textContent = autoAlbumColor ? 'ON' : 'OFF'; });
+    document.getElementById('glyphSelect').addEventListener('change', (e) => { glyphMode = e.target.value; });
+    document.getElementById('scaleRange').addEventListener('input', (e) => { textScale = parseFloat(e.target.value); document.getElementById('lblScale').textContent = `${textScale.toFixed(1)}x`; buildTextTargets(currentLine, true); });
+    document.getElementById('speedRange').addEventListener('input', (e) => { rainSpeed = parseFloat(e.target.value); document.getElementById('lblSpeed').textContent = `${rainSpeed.toFixed(1)}x`; });
+    document.getElementById('glowRange').addEventListener('input', (e) => { baseGlow = parseInt(e.target.value, 10); document.getElementById('lblGlow').textContent = `${baseGlow}`; });
+    document.getElementById('edgeModeSelect').addEventListener('change', (e) => { edgeMode = e.target.value; applyEdgeMode(); });
+    document.getElementById('btnToggleAlbum').addEventListener('click', (e) => { albumEnabled = !albumEnabled; e.target.classList.toggle('on', albumEnabled); e.target.textContent = albumEnabled ? 'ON' : 'OFF'; applyAlbumArt(); });
+    document.getElementById('albumOpacityRange').addEventListener('input', (e) => { const v = parseFloat(e.target.value); document.documentElement.style.setProperty('--album-opacity', v); document.getElementById('lblAlbumOpacity').textContent = `${Math.round(v * 100)}%`; });
+    document.getElementById('albumBlurRange').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); document.documentElement.style.setProperty('--album-blur', `${v}px`); document.getElementById('lblAlbumBlur').textContent = `${v}px`; });
+    document.getElementById('btnToggleAmbient').addEventListener('click', (e) => { ambientEnabled = !ambientEnabled; e.target.classList.toggle('on', ambientEnabled); e.target.textContent = ambientEnabled ? 'ON' : 'OFF'; });
+    document.getElementById('ambientRange').addEventListener('input', (e) => { ambientIntensity = parseFloat(e.target.value); document.getElementById('lblAmbient').textContent = `${Math.round(ambientIntensity * 100)}%`; });
+    document.getElementById('btnToggleCrt').addEventListener('click', (e) => { crtEnabled = !crtEnabled; e.target.classList.toggle('on', crtEnabled); e.target.textContent = crtEnabled ? 'ON' : 'OFF'; crtEl.classList.toggle('active', crtEnabled); });
     document.getElementById('btnToggleAutoHide').addEventListener('click', (e) => {
-      autoHideHud = !autoHideHud;
-      e.target.classList.toggle('on', autoHideHud);
-      e.target.textContent = autoHideHud ? 'ON' : 'OFF';
-      if (!autoHideHud) {
-        document.body.classList.remove('hud-hidden');
-        clearTimeout(hudHideTimer);
-      } else {
-        resetHudHideTimer();
-      }
+      autoHideHud = !autoHideHud; e.target.classList.toggle('on', autoHideHud); e.target.textContent = autoHideHud ? 'ON' : 'OFF';
+      if (!autoHideHud) { document.body.classList.remove('hud-hidden'); clearTimeout(hudHideTimer); } else resetHudHideTimer();
     });
 
     window.addEventListener('pointermove', (e) => {
@@ -3801,15 +2983,10 @@
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && zenMode) setZenMode(false);
-
       if (document.activeElement.tagName === 'INPUT') return;
-
       if (e.key.length === 1) {
         secretKeyBuffer = (secretKeyBuffer + e.key.toLowerCase()).slice(-24);
-        if (secretKeyBuffer.includes('i love you') || secretKeyBuffer.includes('iloveyou')) {
-          secretKeyBuffer = '';
-          triggerLoveEasterEgg();
-        }
+        if (secretKeyBuffer.includes('i love you') || secretKeyBuffer.includes('iloveyou')) { secretKeyBuffer = ''; triggerLoveEasterEgg(); }
       }
     });
 
@@ -3817,31 +2994,16 @@
       if (!autoHideHud) return;
       document.body.classList.remove('hud-hidden');
       clearTimeout(hudHideTimer);
-      hudHideTimer = setTimeout(() => {
-        if (!document.querySelector('.drawer.open')) {
-          document.body.classList.add('hud-hidden');
-        }
-      }, 4000);
+      hudHideTimer = setTimeout(() => { if (!document.querySelector('.drawer.open')) document.body.classList.add('hud-hidden'); }, 4000);
     }
+    ['pointerdown', 'pointermove', 'keydown'].forEach(ev => window.addEventListener(ev, resetHudHideTimer, { passive: true }));
 
-    ['pointerdown', 'pointermove', 'keydown'].forEach(ev => {
-      window.addEventListener(ev, resetHudHideTimer, { passive: true });
-    });
-
-    document.getElementById('btnSyncMinus').addEventListener('click', () => {
-      syncOffset = Number((syncOffset - 0.1).toFixed(1));
-      document.getElementById('lblOffset').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset.toFixed(1)}s`;
-    });
-
-    document.getElementById('btnSyncPlus').addEventListener('click', () => {
-      syncOffset = Number((syncOffset + 0.1).toFixed(1));
-      document.getElementById('lblOffset').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset.toFixed(1)}s`;
-    });
+    document.getElementById('btnSyncMinus').addEventListener('click', () => { syncOffset = Number((syncOffset - 0.1).toFixed(1)); document.getElementById('lblOffset').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset.toFixed(1)}s`; });
+    document.getElementById('btnSyncPlus').addEventListener('click', () => { syncOffset = Number((syncOffset + 0.1).toFixed(1)); document.getElementById('lblOffset').textContent = `${syncOffset > 0 ? '+' : ''}${syncOffset.toFixed(1)}s`; });
 
     // Init
-    if (localStorage.getItem('sp_client_id')) {
-      document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
-    }
+    if (localStorage.getItem('sp_client_id')) document.getElementById('clientIdInput').value = localStorage.getItem('sp_client_id');
+    if (localStorage.getItem('mls_google_profile')) document.getElementById('googleProfileEmail').value = localStorage.getItem('mls_google_profile');
     for (let i = 0; i < 14; i++) spawnBokehOrb(true);
     for (let i = 0; i < 24; i++) spawnFirefly(true);
     applyMoodProfile('chill', false);
