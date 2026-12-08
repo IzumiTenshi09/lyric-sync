@@ -4,20 +4,20 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#00ff66" />
-  <title>Matrix Lyrics Sync v4.2 — Desktop</title>
+  <title>Matrix Lyrics Sync v4.3 — Desktop</title>
   <style>
     :root {
       --primary: #00ff66;
       --secondary: #38bdf8;
       --bg: #050608;
-      --surface: rgba(12, 16, 23, 0.78);
+      --surface: rgba(12, 16, 23, 0.80);
       --surface-elevated: rgba(16, 21, 30, 0.96);
       --border: rgba(255, 255, 255, 0.12);
       --border-accent: color-mix(in srgb, var(--primary) 45%, transparent);
       --text-main: #f5f7fb;
-      --text-muted: rgba(245, 247, 251, 0.66);
-      --album-opacity: 0.34;
-      --album-blur: 14px;
+      --text-muted: rgba(245, 247, 251, 0.68);
+      --album-opacity: 0.42;
+      --album-blur: 10px;
       --ambient-opacity: 0.28;
       --edge-glow: 12px;
       --progress-pct: 0%;
@@ -27,7 +27,7 @@
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+      font-family: 'Noto Sans Sinhala', 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -67,14 +67,15 @@
       position: fixed;
       inset: -24px;
       background-size: cover;
-      background-position: center;
+      background-position: center center;
+      background-repeat: no-repeat;
       object-fit: cover;
       width: calc(100vw + 48px);
       height: calc(100vh + 48px);
       opacity: 0;
-      filter: blur(var(--album-blur)) brightness(0.62) saturate(1.18);
-      transform: scale(1.05);
-      transition: opacity 0.8s ease, filter 0.4s ease, transform 0.14s ease-out;
+      filter: blur(var(--album-blur)) brightness(0.66) saturate(1.18);
+      transform: scale(1.04);
+      transition: opacity 0.5s ease, filter 0.35s ease, transform 0.14s ease-out;
       z-index: 0;
       pointer-events: none;
     }
@@ -84,14 +85,14 @@
       position: fixed;
       bottom: 132px;
       left: 20px;
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 15px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-accent);
       background: var(--surface-elevated);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.55);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.62);
       overflow: hidden;
-      z-index: 11;
+      z-index: 6;
       display: none;
       pointer-events: none;
     }
@@ -103,9 +104,9 @@
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 22% 76%, color-mix(in srgb, var(--primary) 26%, transparent), transparent 64%),
-        radial-gradient(circle at 78% 26%, color-mix(in srgb, var(--secondary) 20%, transparent), transparent 64%),
-        radial-gradient(ellipse at 50% 105%, color-mix(in srgb, var(--primary) 14%, transparent), transparent 58%);
+        radial-gradient(circle at 22% 76%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 64%),
+        radial-gradient(circle at 78% 26%, color-mix(in srgb, var(--secondary) 18%, transparent), transparent 64%),
+        radial-gradient(ellipse at 50% 105%, color-mix(in srgb, var(--primary) 12%, transparent), transparent 58%);
       opacity: var(--ambient-opacity);
       pointer-events: none;
       z-index: 1;
@@ -163,68 +164,72 @@
     #canvas { z-index: 2; }
     #raindropCanvas { z-index: 4; pointer-events: none; }
 
+    /* Sinhala-safe Lyric Stage: extra top padding so top vowel marks never clip */
     #tiktokLyricStage {
       position: fixed;
       left: 50%;
-      top: 48%;
+      top: 50%;
       transform: translate(-50%, -50%);
       width: min(92vw, 1080px);
       z-index: 5;
       text-align: center;
       pointer-events: none;
       transition: top 0.35s ease, bottom 0.35s ease, transform 0.25s ease, opacity 0.25s ease;
-      padding: 12px 18px;
+      padding: 28px 22px 18px;
+      overflow: visible;
     }
     #tiktokLyricStage.hidden-lyrics { opacity: 0 !important; visibility: hidden; }
-    #tiktokLyricStage.pos-center { top: 48%; bottom: auto; transform: translate(-50%, -50%); }
-    #tiktokLyricStage.pos-bottom-lg { top: auto; bottom: 158px; transform: translateX(-50%); }
-    #tiktokLyricStage.pos-bottom-sm { top: auto; bottom: 138px; transform: translateX(-50%); max-width: min(90vw, 760px); }
+    #tiktokLyricStage.pos-center { top: 50%; bottom: auto; transform: translate(-50%, -50%); }
+    #tiktokLyricStage.pos-bottom-lg { top: auto; bottom: 162px; transform: translateX(-50%); }
+    #tiktokLyricStage.pos-bottom-sm { top: auto; bottom: 142px; transform: translateX(-50%); max-width: min(90vw, 760px); }
 
     #tiktokMainText {
-      font-weight: 800;
-      font-size: clamp(24px, 4.6vw, 56px);
-      line-height: 1.24;
-      letter-spacing: -0.02em;
-      color: #fff;
-      text-shadow: 0 0 22px color-mix(in srgb, var(--primary) 65%, transparent), 0 6px 24px rgba(0,0,0,0.85);
+      font-weight: 700;
+      font-size: clamp(22px, 4.1vw, 48px);
+      line-height: 1.55;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.9), 0 0 12px color-mix(in srgb, var(--primary) 38%, transparent);
       display: inline-block;
+      padding: 6px 4px;
       transition: all 0.25s ease;
     }
-    #tiktokLyricStage.pos-bottom-lg #tiktokMainText { font-size: clamp(20px, 3.6vw, 42px); }
+    #tiktokLyricStage.pos-bottom-lg #tiktokMainText { font-size: clamp(19px, 3.2vw, 38px); line-height: 1.5; }
     #tiktokLyricStage.pos-bottom-sm #tiktokMainText {
-      font-size: clamp(14px, 2.2vw, 21px);
+      font-size: clamp(14px, 2vw, 20px);
       font-weight: 600;
+      line-height: 1.45;
       padding: 8px 16px;
       border-radius: 999px;
       background: var(--surface);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
     }
-    #tiktokNextText { margin-top: 8px; font-size: 12px; color: var(--text-muted); letter-spacing: 0.6px; }
+    #tiktokNextText { margin-top: 8px; font-size: 12px; color: var(--text-muted); letter-spacing: 0.5px; line-height: 1.4; }
     #tiktokLyricStage.pos-bottom-sm #tiktokNextText { display: none; }
 
     .tk-neon #tiktokMainText {
       color: #fff;
-      text-shadow: 0 0 8px #fff, 0 0 20px var(--primary), 0 0 42px var(--primary);
-      animation: tkPulseNeon 1.2s ease-in-out infinite alternate;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.9), 0 0 14px var(--primary);
+      animation: tkPulseNeon 1.3s ease-in-out infinite alternate;
     }
-    @keyframes tkPulseNeon { from { transform: scale(0.99); } to { transform: scale(1.03); } }
-    .tk-karaoke .tk-word { display: inline-block; margin: 0 4px; opacity: 0.38; transform: translateY(3px) scale(0.96); transition: all 0.16s ease; }
+    @keyframes tkPulseNeon { from { transform: scale(0.99); } to { transform: scale(1.02); } }
+    .tk-karaoke .tk-word { display: inline-block; margin: 0 4px; opacity: 0.42; transform: translateY(2px) scale(0.97); transition: all 0.16s ease; }
     .tk-karaoke .tk-word.passed { opacity: 0.85; color: #e2e8f0; transform: translateY(0) scale(1); }
-    .tk-karaoke .tk-word.active { opacity: 1; color: var(--primary); transform: translateY(-4px) scale(1.12); text-shadow: 0 0 18px var(--primary); }
+    .tk-karaoke .tk-word.active { opacity: 1; color: var(--primary); transform: translateY(-2px) scale(1.06); text-shadow: 0 2px 8px rgba(0,0,0,0.9); }
     .tk-fade-anim { animation: tkFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-    @keyframes tkFadeUp { from { opacity: 0; transform: translateY(18px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes tkFadeUp { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
     .tk-wave .tk-char { display: inline-block; animation: tkWaveChar 1.4s ease-in-out infinite; }
-    @keyframes tkWaveChar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); color: var(--primary); } }
+    @keyframes tkWaveChar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); color: var(--primary); } }
     .tk-zoom-anim { animation: tkZoomIn 0.42s cubic-bezier(0.16, 1, 0.3, 1); }
-    @keyframes tkZoomIn { from { opacity: 0; transform: scale(0.65); filter: blur(6px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
-    .tk-glitch #tiktokMainText { animation: tkGlitch 0.35s steps(2, end); text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff, 0 0 16px var(--primary); }
-    @keyframes tkGlitch { 0% { transform: translate(0); } 25% { transform: translate(-4px, 2px); } 50% { transform: translate(4px, -2px); } 75% { transform: translate(-2px, -1px); } 100% { transform: translate(0); } }
+    @keyframes tkZoomIn { from { opacity: 0; transform: scale(0.75); filter: blur(4px); } to { opacity: 1; transform: scale(1); filter: blur(0); } }
+    .tk-glitch #tiktokMainText { animation: tkGlitch 0.35s steps(2, end); text-shadow: -2px 0 #ff0055, 2px 0 #00f0ff, 0 2px 8px rgba(0,0,0,0.9); }
+    @keyframes tkGlitch { 0% { transform: translate(0); } 25% { transform: translate(-3px, 2px); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, -1px); } 100% { transform: translate(0); } }
     .tk-blur-anim { animation: tkBlurReveal 0.55s ease-out; }
-    @keyframes tkBlurReveal { from { opacity: 0; filter: blur(14px); letter-spacing: 5px; } to { opacity: 1; filter: blur(0); letter-spacing: -0.02em; } }
+    @keyframes tkBlurReveal { from { opacity: 0; filter: blur(10px); } to { opacity: 1; filter: blur(0); } }
     .tk-subtitle #tiktokMainText { background: var(--surface); border-left: 3px solid var(--primary); padding: 10px 20px; border-radius: 12px; backdrop-filter: blur(14px); box-shadow: 0 12px 32px rgba(0,0,0,0.55); }
     .tk-float #tiktokMainText { animation: tkFloatSlow 3.2s ease-in-out infinite alternate; }
-    @keyframes tkFloatSlow { from { transform: translateY(-4px); } to { transform: translateY(6px); } }
+    @keyframes tkFloatSlow { from { transform: translateY(-3px); } to { transform: translateY(4px); } }
 
     #beatBarsWrap {
       position: fixed;
@@ -250,9 +255,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       backdrop-filter: blur(16px);
-      padding: 7px 16px;
+      padding: 8px 18px;
       border-radius: 999px;
-      font-size: 12.5px;
+      font-size: 13px;
+      line-height: 1.45;
       max-width: 90vw;
       white-space: nowrap;
       overflow: hidden;
@@ -263,7 +269,7 @@
     #karaokeBar.active { display: block; }
     .k-word { opacity: 0.42; transition: all 0.14s ease; margin: 0 3px; }
     .k-word.passed { opacity: 0.78; }
-    .k-word.current { opacity: 1; color: var(--primary); font-weight: 700; text-shadow: 0 0 12px var(--primary); }
+    .k-word.current { opacity: 1; color: var(--primary); font-weight: 700; text-shadow: 0 0 10px var(--primary); }
 
     #topEdgeLine { position: fixed; top: 0; left: 0; width: 100%; height: 2px; background: var(--primary); box-shadow: 0 0 var(--edge-glow, 12px) var(--primary); z-index: 8; pointer-events: none; }
     #progressEdgeBar { position: fixed; top: 0; left: 0; height: 2px; width: var(--progress-pct); background: var(--primary); box-shadow: 0 0 var(--edge-glow, 14px) var(--primary); z-index: 8; pointer-events: none; display: none; transition: width 0.2s linear; }
@@ -410,8 +416,8 @@
     .dock-main-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .dock-track-meta { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 1; }
     .dock-thumb {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 11px;
       background: rgba(255,255,255,0.06);
       border: 1px solid var(--border);
@@ -584,7 +590,7 @@
   <div class="hud-top">
     <div class="brand-status-pill">
       <span class="live-dot"></span>
-      <span id="statusBar">v4.2 Desktop Ready — Spotify PKCE, Live YTM Link &amp; Analytics</span>
+      <span id="statusBar">v4.3 Ready — Spotify PKCE, YTM Sync &amp; Cover Art</span>
     </div>
     <div class="action-group">
       <button id="btnSpotifyPanel">🟢 Spotify &amp; Taste AI</button>
@@ -655,7 +661,7 @@
       <button class="close-btn" data-close="ytmDrawer">✕</button>
     </h3>
 
-    <div class="section-tag">Live Browser Tab Auto-Sync (Like Spotify)</div>
+    <div class="section-tag">Live Browser Tab Auto-Sync</div>
     <div class="field-row">
       <span>📡 Live YTM Tab Bridge</span>
       <button class="toggle-btn on" id="btnToggleYtmBridge">ON</button>
@@ -665,7 +671,7 @@
       <button id="btnCopyYtmBookmarklet" style="flex:1;">📋 Copy Tab Sync Script</button>
     </div>
     <div class="hint">
-      <b>How browser tab linking works:</b> Click <b>Open &amp; Link YTM Tab</b> (or paste the copied script into your <code>music.youtube.com</code> tab Console with <code>F12</code>). Whenever a song plays or pauses in YT Music, it automatically links and syncs lyrics live here.
+      <b>How to link:</b> Click <b>Open &amp; Link YTM Tab</b>, open your <code>music.youtube.com</code> tab, press <code>F12</code> → <b>Console</b>, paste (<code>Ctrl+V</code>), and press <code>Enter</code>. If the script doesn't run or you prefer instant sync, type the song title below and tap <b>Sync &amp; Play Track</b>.
     </div>
 
     <div class="section-tag">Manual / Instant Track Lyric Sync</div>
@@ -920,9 +926,9 @@
       <div class="field-row">
         <span>🖼️ Art Layout</span>
         <select id="albumLayoutSelect">
+          <option value="both">Backdrop + Corner Card</option>
           <option value="fullscreen">Fullscreen Backdrop</option>
           <option value="compact">Compact Corner Card</option>
-          <option value="both">Backdrop + Corner Card</option>
         </select>
       </div>
       <div class="field-row">
@@ -935,8 +941,8 @@
         </select>
       </div>
       <div class="field-row"><span>🖼️ Show Art Backdrop</span><button class="toggle-btn on" id="btnToggleAlbum">ON</button></div>
-      <div class="field"><div class="field-row"><span>🔆 Art Visibility</span><span id="lblAlbumOpacity">34%</span></div><input type="range" id="albumOpacityRange" min="0" max="0.95" step="0.02" value="0.34" /></div>
-      <div class="field"><div class="field-row"><span>🌫️ Art Blur</span><span id="lblAlbumBlur">14px</span></div><input type="range" id="albumBlurRange" min="0" max="30" step="1" value="14" /></div>
+      <div class="field"><div class="field-row"><span>🔆 Art Visibility</span><span id="lblAlbumOpacity">42%</span></div><input type="range" id="albumOpacityRange" min="0" max="0.95" step="0.02" value="0.42" /></div>
+      <div class="field"><div class="field-row"><span>🌫️ Art Blur</span><span id="lblAlbumBlur">10px</span></div><input type="range" id="albumBlurRange" min="0" max="30" step="1" value="10" /></div>
       <div class="field-row"><span>🌌 Ambient Glow</span><button class="toggle-btn on" id="btnToggleAmbient">ON</button></div>
       <div class="field"><div class="field-row"><span>💡 Ambient Brightness</span><span id="lblAmbient">28%</span></div><input type="range" id="ambientRange" min="0" max="0.85" step="0.05" value="0.28" /></div>
       <div class="field-row"><span>🧭 Depth Parallax Tilt</span><button class="toggle-btn on" id="btnToggleParallax">ON</button></div>
@@ -956,7 +962,7 @@
         <div class="wrapup-stat"><span>Peak Listening Window</span><strong id="wuPeakWindow">--:--</strong></div>
         <div class="wrapup-stat"><span>Most Played Track</span><strong id="wuTopTrack">None yet</strong></div>
       </div>
-      <div class="hint" id="wrapUpStoryText">Play tracks via Spotify, YouTube Music Auto-Sync, MP3, or Demo to build your listening profile.</div>
+      <div class="hint" id="wrapUpStoryText">Play tracks via Spotify, YouTube Music Sync, MP3, or Demo to build your listening profile.</div>
       <div class="field-row">
         <button id="btnWrapUpMakePlaylist" style="flex:1; font-weight:600;">🎧 Build Matching Taste List</button>
         <button id="btnCloseWrapUp">Close</button>
@@ -973,8 +979,8 @@
           <img id="dockThumbImg" alt="Track Art" />
         </div>
         <div class="dock-titles">
-          <div id="trackInfo">v4.2 Desktop Ready</div>
-          <div class="dock-sub" id="dockSubInfo">Spotify PKCE • Live YTM Tab Link • Analytics &amp; Wrap Up</div>
+          <div id="trackInfo">v4.3 Ready</div>
+          <div class="dock-sub" id="dockSubInfo">Spotify PKCE • YTM Live Sync • Analytics &amp; Wrap Up</div>
         </div>
       </div>
       <div class="dock-controls">
@@ -1056,7 +1062,7 @@
     let sadMode = false, chillNightMode = false, zenMode = false, sceneStampEnabled = false, animeGrainEnabled = false;
     let lastSceneIndex = -1, lastStampTextUpdate = 0, mistEnabled = false, beatBarsEnabled = false;
     let microAnimEnabled = false, microAnimStyle = 'heart', karaokeEnabled = false, ghostEchoEnabled = false, keywordFxEnabled = true, parallaxEnabled = true;
-    let sleepTimerId = null, pointerNormX = 0, pointerNormY = 0, albumLayout = 'fullscreen';
+    let sleepTimerId = null, pointerNormX = 0, pointerNormY = 0, albumLayout = 'both';
     let customMediaUrl = '', customMediaType = '', ghostLine = '', ghostAlpha = 0, lastTriggeredKeyword = '', loveBannerTimer = null;
 
     const ANIME_SCENES = ['QUIET RAIN', 'WARM BOKEH', 'MIDNIGHT DRIFT', 'SOFT PETALS', 'SOLO HORIZON', 'VELVET PULSE'];
@@ -1086,7 +1092,7 @@
     ];
     let queueIndex = 0;
 
-    const REDIRECT_URI = window.location.origin + window.location.pathname;
+    const REDIRECT_URI = `${window.location.origin}${window.location.pathname}`;
     document.getElementById('redirectUriBox').value = REDIRECT_URI;
     let spotifyToken = localStorage.getItem('sp_access_token') || '';
     let spotifyPollInterval = null, lastTrackId = '', spProgressMs = 0, spDurationMs = 1, spLastFetchTime = 0, spIsPlaying = false;
@@ -1099,6 +1105,87 @@
 
     const ytmBroadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('matrix_ytm_live_sync_v1') : null;
     function isMobileViewport() { return window.innerWidth < 780; }
+
+    function getFallbackCoverDataUrl(titleText = 'Now Playing') {
+      const safeTitle = String(titleText || 'Now Playing').slice(0, 26).replace(/[<>&"]/g, '');
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0b111e"/>
+              <stop offset="55%" stop-color="#152036"/>
+              <stop offset="100%" stop-color="#06080d"/>
+            </linearGradient>
+          </defs>
+          <rect width="600" height="600" fill="url(#g)"/>
+          <circle cx="300" cy="265" r="142" fill="none" stroke="${primaryColor}" stroke-opacity="0.35" stroke-width="3"/>
+          <circle cx="300" cy="265" r="90" fill="none" stroke="${secondaryColor}" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="300" cy="265" r="22" fill="${primaryColor}" fill-opacity="0.72"/>
+          <text x="300" y="472" text-anchor="middle" fill="#f8fafc" font-family="sans-serif" font-size="25" font-weight="700">${safeTitle}</text>
+          <text x="300" y="510" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="15">MATRIX LYRICS SYNC</text>
+        </svg>`;
+      return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.trim())}`;
+    }
+
+    function getActiveArtworkUrl() {
+      if (customMediaUrl && customMediaType) return customMediaUrl;
+      if (currentAlbumUrl) return currentAlbumUrl;
+      return getFallbackCoverDataUrl(document.getElementById('trackInfo')?.textContent?.trim() || 'Now Playing');
+    }
+
+    function updateDockThumb() {
+      const thumbUrl = getActiveArtworkUrl();
+      if (thumbUrl) {
+        dockThumbImgEl.src = thumbUrl;
+        dockThumbImgEl.classList.add('has-img');
+        dockThumbFallbackEl.style.display = 'none';
+      } else {
+        dockThumbImgEl.classList.remove('has-img');
+        dockThumbFallbackEl.style.display = 'inline';
+      }
+    }
+
+    function applyAlbumArt() {
+      const hasCustomMedia = Boolean(customMediaUrl && customMediaType);
+      const activeUrl = getActiveArtworkUrl();
+      const showFull = albumEnabled && (albumLayout === 'fullscreen' || albumLayout === 'both');
+      const showCompact = albumEnabled && (albumLayout === 'compact' || albumLayout === 'both');
+
+      if (showFull && hasCustomMedia && customMediaType === 'video') {
+        albumBgEl.classList.remove('active');
+        customVideoBgEl.src = customMediaUrl;
+        customVideoBgEl.classList.add('active');
+        customVideoBgEl.play().catch(() => {});
+      } else {
+        customVideoBgEl.classList.remove('active');
+        customVideoBgEl.pause();
+        if (showFull && activeUrl) {
+          albumBgEl.style.backgroundImage = `url("${activeUrl}")`;
+          albumBgEl.classList.add('active');
+          if (!hasCustomMedia && currentAlbumUrl && autoAlbumColor) {
+            extractDominantColorFromImage(currentAlbumUrl, false);
+          }
+        } else {
+          albumBgEl.classList.remove('active');
+        }
+      }
+
+      compactArtCardEl.classList.toggle('visible', showCompact);
+      if (showCompact) {
+        if (hasCustomMedia && customMediaType === 'video') {
+          compactArtImgEl.classList.remove('active');
+          compactArtVideoEl.src = customMediaUrl;
+          compactArtVideoEl.classList.add('active');
+          compactArtVideoEl.play().catch(() => {});
+        } else {
+          compactArtVideoEl.classList.remove('active');
+          compactArtVideoEl.pause();
+          compactArtImgEl.src = activeUrl;
+          compactArtImgEl.classList.add('active');
+        }
+      }
+      updateDockThumb();
+    }
 
     function getTodayKey() {
       const d = new Date();
@@ -1126,7 +1213,7 @@
 
     function getActiveTrackTitle() {
       const t = document.getElementById('trackInfo').textContent.trim();
-      return (!t || t.startsWith('v4.2')) ? '' : t;
+      return (!t || t.startsWith('v4.3')) ? '' : t;
     }
 
     function recordListeningSeconds(deltaSec) {
@@ -1209,7 +1296,7 @@
       document.getElementById('wuTopTrack').textContent = topTrack;
       document.getElementById('wrapUpStoryText').textContent = totalMins > 0
         ? `You've logged ${totalMins} minutes of music, leaning most into ${topMood} vibes, with peak listening around ${peakHr}${sorted[0] ? ` and "${topTrack}" leading your queue` : ''}.`
-        : 'Play tracks via Spotify, YouTube Music Auto-Sync, MP3, or Demo to build your listening profile.';
+        : 'Play tracks via Spotify, YouTube Music Sync, MP3, or Demo to build your listening profile.';
       document.getElementById('wrapUpModal').classList.add('open');
     }
 
@@ -1279,22 +1366,28 @@
       setStatus(`✨ Taste list ready (${generatedAlgoTracks.length} tracks • ${targetMood})`);
     }
 
+    // === YOUTUBE MUSIC LIVE TAB BRIDGE + INSTANT FALLBACK SYNC ===
     function handleIncomingYtmBridgeEvent(payload) {
       if (!ytmBridgeEnabled || !payload || typeof payload !== 'object') return;
       const title = String(payload.title || '').trim(), artist = String(payload.artist || '').trim();
       const combinedTitle = artist && !title.toLowerCase().includes(artist.toLowerCase()) ? `${title} — ${artist}` : title;
-      const isPlaying = payload.isPlaying !== false, currentSec = Number(payload.currentTimeSec) || 0, durationSec = Number(payload.durationSec) || 240;
+      const isPlaying = payload.isPlaying !== false;
+      const rawSec = Number(payload.currentTimeSec) || 0;
+      const durationSec = Math.max(1, Number(payload.durationSec) || 240);
+      const currentSec = Math.min(rawSec, durationSec);
       if (!combinedTitle) return;
       const trackKey = combinedTitle.toLowerCase();
       if (mode !== 'local') {
         mode = 'ytm'; ytmDurationSec = durationSec; ytmPausedElapsedSec = currentSec; ytmStartPerf = performance.now(); ytmSyncRunning = isPlaying;
         document.getElementById('trackInfo').textContent = combinedTitle;
+        document.getElementById('ytmQueryInput').value = combinedTitle;
         dockSubInfoEl.textContent = isPlaying ? '🔴 Live YTM Tab Sync (Playing)' : '⏸ Live YTM Tab Sync (Paused)';
         updateDockTimeReadout(currentSec, durationSec);
+        applyAlbumArt();
         if (trackKey !== lastLiveBridgeTrackKey) {
           lastLiveBridgeTrackKey = trackKey; estimateTempoFromSeed(combinedTitle); lastMoodSignature = '';
           runAutoMoodIfNeeded(combinedTitle, []); fetchSyncedLyrics(combinedTitle, artist);
-          setStatus(`🎵 Auto-synced from YT Music: ${combinedTitle}`);
+          setStatus(`🎵 Synced from YT Music: ${combinedTitle}`);
         }
       }
     }
@@ -1316,12 +1409,14 @@
     const ariaPaused = playBtn ? /play/i.test(playBtn.getAttribute('aria-label') || playBtn.getAttribute('title') || '') : false;
     const rawTitle = ((titleEl && titleEl.textContent) || document.title || '').replace(/\\s*-\\s*YouTube Music$/i, '').trim();
     const artist = ((bylineEl && bylineEl.textContent) || '').trim();
+    const dur = v && isFinite(v.duration) && v.duration > 0 ? v.duration : 240;
+    const cur = v && isFinite(v.currentTime) ? Math.min(v.currentTime, dur) : 0;
     const payload = {
       title: rawTitle,
       artist,
       isPlaying: v ? (!v.paused && !v.ended && !ariaPaused) : !ariaPaused,
-      currentTimeSec: v && isFinite(v.currentTime) ? v.currentTime : 0,
-      durationSec: v && isFinite(v.duration) && v.duration > 0 ? v.duration : 240,
+      currentTimeSec: cur,
+      durationSec: dur,
       ts: Date.now()
     };
     try { localStorage.setItem('mls_ytm_live_payload', JSON.stringify(payload)); } catch (_) {}
@@ -1336,7 +1431,10 @@
       const q = document.getElementById('ytmQueryInput')?.value.trim();
       window.open(q ? `https://music.youtube.com/search?q=${encodeURIComponent(q)}` : 'https://music.youtube.com/', '_blank', 'noopener');
       navigator.clipboard?.writeText(getYtmTabSyncSnippet()).catch(() => {});
-      setStatus('🎵 YT Music opened & link script copied — paste in YTM tab Console (F12)');
+      if (q) {
+        playAndSyncTrack(q, '', null);
+      }
+      setStatus('🎵 YT Music opened & sync script copied — paste in YTM Console (F12) or use Sync & Play');
     }
 
     function loadGoogleGisScript() {
@@ -1379,7 +1477,7 @@
       const data = await res.json(); return data.files?.[0]?.id || null;
     }
 
-    function buildBackupPayload() { return JSON.stringify({ version: '4.2', savedAt: new Date().toISOString(), settings: captureSettingsSnapshot(), analytics: analyticsData }, null, 2); }
+    function buildBackupPayload() { return JSON.stringify({ version: '4.3', savedAt: new Date().toISOString(), settings: captureSettingsSnapshot(), analytics: analyticsData }, null, 2); }
     async function applyBackupPayload(rawText) {
       const parsed = JSON.parse(rawText);
       if (parsed.settings) applySettingsSnapshot(parsed.settings, 'Backup');
@@ -1427,8 +1525,10 @@
     async function importBackupJson(file) { if (!file) return; try { await applyBackupPayload(await file.text()); } catch (_) { setStatus('Invalid backup JSON file'); } }
 
     function getYtmCurrentElapsedSec() {
-      if (!ytmSyncRunning) return ytmPausedElapsedSec;
-      return ytmPausedElapsedSec + ((performance.now() - ytmStartPerf) / 1000) * (slowedReverbEnabled ? SLOWED_TEMPO_FACTOR : 1.0);
+      const raw = !ytmSyncRunning
+        ? ytmPausedElapsedSec
+        : ytmPausedElapsedSec + ((performance.now() - ytmStartPerf) / 1000) * (slowedReverbEnabled ? SLOWED_TEMPO_FACTOR : 1.0);
+      return ytmDurationSec > 0 ? Math.min(raw, ytmDurationSec) : raw;
     }
 
     async function playAndSyncTrack(queryText, artistText = '', forcedMood = null) {
@@ -1438,6 +1538,7 @@
       mode = 'ytm'; ytmPausedElapsedSec = 0; ytmStartPerf = performance.now(); ytmSyncRunning = true; ytmDurationSec = 225;
       document.getElementById('trackInfo').textContent = q; document.getElementById('ytmQueryInput').value = q;
       dockSubInfoEl.textContent = 'Live Lyric Sync Active'; estimateTempoFromSeed(q);
+      applyAlbumArt();
       if (forcedMood && autoMoodEnabled && selectedMoodProfile === 'auto') { lastMoodSignature = q; applyMoodProfile(forcedMood, true); }
       else { lastMoodSignature = ''; runAutoMoodIfNeeded(q, []); }
       await fetchSyncedLyrics(q, artistText); setStatus(`▶️ Synced & playing: ${q}`);
@@ -1446,12 +1547,16 @@
     function stopYtmLyricSync() {
       if (mode === 'ytm') {
         ytmPausedElapsedSec = getYtmCurrentElapsedSec(); ytmSyncRunning = false; mode = 'idle';
-        dockSubInfoEl.textContent = 'Spotify PKCE • Live YTM Tab Link • Analytics & Wrap Up'; setStatus('⏹ Lyric sync paused');
+        dockSubInfoEl.textContent = 'Spotify PKCE • YTM Live Sync • Analytics & Wrap Up'; setStatus('⏹ Lyric sync paused');
       }
     }
 
     function formatClockSec(sec) { const s = Math.max(0, Math.floor(Number(sec) || 0)); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
-    function updateDockTimeReadout(curSec, durSec) { dockTimeReadoutEl.textContent = `${formatClockSec(curSec)} / ${formatClockSec(durSec || 0)}`; }
+    function updateDockTimeReadout(curSec, durSec) {
+      const safeDur = Math.max(0, Number(durSec) || 0);
+      const safeCur = safeDur > 0 ? Math.max(0, Math.min(Number(curSec) || 0, safeDur)) : Math.max(0, Number(curSec) || 0);
+      dockTimeReadoutEl.textContent = `${formatClockSec(safeCur)} / ${formatClockSec(safeDur)}`;
+    }
 
     async function handleTransportPlayPause() {
       if (mode === 'local') {
@@ -1483,12 +1588,6 @@
     const GLYPHS = { code: '{}[]()<>;:/*+-=01$&%#@', matrix: 'ﾊﾐﾋｰｳｼﾅﾓﾆｻﾜﾂｵﾘｱﾎﾃﾏｹﾒｴｶｷﾑﾕﾗｾﾈｽﾀﾇﾍ012345789', binary: '01', dots: '·•*+.:°', blocks: '█▓▒░▪▫' };
     function isTikTokMode() { return lyricVisualStyle.startsWith('tk_'); }
     function getEffectiveLyricTime(rawSec) { return Math.max(0, (slowedReverbEnabled ? rawSec * SLOWED_TEMPO_FACTOR : rawSec) + syncOffset); }
-
-    function updateDockThumb() {
-      const thumbUrl = customMediaType === 'image' && customMediaUrl ? customMediaUrl : currentAlbumUrl;
-      if (thumbUrl) { dockThumbImgEl.src = thumbUrl; dockThumbImgEl.classList.add('has-img'); dockThumbFallbackEl.style.display = 'none'; }
-      else { dockThumbImgEl.classList.remove('has-img'); dockThumbFallbackEl.style.display = 'inline'; }
-    }
 
     function applyAmbientLayersCss() {
       auroraLayerEl.classList.toggle('active', masterFxEnabled && auroraEnabled);
@@ -1576,6 +1675,7 @@
       if (bokehEnabled && bokehOrbs.length < 12) for (let i = 0; i < 12; i++) spawnBokehOrb(true);
       if (firefliesEnabled && firefliesList.length < 20) for (let i = 0; i < 20; i++) spawnFirefly(true);
       if (petalsEnabled && petalsList.length < 14) for (let i = 0; i < 14; i++) spawnPetal(true);
+      applyAlbumArt();
       buildTextTargets(currentLine, false);
       if (announce) setStatus(`✨ Mood: ${moodKey.toUpperCase()}`);
     }
@@ -1936,7 +2036,7 @@
           const hex = '#' + [r, g, b].map(v => Math.min(255, Math.round((v / count) * 1.25)).toString(16).padStart(2, '0')).join('');
           applyTheme(hex, false);
           if (isUploadedPhoto && photoAutoAdaptEnabled) {
-            document.documentElement.style.setProperty('--album-opacity', avgLum < 90 ? 0.52 : 0.40);
+            document.documentElement.style.setProperty('--album-opacity', avgLum < 90 ? 0.52 : 0.42);
             document.documentElement.style.setProperty('--album-blur', `${avgLum < 90 ? 6 : 9}px`);
           }
         }
@@ -1950,27 +2050,6 @@
       const img = new Image(); img.crossOrigin = 'anonymous';
       img.onload = () => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; c.getContext('2d').drawImage(img, 0, 0, 28, 28); analyzeCanvasColorsAndAdapt(c, isUploadedPhoto); };
       img.src = url;
-    }
-
-    function applyAlbumArt() {
-      const hasCustomMedia = Boolean(customMediaUrl && customMediaType);
-      const showFull = albumEnabled && (albumLayout === 'fullscreen' || albumLayout === 'both');
-      const showCompact = albumEnabled && (albumLayout === 'compact' || albumLayout === 'both') && (hasCustomMedia || Boolean(currentAlbumUrl));
-
-      if (showFull && hasCustomMedia && customMediaType === 'video') {
-        albumBgEl.classList.remove('active'); customVideoBgEl.src = customMediaUrl; customVideoBgEl.classList.add('active'); customVideoBgEl.play().catch(() => {});
-      } else {
-        customVideoBgEl.classList.remove('active'); customVideoBgEl.pause();
-        const bgUrl = hasCustomMedia ? customMediaUrl : currentAlbumUrl;
-        if (showFull && bgUrl) { albumBgEl.style.backgroundImage = `url("${bgUrl}")`; albumBgEl.classList.add('active'); if (!hasCustomMedia && autoAlbumColor) extractDominantColorFromImage(bgUrl, false); }
-        else albumBgEl.classList.remove('active');
-      }
-      compactArtCardEl.classList.toggle('visible', showCompact);
-      if (showCompact) {
-        if (hasCustomMedia && customMediaType === 'video') { compactArtImgEl.classList.remove('active'); compactArtVideoEl.src = customMediaUrl; compactArtVideoEl.classList.add('active'); compactArtVideoEl.play().catch(() => {}); }
-        else { compactArtVideoEl.classList.remove('active'); compactArtVideoEl.pause(); compactArtImgEl.src = hasCustomMedia ? customMediaUrl : currentAlbumUrl; compactArtImgEl.classList.add('active'); }
-      }
-      updateDockThumb();
     }
 
     function setupAudioAnalyser() {
@@ -2045,15 +2124,15 @@
       const maxWidth = off.width * (mobile ? 0.88 : (isCompactBottom ? 0.72 : 0.82));
       const baseFontPx = Math.min(mobile ? 44 : 72, Math.floor(off.width / (mobile ? 9.5 : 12))) * textScale;
       const size = isCompactBottom ? Math.max(16, baseFontPx * 0.45) : (lyricPosition === 'bottom-lg' ? baseFontPx * 0.78 : baseFontPx);
-      octx.font = `700 ${size}px 'Inter', 'Segoe UI', system-ui, sans-serif`;
+      octx.font = `700 ${size}px 'Noto Sans Sinhala', 'Inter', 'Segoe UI', system-ui, sans-serif`;
 
       const words = cleanText.split(' '); const lines = []; let line = '';
       for (const w of words) { const test = line ? line + ' ' + w : w; if (octx.measureText(test).width > maxWidth && line) { lines.push(line); line = w; } else line = test; }
       if (line) lines.push(line);
 
       octx.fillStyle = '#fff'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
-      const lineHeight = size * 1.25;
-      const centerY = lyricPosition === 'bottom-lg' ? off.height * (mobile ? 0.66 : 0.72) : (lyricPosition === 'bottom-sm' ? off.height * (mobile ? 0.72 : 0.80) : off.height * (mobile ? 0.46 : 0.5));
+      const lineHeight = size * 1.35;
+      const centerY = lyricPosition === 'bottom-lg' ? off.height * (mobile ? 0.66 : 0.72) : (lyricPosition === 'bottom-sm' ? off.height * (mobile ? 0.72 : 0.80) : off.height * (mobile ? 0.48 : 0.52));
       const startY = centerY - ((lines.length - 1) * lineHeight) / 2;
       lines.forEach((l, i) => octx.fillText(l, off.width / 2, startY + i * lineHeight));
 
@@ -2261,12 +2340,16 @@
         if (res.status === 204 || !res.ok) return;
         const data = await res.json(); if (!data?.item) return;
         if (mode !== 'local') mode = 'spotify';
-        spIsPlaying = Boolean(data.is_playing); spProgressMs = Number(data.progress_ms) || 0; spDurationMs = Math.max(1, Number(data.item.duration_ms) || 1); spLastFetchTime = performance.now();
+        spIsPlaying = Boolean(data.is_playing);
+        spDurationMs = Math.max(1, Number(data.item.duration_ms) || 1);
+        spProgressMs = Math.min(Number(data.progress_ms) || 0, spDurationMs);
+        spLastFetchTime = performance.now();
         const artistName = (data.item.artists || []).map(a => a.name).join(', '), fullTitle = `${data.item.name} — ${artistName}`;
         document.getElementById('trackInfo').textContent = fullTitle; dockSubInfoEl.textContent = spIsPlaying ? '🟢 Spotify Live Sync' : '⏸ Spotify Paused';
         updateDockTimeReadout(spProgressMs / 1000, spDurationMs / 1000);
         const artUrl = data.item.album?.images?.[0]?.url || '';
-        if (artUrl !== currentAlbumUrl) { currentAlbumUrl = artUrl; applyAlbumArt(); }
+        if (artUrl !== currentAlbumUrl) { currentAlbumUrl = artUrl; }
+        applyAlbumArt();
         if (data.item.id && data.item.id !== lastTrackId) { lastTrackId = data.item.id; estimateTempoFromSeed(fullTitle); lastMoodSignature = ''; runAutoMoodIfNeeded(fullTitle, []); await fetchSyncedLyrics(data.item.name, artistName); }
       } catch (_) {}
     }
@@ -2321,7 +2404,7 @@
       dropsEnabled = Boolean(s.dropsEnabled); burstEnabled = Boolean(s.burstEnabled); snowEnabled = Boolean(s.snowEnabled);
       beatGlowEnabled = s.beatGlowEnabled !== false; autoBeatEnabled = s.autoBeatEnabled !== false; bpm = Number(s.bpm) || 112; pulseStrength = Number(s.pulseStrength) || 1.1; glowDecay = Number(s.glowDecay) || 0.88;
       albumEnabled = s.albumEnabled !== false; ambientEnabled = s.ambientEnabled !== false; ambientIntensity = Number(s.ambientIntensity) ?? 0.28; crtEnabled = Boolean(s.crtEnabled);
-      autoHideHud = Boolean(s.autoHideHud); albumLayout = s.albumLayout || 'fullscreen';
+      autoHideHud = Boolean(s.autoHideHud); albumLayout = s.albumLayout || 'both';
 
       setSlowedReverbMode(Boolean(s.slowedReverbEnabled)); document.body.classList.toggle('sad-mode', sadMode); document.body.classList.toggle('chill-night-mode', chillNightMode);
       sceneStampEl.classList.toggle('active', sceneStampEnabled); animeGrainEl.classList.toggle('active', animeGrainEnabled);
@@ -2371,17 +2454,32 @@
       if (ambientEnabled) document.getElementById('ambientGlow').style.opacity = Math.min(0.95, ambientIntensity + glowEnergy * pulseStrength * 0.16).toFixed(3);
 
       if (parallaxEnabled && !isMobileViewport()) {
-        const tx = (pointerNormX * 14).toFixed(2), ty = (pointerNormY * 10).toFixed(2), scaleVal = (1.05 + glowEnergy * pulseStrength * 0.015).toFixed(4);
+        const tx = (pointerNormX * 14).toFixed(2), ty = (pointerNormY * 10).toFixed(2), scaleVal = (1.04 + glowEnergy * pulseStrength * 0.015).toFixed(4);
         albumBgEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scaleVal})`;
         customVideoBgEl.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scaleVal})`;
         if (sceneStampEnabled) sceneStampEl.style.transform = `translate3d(${(pointerNormX * 6).toFixed(1)}px, ${(pointerNormY * 4).toFixed(1)}px, 0)`;
       }
 
       let curSec = 0, durSec = 0, pct = 0;
-      if (mode === 'local') { curSec = audioEl.currentTime || 0; durSec = audioEl.duration || 0; pct = durSec ? (curSec / durSec) * 100 : 0; updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec); }
-      else if (mode === 'spotify' && spIsPlaying) { const elapsedMs = spProgressMs + (performance.now() - spLastFetchTime); curSec = elapsedMs / 1000; durSec = spDurationMs / 1000; pct = (elapsedMs / spDurationMs) * 100; updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec); }
-      else if (mode === 'ytm') { curSec = getYtmCurrentElapsedSec(); durSec = ytmDurationSec; pct = durSec ? ((curSec % durSec) / durSec) * 100 : 0; updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec); }
-      else if (mode === 'demo') { curSec = (now / 1000) % 45; durSec = 45; pct = (curSec / durSec) * 100; updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec); }
+      if (mode === 'local') {
+        durSec = audioEl.duration || 0;
+        curSec = durSec > 0 ? Math.min(audioEl.currentTime || 0, durSec) : (audioEl.currentTime || 0);
+        pct = durSec ? (curSec / durSec) * 100 : 0;
+        updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec);
+      } else if (mode === 'spotify' && spIsPlaying) {
+        durSec = spDurationMs / 1000;
+        const elapsedMs = Math.min(spProgressMs + (performance.now() - spLastFetchTime), spDurationMs);
+        curSec = elapsedMs / 1000; pct = (elapsedMs / spDurationMs) * 100;
+        updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec);
+      } else if (mode === 'ytm') {
+        durSec = ytmDurationSec;
+        curSec = getYtmCurrentElapsedSec();
+        pct = durSec ? ((curSec % durSec) / durSec) * 100 : 0;
+        updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec);
+      } else if (mode === 'demo') {
+        durSec = 45; curSec = (now / 1000) % 45; pct = (curSec / durSec) * 100;
+        updateDockTimeReadout(curSec, durSec); updateProgressBar(pct); syncLyricAtTime(curSec);
+      }
 
       updateSceneStamp(curSec, now, false); updateTikTokDynamicProgress(curSec); updateKaraokeStrip(curSec); drawBeatBars(now);
 
@@ -2390,7 +2488,7 @@
 
       if (ghostEchoEnabled && ghostAlpha > 0.02 && ghostLine) {
         ctx.save(); ctx.globalAlpha = ghostAlpha * 0.35; ctx.fillStyle = secondaryColor;
-        ctx.font = `600 ${Math.max(16, Math.min(46, Math.floor(canvas.width / 16)) * textScale)}px 'Inter', sans-serif`;
+        ctx.font = `600 ${Math.max(16, Math.min(44, Math.floor(canvas.width / 16)) * textScale)}px 'Noto Sans Sinhala', 'Inter', sans-serif`;
         ctx.textAlign = 'center'; ctx.fillText(ghostLine, canvas.width / 2, canvas.height * 0.32); ctx.restore(); ghostAlpha *= 0.96;
       }
 
@@ -2462,6 +2560,7 @@
       mode = 'local'; audioEl.src = URL.createObjectURL(file);
       const cleanName = file.name.replace(/\.[^/.]+$/, '');
       document.getElementById('trackInfo').textContent = cleanName; dockSubInfoEl.textContent = 'Local Audio File';
+      applyAlbumArt();
       estimateTempoFromSeed(cleanName); lastMoodSignature = ''; runAutoMoodIfNeeded(cleanName, []); fetchSyncedLyrics(cleanName, '');
       setupAudioAnalyser(); audioEl.play().catch(() => {}); setStatus(`🎵 Playing: ${cleanName}`);
     });
@@ -2472,10 +2571,11 @@
       mode = 'demo';
       const demoTitle = 'Rainy Midnight Neon — Demo';
       document.getElementById('trackInfo').textContent = demoTitle; dockSubInfoEl.textContent = 'Live Demo Visualizer';
+      applyAlbumArt();
       estimateTempoFromSeed(demoTitle);
       lyrics = [
         { time: 0, text: '♪ Rain falls softly on the glass' }, { time: 6, text: 'Neon light across the night' },
-        { time: 12, text: 'I love you in the quiet rain' }, { time: 19, text: 'Every beat feels calm & clear' }, { time: 26, text: 'Matrix Lyrics Sync v4.2' }
+        { time: 12, text: 'I love you in the quiet rain' }, { time: 19, text: 'Every beat feels calm & clear' }, { time: 26, text: 'Matrix Lyrics Sync v4.3' }
       ];
       lastMoodSignature = ''; runAutoMoodIfNeeded(demoTitle, lyrics); setStatus('▶ Demo mode running');
     });
@@ -2599,7 +2699,8 @@
     });
     document.getElementById('pulseRange').addEventListener('input', (e) => { pulseStrength = Number(e.target.value); document.getElementById('lblPulse').textContent = `${pulseStrength.toFixed(1)}x`; });
     document.getElementById('decayRange').addEventListener('input', (e) => { glowDecay = Number(e.target.value); document.getElementById('lblDecay').textContent = glowDecay.toFixed(2); });
-        document.getElementById('btnSaveSlot1').addEventListener('click', () => saveCustomSlot(1));
+
+    document.getElementById('btnSaveSlot1').addEventListener('click', () => saveCustomSlot(1));
     document.getElementById('btnSaveSlot2').addEventListener('click', () => saveCustomSlot(2));
     document.getElementById('btnSaveSlot3').addEventListener('click', () => saveCustomSlot(3));
     document.getElementById('btnLoadSlot1').addEventListener('click', () => loadCustomSlot(1));
@@ -2672,6 +2773,7 @@
 
     resize();
     syncAllControlStates();
+    applyAlbumArt();
     for (let i = 0; i < 12; i++) spawnBokehOrb(true);
     for (let i = 0; i < 20; i++) spawnFirefly(true);
     handleSpotifyCallbackToken();
