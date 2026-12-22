@@ -1,0 +1,641 @@
+/* ==========================================================================
+   Matrix Lyrics Sync v4.1 — Fairy Tail Celestial Dark Glass Aesthetic
+   Deep midnight navy/obsidian (#070913), celestial gold/amber accents,
+   subtle rune/magic-circle SVG motifs, and high-contrast readability.
+   ========================================================================== */
+
+:root {
+  --ft-navy: #070913;
+  --ft-obsidian: #050710;
+  --ft-gold: #f5b942;
+  --ft-amber: #fbbf24;
+  --ft-gold-soft: #ffe49e;
+  --ft-celestial: #38bdf8;
+  --ft-glass: rgba(9, 13, 27, 0.76);
+  --ft-glass-elevated: rgba(12, 16, 33, 0.92);
+  --ft-border: rgba(245, 185, 66, 0.22);
+  --ft-border-subtle: rgba(255, 255, 255, 0.11);
+  --ft-glow-gold: rgba(245, 185, 66, 0.28);
+  --dynamic-primary: var(--primary, #f5b942);
+  --dynamic-secondary: var(--secondary, #38bdf8);
+  --ft-quality-blur: 18px;
+}
+
+body {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.08), transparent 46%),
+    radial-gradient(circle at 82% 84%, rgba(245, 185, 66, 0.09), transparent 50%),
+    var(--bg, #070913);
+  transition: background 0.8s ease, color 0.4s ease;
+}
+
+body.quality-low {
+  --ft-quality-blur: 6px;
+}
+
+/* Subtle Celestial Magic Circle Backdrop */
+#fairyTailCircle {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  width: min(76vmin, 660px);
+  height: min(76vmin, 660px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.19;
+  transition: opacity 0.6s ease, filter 0.6s ease;
+  filter: drop-shadow(0 0 24px color-mix(in srgb, var(--primary) 48%, transparent));
+}
+
+body.ft-magic-off #fairyTailCircle,
+body.quality-low #fairyTailCircle {
+  opacity: 0;
+}
+
+#fairyTailCircle .ft-ring-outer {
+  transform-origin: 250px 250px;
+  animation: ftSpinSlow 58s linear infinite;
+}
+
+#fairyTailCircle .ft-ring-inner {
+  transform-origin: 250px 250px;
+  animation: ftSpinReverse 38s linear infinite;
+}
+
+body.bass-active #fairyTailCircle {
+  opacity: 0.22;
+}
+
+@keyframes ftSpinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ftSpinReverse {
+  from { transform: rotate(360deg); }
+  to { transform: rotate(0deg); }
+}
+
+/* Celestial Spark Transition on Lyric Line Change */
+@keyframes ftSparkReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+    filter: blur(5px) brightness(1.4);
+  }
+  55% {
+    filter: blur(0px) brightness(1.25);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px) brightness(1);
+  }
+}
+
+.tk-ft-spark #tiktokMainText {
+  background: linear-gradient(120deg, #ffffff 10%, var(--ft-gold-soft) 45%, var(--primary) 88%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--primary) 60%, transparent));
+}
+
+.tk-spark-anim {
+  animation: ftSparkReveal 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Enhanced Glass Surfaces */
+.brand-status-pill {
+  background: var(--ft-glass);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(var(--ft-quality-blur)) saturate(160%);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 228, 158, 0.08);
+}
+
+.guild-crest-badge {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--primary) 70%, transparent));
+}
+
+.version-pill {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 999px;
+  color: var(--ft-gold-soft);
+  background: rgba(245, 185, 66, 0.14);
+  border: 1px solid rgba(245, 185, 66, 0.32);
+  flex-shrink: 0;
+}
+
+.drawer {
+  background: var(--ft-glass-elevated);
+  border: 1px solid color-mix(in srgb, var(--primary) 22%, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(22px) saturate(165%);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(245, 185, 66, 0.06) inset;
+}
+
+.drawer h3 {
+  border-bottom-color: color-mix(in srgb, var(--primary) 22%, rgba(255, 255, 255, 0.1));
+}
+
+/* Word-by-Word / Karaoke Enhanced Progress */
+.tk-karaoke .tk-word {
+  position: relative;
+  display: inline-block;
+  margin: 0 5px;
+  opacity: 0.4;
+  transform: translateY(2px) scale(0.97);
+  transition: opacity 0.14s ease, transform 0.14s ease, color 0.14s ease, text-shadow 0.14s ease;
+}
+
+.tk-karaoke .tk-word.passed {
+  opacity: 0.92;
+  color: #f8fafc;
+  transform: translateY(0) scale(1);
+}
+
+.tk-karaoke .tk-word.active {
+  opacity: 1;
+  color: var(--primary);
+  transform: translateY(-4px) scale(1.1);
+  text-shadow: 0 0 20px color-mix(in srgb, var(--primary) 85%, transparent);
+}
+
+.tk-karaoke .tk-word.enhanced-fill {
+  background: linear-gradient(90deg, var(--primary) var(--word-pct, 0%), rgba(255, 255, 255, 0.45) var(--word-pct, 0%));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  opacity: 1;
+}
+
+/* Dual / Translation Lyric Line */
+#tiktokTransText {
+  margin-top: 10px;
+  font-size: clamp(13px, 1.8vw, 22px);
+  font-weight: 500;
+  color: rgba(255, 228, 158, 0.88);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.88);
+  letter-spacing: 0.01em;
+  display: none;
+  transition: opacity 0.25s ease;
+}
+
+#tiktokTransText.visible {
+  display: block;
+}
+
+#tiktokLyricStage.pos-bottom-sm #tiktokTransText {
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+/* Now-Playing Dock Enhancements */
+.now-playing-dock {
+  background: linear-gradient(180deg, rgba(14, 18, 36, 0.82), rgba(7, 9, 19, 0.9));
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, rgba(255, 255, 255, 0.12));
+  backdrop-filter: blur(var(--ft-quality-blur)) saturate(170%);
+  box-shadow: 0 20px 52px rgba(0, 0, 0, 0.68), 0 0 32px color-mix(in srgb, var(--primary) 10%, transparent);
+  width: min(96vw, 1080px);
+}
+
+.now-playing-dock .dock-playback-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.now-playing-dock .dock-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f7fa;
+  border-radius: 999px;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+.now-playing-dock .dock-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--primary) 22%, rgba(255, 255, 255, 0.08));
+  border-color: color-mix(in srgb, var(--primary) 55%, rgba(255, 255, 255, 0.3));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 30%, transparent);
+  transform: translateY(-1px);
+}
+
+.now-playing-dock .dock-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.now-playing-dock .dock-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.now-playing-dock .dock-btn-primary {
+  width: 40px;
+  height: 40px;
+  font-size: 15px;
+  font-weight: 700;
+  background: color-mix(in srgb, var(--primary) 24%, rgba(245, 185, 66, 0.12));
+  border-color: color-mix(in srgb, var(--primary) 62%, transparent);
+  color: #fff;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+.dock-offset-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  flex-shrink: 0;
+}
+
+.dock-offset-group button {
+  padding: 3px 7px;
+  font-size: 11px;
+  border: none;
+  background: transparent;
+  backdrop-filter: none;
+  border-radius: 999px;
+}
+
+.dock-offset-group button:hover {
+  background: rgba(255, 255, 255, 0.12);
+  transform: none;
+}
+
+#dockOffsetLabel {
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+  text-align: center;
+  color: var(--ft-gold-soft);
+}
+
+.dock-time-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.dock-time-lbl {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+  min-width: 34px;
+}
+
+.dock-time-lbl.end {
+  text-align: right;
+}
+
+.dock-progress-track {
+  flex: 1;
+  height: 5px;
+  cursor: pointer;
+  position: relative;
+}
+
+/* Honest Semantic Status Badges */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  white-space: nowrap;
+}
+
+.status-badge::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.status-badge.live {
+  color: #34d399;
+  border-color: rgba(52, 211, 153, 0.38);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.status-badge.warn {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.38);
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.status-badge.error {
+  color: #fb7185;
+  border-color: rgba(251, 113, 133, 0.38);
+  background: rgba(244, 63, 94, 0.12);
+}
+
+.status-badge.info {
+  color: #7dd3fc;
+  border-color: rgba(125, 211, 252, 0.35);
+  background: rgba(56, 189, 248, 0.11);
+}
+
+/* YouTube Music Embedded Mini Player & Bridge Box */
+.ytm-player-box {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--ft-border);
+  background: #03050c;
+  display: none;
+}
+
+.ytm-player-box.active {
+  display: block;
+}
+
+.ytm-player-box iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.ytm-meta-card {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 9px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ytm-meta-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ytm-meta-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ytm-meta-text {
+  min-width: 0;
+  flex: 1;
+}
+
+.ytm-meta-title {
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ytm-meta-sub {
+  font-size: 10.5px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bridge-code {
+  width: 100%;
+  min-height: 58px;
+  max-height: 86px;
+  background: rgba(0, 0, 0, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #e2e8f0;
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  padding: 7px 9px;
+  resize: none;
+  outline: none;
+}
+
+/* Drag-and-Drop Overlay */
+#dropOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(7, 9, 19, 0.84);
+  backdrop-filter: blur(12px);
+  border: 2px dashed var(--ft-gold);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 10px;
+  color: #fff;
+  pointer-events: none;
+}
+
+#dropOverlay.active {
+  display: flex;
+}
+
+#dropOverlay h2 {
+  font-size: 24px;
+  color: var(--ft-gold-soft);
+}
+
+#dropOverlay p {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+/* Power Tool Modals (LRC Editor & Lyric Card Export) */
+.studio-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(4, 6, 14, 0.82);
+  backdrop-filter: blur(14px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.studio-modal.open {
+  display: flex;
+}
+
+.studio-modal-card {
+  width: min(95vw, 680px);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: var(--ft-glass-elevated);
+  border: 1px solid var(--ft-border);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.studio-modal-card h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 15px;
+  color: var(--ft-gold-soft);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ft-border);
+}
+
+.lrc-editor-area {
+  width: 100%;
+  min-height: 150px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-family: Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.5;
+  outline: none;
+  resize: vertical;
+}
+
+.lrc-stamp-list {
+  max-height: 220px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lrc-stamp-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  font-size: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.lrc-stamp-row.active-stamp {
+  background: rgba(245, 185, 66, 0.16);
+  border: 1px solid rgba(245, 185, 66, 0.45);
+}
+
+.lrc-stamp-time {
+  font-family: Consolas, monospace;
+  font-size: 11px;
+  color: var(--ft-gold-soft);
+  min-width: 68px;
+}
+
+#lyricCardPreviewCanvas {
+  position: static;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  border: 1px solid var(--ft-border);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+.shortcut-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  font-size: 11px;
+}
+
+.shortcut-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+kbd {
+  font-family: Consolas, monospace;
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(245, 185, 66, 0.16);
+  border: 1px solid rgba(245, 185, 66, 0.38);
+  color: var(--ft-gold-soft);
+}
+
+/* Visualizer mode tweaks */
+body.viz-minimal #canvas {
+  opacity: 0.25;
+}
+
+body.viz-runes #fairyTailCircle {
+  opacity: 0.36;
+  filter: drop-shadow(0 0 34px color-mix(in srgb, var(--primary) 65%, transparent));
+}
+
+body.viz-bars #beatBarsWrap {
+  display: block;
+  height: 82px;
+  opacity: 0.95;
+}
+
+@media (max-width: 900px) {
+  .dock-main-row {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dock-offset-group {
+    order: 3;
+  }
+}
+
+@media (max-width: 680px) {
+  .shortcut-grid {
+    grid-template-columns: 1fr;
+  }
+}
