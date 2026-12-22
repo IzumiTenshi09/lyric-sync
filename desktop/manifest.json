@@ -1,16 +1,18 @@
 {
-  "name": "Matrix Lyrics Sync — Desktop",
-  "short_name": "MatrixDesktop",
+  "name": "Matrix Lyrics Sync v4.1 — Celestial Studio",
+  "short_name": "MatrixSync",
+  "description": "Synchronized lyrics studio for Spotify, YouTube Music, and Local Audio with dynamic visuals and Fairy Tail dark glass aesthetic.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#020503",
-  "theme_color": "#00ff66",
+  "background_color": "#070913",
+  "theme_color": "#f5b942",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3844/3844724.png",
-      "sizes": "512x512",
-      "type": "image/png"
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
