@@ -215,6 +215,20 @@
       normArtist = split.artist;
     }
 
+    const customV42 = window.mlsV42?.getCustom?.();
+  if (customV42?.entries?.length) {
+    return {
+      status: customV42.synced ? 'synced' : 'plain',
+      source: 'custom-v42',
+      lyrics: customV42.entries.map((e, i) => ({
+        time: e.time ?? i * 3,
+        text: e.text,
+      })),
+      hasWordTiming: false,
+      rawLrc: '',
+      fromCache: false,
+    };
+  }
     const cacheKey = makeCacheKey(normTrack, normArtist);
     const cached = getCachedLyrics(cacheKey);
     if (cached && cached.lyrics && cached.lyrics.length) {
